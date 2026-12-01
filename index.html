@@ -36,6 +36,7 @@ main{max-width:1120px;margin:0 auto;padding:22px 16px 40px;min-height:62vh}
 .btn.light{background:#fff;color:var(--green-dark)}
 .btn.ghost{background:transparent;border:1.5px solid var(--green);color:var(--green)}
 .btn.red{background:var(--red)}.btn.small{padding:7px 12px;font-size:13.5px;border-radius:8px}
+.btn.wa{background:#1faa53}.btn.wa:hover{background:#178f45}
 .btn:disabled{opacity:.55;cursor:wait}
 .btn.attbtn{background:#fff;color:var(--green-dark);box-shadow:inset 0 0 0 1.5px var(--green)}
 .btn.attbtn:hover{background:#e7f3ee}
@@ -129,13 +130,13 @@ footer{background:var(--green-dark);color:#cfe8dc;margin-top:10px}
   <!-- ============ HOME ============ -->
   <section class="view" id="view-home">
     <div class="hero">
-      <h2>সব শিক্ষাপ্রতিষ্ঠানের জন্য সম্পূর্ণ ফ্রি ডিজিটাল ভর্তি প্ল্যাটফর্ম</h2>
-      <p>একটি প্ল্যাটফর্ম, অনেক প্রতিষ্ঠান। প্রতিষ্ঠান নিজের নাম, লোগো ও পরিচয় বজায় রেখেই অনলাইন ভর্তি, এডমিট কার্ড, আইডি কার্ড ও ফলাফল পরিচালনা করতে পারবে — কোনো ফি ছাড়াই।</p>
+      <h2>সব শিক্ষাপ্রতিষ্ঠানের জন্য ডিজিটাল ভর্তি প্ল্যাটফর্ম</h2>
+      <p>একটি প্ল্যাটফর্ম, অনেক প্রতিষ্ঠান। প্রতিষ্ঠান নিজের নাম, লোগো ও পরিচয় বজায় রেখেই অনলাইন ভর্তি, এডমিট কার্ড, আইডি কার্ড ও ফলাফল পরিচালনা করতে পারবে।</p>
       <div class="badges">
-        <span class="badge gold">১০০% FREE</span>
-        <span class="badge">নিবন্ধন ফি ৳০</span>
-        <span class="badge">মাসিক ফি ৳০</span>
-        <span class="badge">কোনো প্যাকেজ নেই</span>
+        <span class="badge gold">সব প্রতিষ্ঠানের জন্য</span>
+        <span class="badge">অনলাইন + অফলাইন</span>
+        <span class="badge">ডুয়াল ব্র্যান্ডিং</span>
+        <span class="badge">Super Admin অনুমোদন</span>
       </div>
       <div class="cta">
         <a class="btn gold" href="#/register">প্রতিষ্ঠান নিবন্ধন করুন</a>
@@ -145,7 +146,7 @@ footer{background:var(--green-dark);color:#cfe8dc;margin-top:10px}
 
     <div class="grid2">
       <div class="card stat"><div class="num" id="statApproved">…</div><div class="lbl">অনুমোদিত প্রতিষ্ঠান</div></div>
-      <div class="card stat"><div class="num">৳০</div><div class="lbl">সব ধরনের ফি — সবসময়</div></div>
+      <div class="card stat"><div class="num">এক</div><div class="lbl">প্ল্যাটফর্ম • বহু প্রতিষ্ঠান</div></div>
       <div class="card stat"><div class="num" id="statPlatform">…</div><div class="lbl">প্ল্যাটফর্ম</div></div>
     </div>
 
@@ -175,7 +176,7 @@ footer{background:var(--green-dark);color:#cfe8dc;margin-top:10px}
   <!-- ============ INSTITUTION REGISTRATION ============ -->
   <section class="view" id="view-register">
     <h2 class="ptitle">প্রতিষ্ঠান নিবন্ধন আবেদন</h2>
-    <p class="sub">সম্পূর্ণ ফ্রি — নিবন্ধন ফি ৳০। আবেদন জমা হলেই একটি Request ID পাবেন; Super Admin অনুমোদন দিলে প্রতিষ্ঠানের পূর্ণ অ্যাকাউন্ট চালু হবে। এই ফরমে কোনো পাসওয়ার্ড লাগে না।</p>
+    <p class="sub">আবেদন জমা হলেই একটি Request ID পাবেন; যাচাই শেষে Super Admin অনুমোদন দিলে প্রতিষ্ঠানের পূর্ণ অ্যাকাউন্ট চালু হবে। সক্রিয়করণের বিস্তারিত জানতে WhatsApp-এ যোগাযোগ করুন। এই ফরমে কোনো পাসওয়ার্ড লাগে না।</p>
     <div class="msg" id="regMsg"></div>
     <div id="regSuccess" style="display:none" class="card">
       <h3>✅ আবেদন জমা হয়েছে</h3>
@@ -183,6 +184,7 @@ footer{background:var(--green-dark);color:#cfe8dc;margin-top:10px}
       <div class="bigcode" id="regRequestId"></div>
       <p><b>সংরক্ষণ করে রাখুন</b> — এই ID ও আবেদনকারীর মোবাইল নম্বর দিয়ে “আবেদন ট্র্যাকিং” পেজে আবেদনের অবস্থা দেখতে পারবেন। Super Admin যাচাই শেষে অনুমোদন দিলে প্রতিষ্ঠানটি পাবলিক তালিকায় আসবে।</p>
       <p style="margin-top:10px"><a class="btn" href="#/track">আবেদনের অবস্থা দেখুন</a></p>
+      <p style="margin-top:10px"><a class="btn wa" id="regWaBtn" href="#" target="_blank" rel="noopener" style="display:none">💬 পরবর্তী ধাপ: WhatsApp-এ যোগাযোগ করুন</a></p>
     </div>
     <form class="card" id="regForm">
       <div class="fgrid">
@@ -207,7 +209,7 @@ footer{background:var(--green-dark);color:#cfe8dc;margin-top:10px}
         <div><label>আবেদনকারীর ইমেইল <span class="req">*</span></label><input name="applicant_email" type="email" required placeholder="name@example.com"></div>
         <div class="full"><p style="color:var(--muted);font-size:13px;margin:2px 0 0">এই ইমেইল দিয়ে অ্যাকাউন্ট খুলবেন; অনুমোদন পেলে এই অ্যাকাউন্টেই প্রতিষ্ঠানের মালিকানা (Owner) যুক্ত হবে।</p></div>
       </div>
-      <p style="margin-top:16px"><button class="btn gold" type="submit" id="regSubmit">আবেদন জমা দিন (ফ্রি)</button></p>
+      <p style="margin-top:16px"><button class="btn gold" type="submit" id="regSubmit">আবেদন জমা দিন</button></p>
     </form>
   </section>
 
@@ -240,7 +242,7 @@ footer{background:var(--green-dark);color:#cfe8dc;margin-top:10px}
   <!-- ============ STUDENT ADMISSION ============ -->
   <section class="view" id="view-admission">
     <h2 class="ptitle">শিক্ষার্থী ভর্তি আবেদন</h2>
-    <p class="sub">অনুমোদিত যেকোনো প্রতিষ্ঠানে অনলাইনে ভর্তির আবেদন করুন — সম্পূর্ণ ফ্রি। জমা হলেই একটি Tracking ID পাবেন।</p>
+    <p class="sub">অনুমোদিত যেকোনো প্রতিষ্ঠানে অনলাইনে ভর্তির আবেদন করুন। জমা হলেই একটি Tracking ID পাবেন।</p>
     <div class="msg" id="admMsg"></div>
     <div id="admSuccess" style="display:none" class="card">
       <h3>✅ ভর্তি আবেদন জমা হয়েছে</h3>
@@ -265,7 +267,7 @@ footer{background:var(--green-dark);color:#cfe8dc;margin-top:10px}
         <div><label>আগের প্রতিষ্ঠান (থাকলে)</label><input name="previous_institution"></div>
         <div class="full"><label>ঠিকানা</label><input name="address"></div>
       </div>
-      <p style="margin-top:16px"><button class="btn gold" type="submit" id="admSubmit">ভর্তি আবেদন জমা দিন (ফ্রি)</button></p>
+      <p style="margin-top:16px"><button class="btn gold" type="submit" id="admSubmit">ভর্তি আবেদন জমা দিন</button></p>
     </form>
   </section>
 
@@ -302,6 +304,17 @@ footer{background:var(--green-dark);color:#cfe8dc;margin-top:10px}
       <div class="card stat"><div class="num" id="saPending">…</div><div class="lbl">অপেক্ষমাণ আবেদন</div></div>
       <div class="card stat"><div class="num" id="saApproved">…</div><div class="lbl">অনুমোদিত প্রতিষ্ঠান</div></div>
       <div class="card stat"><div class="num" id="saTotalInst">…</div><div class="lbl">মোট প্রতিষ্ঠান</div></div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <h3 style="margin:0 0 8px">প্ল্যাটফর্ম সেটিংস</h3>
+      <label>যোগাযোগের WhatsApp নম্বর</label>
+      <div class="toolbar" style="margin:6px 0 4px">
+        <input id="saWhatsApp" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" style="max-width:260px">
+        <button class="btn small" id="saWhatsAppSave" type="button">সংরক্ষণ করুন</button>
+      </div>
+      <p style="color:var(--muted);font-size:13px;margin:4px 0 0">এই নম্বরেই আবেদনকারীরা WhatsApp-এ যোগাযোগ করবে।</p>
+      <div class="msg" id="saSettingsMsg"></div>
     </div>
 
     <h3 style="margin:24px 0 8px">প্রতিষ্ঠান নিবন্ধন আবেদনসমূহ</h3>
@@ -532,7 +545,7 @@ footer{background:var(--green-dark);color:#cfe8dc;margin-top:10px}
 <footer>
   <div class="fwrap">
     <b>ONLINE ADMISSION</b> — One Platform • Multiple Institutions<br>
-    সম্পূর্ণ বিনামূল্যের ডিজিটাল শিক্ষা প্ল্যাটফর্ম • নিবন্ধন ৳০ • কোনো প্যাকেজ নেই<br>
+    ডিজিটাল শিক্ষা প্ল্যাটফর্ম • One Platform • Multiple Institutions • Powered by ONLINE ADMISSION<br>
     <span style="color:var(--gold-soft)">Powered by ONLINE ADMISSION</span>
   </div>
 </footer>
@@ -597,6 +610,37 @@ function instCard(i){
     '<p style="margin-top:10px"><a class="btn small" href="#/admission">এই প্রতিষ্ঠানে ভর্তি আবেদন</a></p>' +
     brandFoot(i.name_bn) + "</article>";
 }
+
+/* ===== Platform settings (ক্যাশ) + WhatsApp যোগাযোগ ===== */
+let platformSettings = {}, settingsPromise = null;
+function loadPlatformSettings(){
+  if(!settingsPromise){
+    settingsPromise = sb.from("platform_settings").select("key,value").then(ps => {
+      if(!ps.error && ps.data){
+        ps.data.forEach(r => { platformSettings[r.key] = (typeof r.value === "string") ? r.value : ""; });
+      }
+      return platformSettings;
+    }).catch(() => platformSettings);
+  }
+  return settingsPromise;
+}
+function ownerWhatsApp(){ return String(platformSettings.whatsapp_number || "").trim(); }
+function toIntlNumber(raw){
+  const d = String(raw || "").replace(/\D/g, "");
+  if(!d) return "";
+  if(d.indexOf("880") === 0) return d;
+  if(d.charAt(0) === "0") return "880" + d.slice(1);
+  return d;
+}
+function waLink(rawNumber, text){
+  const n = toIntlNumber(rawNumber);
+  if(!n) return "";
+  return "https://wa.me/" + n + (text ? "?text=" + encodeURIComponent(text) : "");
+}
+function applicantWaText(requestId, instName){
+  return "আসসালামু আলাইকুম, আমি ONLINE ADMISSION-এ প্রতিষ্ঠান নিবন্ধন করেছি। রিকোয়েস্ট আইডি: " + requestId + (instName ? "। প্রতিষ্ঠান: " + instName : "") + "। পরবর্তী ধাপের জন্য যোগাযোগ করছি।";
+}
+loadPlatformSettings();
 
 /* ===== Session state ===== */
 let currentUser = null, currentProfile = null, myMemberships = [], activeInstitution = null;
@@ -677,11 +721,17 @@ $("#regForm").addEventListener("submit", async e => {
     }
     $("#regRequestId").textContent = requestId;
     $("#regSuccess").style.display = "block";
+    await loadPlatformSettings();
+    const regWaBtn = $("#regWaBtn"), regWaNum = ownerWhatsApp();
+    if(regWaBtn){
+      if(regWaNum){ regWaBtn.href = waLink(regWaNum, applicantWaText(requestId, d.institution_name_bn)); regWaBtn.style.display = ""; }
+      else regWaBtn.style.display = "none";
+    }
     e.target.style.display = "none";
     showMsg("regMsg", "ok", "আবেদন সফলভাবে জমা হয়েছে।");
     window.scrollTo(0, 0);
   }catch(err){ showMsg("regMsg", "err", friendlyError(err)); }
-  finally{ btn.disabled = false; btn.textContent = "আবেদন জমা দিন (ফ্রি)"; }
+  finally{ btn.disabled = false; btn.textContent = "আবেদন জমা দিন"; }
 });
 
 /* ===== Tracking ===== */
@@ -712,7 +762,14 @@ $("#trackInstForm").addEventListener("submit", async e => {
   if(row.institution_name_bn) lines.push("<b>প্রতিষ্ঠান:</b> " + esc(row.institution_name_bn));
   if(row.created_at) lines.push("<b>জমার তারিখ:</b> " + esc(new Date(row.created_at).toLocaleDateString("bn-BD")));
   if(row.reviewer_note) lines.push("<b>কর্তৃপক্ষের মন্তব্য:</b> " + esc(row.reviewer_note));
-  $("#trackResult").innerHTML = trackCard("প্রতিষ্ঠান নিবন্ধন আবেদন", row.status, lines, "institution");
+  await loadPlatformSettings();
+  let extra = "";
+  if(row.status === "APPROVED"){
+    extra = '<div class="card" style="margin-top:12px"><p>🎉 অভিনন্দন! আপনার প্রতিষ্ঠান অনুমোদিত হয়েছে। এখন আপনার ইমেইল দিয়ে লগইন করে ড্যাশবোর্ড ব্যবহার করতে পারবেন।</p></div>';
+  } else if(["PENDING_APPROVAL","UNDER_REVIEW","NEEDS_INFORMATION"].indexOf(row.status) >= 0 && ownerWhatsApp()){
+    extra = '<p style="margin-top:12px"><a class="btn wa" target="_blank" rel="noopener" href="' + esc(waLink(ownerWhatsApp(), applicantWaText(row.request_id || d.request_id, row.institution_name_bn))) + '">💬 পরবর্তী ধাপ: WhatsApp-এ যোগাযোগ করুন</a></p>';
+  }
+  $("#trackResult").innerHTML = trackCard("প্রতিষ্ঠান নিবন্ধন আবেদন", row.status, lines, "institution") + extra;
 });
 $("#trackStudentForm").addEventListener("submit", async e => {
   e.preventDefault(); hideMsg("trackMsg"); $("#trackResult").innerHTML = '<p class="loading">খোঁজা হচ্ছে…</p>';
@@ -770,7 +827,7 @@ $("#admForm").addEventListener("submit", async e => {
     showMsg("admMsg", "ok", "ভর্তি আবেদন সফলভাবে জমা হয়েছে।");
     window.scrollTo(0, 0);
   }catch(err){ showMsg("admMsg", "err", friendlyError(err)); }
-  finally{ btn.disabled = false; btn.textContent = "ভর্তি আবেদন জমা দিন (ফ্রি)"; }
+  finally{ btn.disabled = false; btn.textContent = "ভর্তি আবেদন জমা দিন"; }
 });
 
 /* ===== Auth ===== */
@@ -840,6 +897,9 @@ async function loadAdmin(){
   $("#saTotalInst").textContent = String(instList.length);
   const owners = await sb.from("memberships").select("institution_id").eq("role", "OWNER").eq("is_active", true);
   saOwnerSet = new Set((!owners.error && owners.data) ? owners.data.map(m => m.institution_id) : []);
+  await loadPlatformSettings();
+  const saWaEl = $("#saWhatsApp");
+  if(saWaEl && document.activeElement !== saWaEl) saWaEl.value = String(platformSettings.whatsapp_number || "");
   renderAppsTable(all);
   renderAdminInstTable(instList);
   const logs = await sb.from("audit_logs").select("*").order("created_at", { ascending: false }).limit(20);
@@ -850,19 +910,23 @@ async function loadAdmin(){
 function renderAppsTable(all){
   const f = $("#appStatusFilter").value;
   const list = all.filter(a => !f || a.status === f);
-  $("#appsTable").innerHTML = list.length ? list.map(a =>
-    "<tr><td><b>" + esc(a.request_id) + "</b><br><span style='color:var(--muted);font-size:12px'>" + esc(new Date(a.created_at).toLocaleDateString("bn-BD")) + "</span></td>" +
+  $("#appsTable").innerHTML = list.length ? list.map(a => {
+    const waMsg = a.status === "APPROVED"
+      ? "আসসালামু আলাইকুম, সুখবর — আপনার প্রতিষ্ঠান '" + a.institution_name_bn + "' ONLINE ADMISSION-এ অনুমোদিত হয়েছে। এখন আপনার ইমেইল দিয়ে লগইন করে ড্যাশবোর্ড ব্যবহার করতে পারবেন। — ONLINE ADMISSION"
+      : "আসসালামু আলাইকুম, আপনার প্রতিষ্ঠান '" + a.institution_name_bn + "'-এর নিবন্ধন (আইডি: " + a.request_id + ") সম্পর্কে ONLINE ADMISSION থেকে যোগাযোগ করছি।";
+    const waBtn = a.applicant_mobile ? '<a class="btn small wa" target="_blank" rel="noopener" href="' + esc(waLink(a.applicant_mobile, waMsg)) + '">WhatsApp</a> ' : "";
+    return "<tr><td><b>" + esc(a.request_id) + "</b><br><span style='color:var(--muted);font-size:12px'>" + esc(new Date(a.created_at).toLocaleDateString("bn-BD")) + "</span></td>" +
     "<td>" + esc(a.institution_name_bn) + (a.institution_name_en ? "<br><span style='color:var(--muted);font-size:12px'>" + esc(a.institution_name_en) + "</span>" : "") + "</td>" +
     "<td>" + esc([a.upazila, a.district].filter(Boolean).join(", ") || "—") + "</td>" +
     "<td>" + esc(a.applicant_name) + "<br><span style='color:var(--muted);font-size:12px'>" + esc(a.applicant_mobile) + "</span>" + (a.applicant_email ? "<br><span style='color:var(--muted);font-size:12px'>" + esc(a.applicant_email) + "</span>" : "") + "</td>" +
     '<td><span class="' + pillClass(a.status) + '">' + esc(statusBn(a.status)) + "</span></td>" +
-    "<td style='white-space:nowrap'>" +
+    "<td style='white-space:nowrap'>" + waBtn +
       (a.status === "APPROVED" && a.approved_institution_id && a.applicant_email && !saOwnerSet.has(a.approved_institution_id) ? '<button class="btn small gold" data-act="linkowner" data-id="' + a.id + '">Owner যুক্ত করুন</button> ' : "") +
       (a.status !== "APPROVED" ? '<button class="btn small" data-act="approve" data-id="' + a.id + '">অনুমোদন</button> ' : "") +
       (a.status !== "REJECTED" && a.status !== "APPROVED" ? '<button class="btn small red" data-act="reject" data-id="' + a.id + '">বাতিল</button> ' : "") +
       (a.status !== "APPROVED" && a.status !== "REJECTED" ? '<button class="btn small ghost" data-act="needinfo" data-id="' + a.id + '">তথ্য চান</button> ' : "") +
       (a.status === "PENDING_APPROVAL" ? '<button class="btn small ghost" data-act="review" data-id="' + a.id + '">যাচাই শুরু</button>' : "") +
-    "</td></tr>").join("")
+    "</td></tr>"; }).join("")
     : '<tr><td colspan="6">কোনো আবেদন নেই।</td></tr>';
   $$("#appsTable button[data-act]").forEach(b => b.addEventListener("click", () => adminAppAction(b.getAttribute("data-act"), b.getAttribute("data-id"), all)));
 }
@@ -975,6 +1039,16 @@ function renderAdminInstTable(list){
 }
 $("#appStatusFilter").addEventListener("change", loadAdmin);
 $("#adminRefresh").addEventListener("click", loadAdmin);
+$("#saWhatsAppSave").addEventListener("click", async () => {
+  hideMsg("saSettingsMsg");
+  const num = ($("#saWhatsApp").value || "").replace(/[\s-]+/g, "");
+  const r = await sb.from("platform_settings").upsert({ key: "whatsapp_number", value: num }, { onConflict: "key" });
+  if(r.error) return showMsg("saSettingsMsg", "err", friendlyError(r.error));
+  platformSettings.whatsapp_number = num;
+  settingsPromise = Promise.resolve(platformSettings);
+  await audit("SETTINGS_UPDATED", null, "whatsapp_number", { whatsapp_number: num });
+  showMsg("saSettingsMsg", "ok", num ? ("WhatsApp নম্বর সংরক্ষণ হয়েছে: " + num) : "WhatsApp নম্বর ফাঁকা রাখা হয়েছে — যোগাযোগের বোতামগুলো এখন দেখা যাবে না।");
+});
 
 /* ===== Institution Dashboard ===== */
 async function loadDashboard(){
