@@ -37,6 +37,11 @@ main{max-width:1120px;margin:0 auto;padding:22px 16px 40px;min-height:62vh}
 .btn.ghost{background:transparent;border:1.5px solid var(--green);color:var(--green)}
 .btn.red{background:var(--red)}.btn.small{padding:7px 12px;font-size:13.5px;border-radius:8px}
 .btn:disabled{opacity:.55;cursor:wait}
+.btn.attbtn{background:#fff;color:var(--green-dark);box-shadow:inset 0 0 0 1.5px var(--green)}
+.btn.attbtn:hover{background:#e7f3ee}
+.btn.attbtn.on{background:var(--green);color:#fff;box-shadow:none}
+.btn.attbtn.on.abs{background:var(--red)}
+.btn.attbtn.on.late{background:var(--gold);color:#2c2100}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:16px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-top:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 1px 4px rgba(8,76,55,.05)}
@@ -369,6 +374,25 @@ footer{background:var(--green-dark);color:#cfe8dc;margin-top:10px}
         <button class="btn small" type="submit">শ্রেণি যোগ করুন</button>
       </form>
       <div id="classList" class="grid"></div>
+
+      <h3 style="margin:24px 0 8px">হাজিরা</h3>
+      <p style="color:var(--muted);font-size:14px">তারিখ ও শ্রেণি বেছে “লোড করুন” চাপুন। প্রতিটি শিক্ষার্থীর অবস্থা ঠিক করে “হাজিরা সংরক্ষণ করুন” চাপলেই সেভ হবে। হাজিরার তথ্য শুধু এই প্রতিষ্ঠানের সদস্যরাই দেখতে পারবেন।</p>
+      <div class="toolbar" style="margin-top:8px">
+        <label style="margin:0">তারিখ:</label>
+        <input type="date" id="attDate" style="width:auto">
+        <label style="margin:0">শ্রেণি:</label>
+        <select id="attClass"><option value="">শ্রেণি বাছুন</option></select>
+        <label style="margin:0">শাখা:</label>
+        <select id="attSection"><option value="">সব শাখা</option></select>
+        <button class="btn small" type="button" id="attLoadBtn">লোড করুন</button>
+      </div>
+      <div class="msg" id="attMsg"></div>
+      <div id="attSummary" style="font-weight:600;margin:6px 0"></div>
+      <div class="twrap"><table>
+        <thead><tr><th>আইডি</th><th>শিক্ষার্থী</th><th>অবস্থা</th></tr></thead>
+        <tbody id="attTable"><tr><td colspan="3">তারিখ ও শ্রেণি বেছে লোড করুন।</td></tr></tbody>
+      </table></div>
+      <div class="toolbar"><button class="btn" type="button" id="attSaveBtn" style="display:none">হাজিরা সংরক্ষণ করুন</button></div>
     </div>
   </section>
 </main>
@@ -819,7 +843,113 @@ async function renderDashboard(){
   $("#classList").innerHTML = (!cls.error && cls.data && cls.data.length) ? cls.data.map(c =>
     '<div class="card"><h3>' + esc(c.name) + "</h3>" + brandFoot(inst.name_bn) + "</div>").join("")
     : '<p class="loading">এখনো কোনো শ্রেণি যোগ হয়নি।</p>';
+
+  fillAttClasses((!cls.error && cls.data) ? cls.data : []);
+  if(attInstId !== inst.id){
+    attInstId = inst.id; attRows = [];
+    $("#attTable").innerHTML = '<tr><td colspan="3">তারিখ ও শ্রেণি বেছে লোড করুন।</td></tr>';
+    $("#attSaveBtn").style.display = "none";
+    $("#attSummary").textContent = "";
+    hideMsg("attMsg");
+    loadAttSections();
+  }
 }
+/* ===== হাজিরা (শুধু এই প্রতিষ্ঠানের সদস্যদের জন্য) ===== */
+let attRows = [], attInstId = null;
+function attToday(){ const d = new Date(), p = n => String(n).padStart(2, "0"); return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
+function fillAttClasses(list){
+  const sel = $("#attClass"); if(!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">শ্রেণি বাছুন</option>' + (list || []).map(c => '<option value="' + c.id + '">' + esc(c.name) + "</option>").join("");
+  if(cur && (list || []).some(c => c.id === cur)) sel.value = cur;
+  const dt = $("#attDate"); if(dt && !dt.value) dt.value = attToday();
+}
+async function loadAttSections(){
+  const sec = $("#attSection"); if(!sec) return;
+  sec.innerHTML = '<option value="">সব শাখা</option>';
+  const cid = $("#attClass").value;
+  if(!cid || !activeInstitution) return;
+  const r = await sb.from("sections").select("*").eq("institution_id", activeInstitution.id).eq("class_id", cid).order("created_at");
+  if(!r.error && r.data) sec.innerHTML += r.data.map(s => '<option value="' + s.id + '">' + esc(s.name) + "</option>").join("");
+}
+function renderAttSummary(){
+  const t = attRows.length,
+        p = attRows.filter(x => x.status === "PRESENT").length,
+        a = attRows.filter(x => x.status === "ABSENT").length,
+        l = attRows.filter(x => x.status === "LATE").length;
+  $("#attSummary").textContent = t ? ("মোট " + t + " জন • উপস্থিত " + p + " • অনুপস্থিত " + a + " • দেরি " + l) : "";
+}
+function renderAttTable(){
+  const tb = $("#attTable"); if(!tb) return;
+  if(!attRows.length){
+    tb.innerHTML = '<tr><td colspan="3">এই শ্রেণিতে কোনো সক্রিয় শিক্ষার্থী নেই।</td></tr>';
+    $("#attSaveBtn").style.display = "none"; renderAttSummary(); return;
+  }
+  tb.innerHTML = attRows.map((x, i) =>
+    "<tr><td><b>" + esc(x.code) + "</b></td><td>" + esc(x.name) + "</td><td style='white-space:nowrap'>" +
+    ["PRESENT", "ABSENT", "LATE"].map(st =>
+      '<button type="button" class="btn small attbtn' + (x.status === st ? " on" + (st === "ABSENT" ? " abs" : st === "LATE" ? " late" : "") : "") + '" data-ai="' + i + '" data-st="' + st + '">' +
+      (st === "PRESENT" ? "উপস্থিত" : st === "ABSENT" ? "অনুপস্থিত" : "দেরি") + "</button>"
+    ).join(" ") + "</td></tr>").join("");
+  $$("#attTable button[data-ai]").forEach(b => b.addEventListener("click", () => {
+    attRows[Number(b.getAttribute("data-ai"))].status = b.getAttribute("data-st");
+    renderAttTable();
+  }));
+  $("#attSaveBtn").style.display = "";
+  renderAttSummary();
+}
+async function loadAttendance(){
+  hideMsg("attMsg");
+  if(!activeInstitution) return;
+  const cid = $("#attClass").value, date = $("#attDate").value;
+  if(!date) return showMsg("attMsg", "err", "তারিখ বাছুন।");
+  if(!cid) return showMsg("attMsg", "err", "আগে শ্রেণি বাছুন।");
+  let q = sb.from("students").select("id, student_code, name_bn, section_id")
+    .eq("institution_id", activeInstitution.id).eq("class_id", cid).eq("is_active", true).order("student_code");
+  const secId = $("#attSection").value;
+  if(secId) q = q.eq("section_id", secId);
+  const studs = await q;
+  if(studs.error) return showMsg("attMsg", "err", friendlyError(studs.error));
+  const list = studs.data || [];
+  const saved = {};
+  if(list.length){
+    const att = await sb.from("attendance").select("student_id, status")
+      .eq("institution_id", activeInstitution.id).eq("attendance_date", date)
+      .in("student_id", list.map(s => s.id));
+    if(att.error) return showMsg("attMsg", "err", friendlyError(att.error));
+    (att.data || []).forEach(r => { saved[r.student_id] = r.status; });
+  }
+  attRows = list.map(s => ({ id: s.id, code: s.student_code, name: s.name_bn, section_id: s.section_id, status: saved[s.id] || "PRESENT" }));
+  renderAttTable();
+  if(list.length) showMsg("attMsg", "info", date + " তারিখের হাজিরা লোড হয়েছে। অবস্থা বদলালে সংরক্ষণ করুন।");
+}
+async function saveAttendance(){
+  if(!activeInstitution || !attRows.length) return;
+  const date = $("#attDate").value;
+  if(!date) return showMsg("attMsg", "err", "তারিখ বাছুন।");
+  const cid = $("#attClass").value || null, secSel = $("#attSection").value || null;
+  const rows = attRows.map(x => ({
+    institution_id: activeInstitution.id, class_id: cid,
+    section_id: secSel || x.section_id || null,
+    student_id: x.id, attendance_date: date, status: x.status,
+    marked_by: currentUser ? currentUser.id : null
+  }));
+  const r = await sb.from("attendance").upsert(rows, { onConflict: "student_id,attendance_date" });
+  if(r.error) return showMsg("attMsg", "err", friendlyError(r.error));
+  showMsg("attMsg", "ok", "হাজিরা সংরক্ষণ করা হয়েছে (" + rows.length + " জন, তারিখ: " + date + ")।");
+  renderAttSummary();
+}
+$("#attLoadBtn").addEventListener("click", loadAttendance);
+$("#attSaveBtn").addEventListener("click", saveAttendance);
+$("#attClass").addEventListener("change", () => {
+  loadAttSections();
+  attRows = [];
+  $("#attTable").innerHTML = '<tr><td colspan="3">তারিখ ও শ্রেণি বেছে লোড করুন।</td></tr>';
+  $("#attSaveBtn").style.display = "none";
+  $("#attSummary").textContent = "";
+  hideMsg("attMsg");
+});
+
 async function dashAppAction(act, id, apps){
   const a = apps.find(x => x.id === id); if(!a || !activeInstitution) return;
   if(act === "accept" || act === "reject"){
