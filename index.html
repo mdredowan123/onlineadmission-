@@ -484,11 +484,12 @@ footer{background:var(--green-dark);color:#cfe8dc;margin-top:10px}
         </div>
         <div class="toolbar">
           <label style="margin:0">বিষয়:</label>
-          <input id="cwSubject" placeholder="যেমন: বাংলা" style="max-width:200px;width:auto">
+          <select id="cwSubjectSel" style="max-width:220px;width:auto"><option value="">কোনো বিষয় নেই — নিচে যোগ করুন</option></select>
           <label style="margin:0">পূর্ণ নম্বর:</label>
           <input id="cwFullMarks" type="number" value="100" min="1" style="max-width:100px;width:auto">
           <button class="btn small" type="button" id="cwMarksLoadBtn">নম্বর লোড করুন</button>
         </div>
+        <div id="cwSubjectNote" style="display:none;color:var(--muted);font-size:13px;margin:2px 0"></div>
         <div class="msg" id="cwMarksMsg"></div>
         <div id="cwMarksSummary" style="font-weight:600;margin:6px 0"></div>
         <div class="twrap"><table>
@@ -496,6 +497,18 @@ footer{background:var(--green-dark);color:#cfe8dc;margin-top:10px}
           <tbody id="cwMarksTable"><tr><td colspan="3">পরীক্ষা ও বিষয় বেছে “নম্বর লোড করুন” চাপুন।</td></tr></tbody>
         </table></div>
         <div class="toolbar"><button class="btn" type="button" id="cwMarksSaveBtn" style="display:none">নম্বর সংরক্ষণ করুন</button></div>
+        <div class="card" style="margin-top:14px">
+          <h4 style="margin:0 0 4px">বিষয়সমূহ (এই শ্রেণির)</h4>
+          <p style="color:var(--muted);font-size:13px;margin:0 0 8px">বিষয় একবার যোগ করলেই সংরক্ষণ হয়ে থাকে — এরপর প্রতিবার শুধু পরীক্ষা ও বিষয় বেছে নম্বর বসালেই হবে, বিষয়ের নাম আর লিখতে হবে না। পরীক্ষাও একবার তৈরি করলেই থেকে যায়।</p>
+          <div id="cwSubjectList"></div>
+          <div class="toolbar" style="margin-top:8px">
+            <input id="cwSubjName" placeholder="বিষয়ের নাম (যেমন: বাংলা)" style="max-width:220px;width:auto">
+            <label style="margin:0">পূর্ণ নম্বর:</label>
+            <input id="cwSubjFull" type="number" value="100" min="1" style="max-width:110px;width:auto">
+            <button class="btn small" type="button" id="cwSubjAddBtn">বিষয় যোগ করুন</button>
+          </div>
+          <div class="msg" id="cwSubjMsg"></div>
+        </div>
       </div>
 
       <!-- রেজাল্ট ট্যাব -->
@@ -1075,6 +1088,7 @@ let cwStudents = [], cwSections = [], cwExpandedId = null, cwEditing = false;
 let cwAttRows = [];
 let cwExams = [], cwExamsLoaded = false, cwMarksRows = [];
 let cwResult = null;
+let cwSubjects = [], cwSubjectsLoaded = false, cwSubjectsTableOk = true;
 
 function fmtNum(n){
   if(n === null || n === undefined || n === "") return "—";
@@ -1100,6 +1114,7 @@ function openClassWorkspace(classId, className){
   if(!activeInstitution) return;
   cwClassId = classId; cwClassName = className || ""; cwInstId = activeInstitution.id;
   cwExpandedId = null; cwEditing = false; cwAttRows = []; cwMarksRows = []; cwResult = null; cwExamsLoaded = false;
+  cwSubjects = []; cwSubjectsLoaded = false;
   $("#cwInstName").textContent = activeInstitution.name_bn;
   $("#cwClassTitle").textContent = "শ্রেণি: " + cwClassName;
   $("#cwBrandInst").textContent = activeInstitution.name_bn;
@@ -1117,6 +1132,7 @@ function openClassWorkspace(classId, className){
 function closeClassWorkspace(silent){
   cwClassId = null; cwClassName = ""; cwInstId = null; cwStudents = []; cwSections = [];
   cwExpandedId = null; cwEditing = false; cwAttRows = []; cwMarksRows = []; cwResult = null;
+  cwSubjects = []; cwSubjectsLoaded = false;
   const ws = $("#classWorkspace"); if(ws) ws.style.display = "none";
   const db = $("#dashBody"); if(db && myMemberships.length) db.style.display = "block";
   if(!silent) renderDashboard();
@@ -1133,6 +1149,7 @@ function switchCwTab(tab){
   $("#cwTabResultBtn").classList.toggle("active", tab === "result");
   if(tab === "att") fillCwAttSections();
   if(tab === "marks" || tab === "result"){ if(!cwExamsLoaded) loadCwExams(); else fillCwExamSelects(); }
+  if(tab === "marks" && !cwSubjectsLoaded) loadCwSubjects();
 }
 $("#cwTabStudentsBtn").addEventListener("click", () => switchCwTab("students"));
 $("#cwTabAttBtn").addEventListener("click", () => switchCwTab("att"));
@@ -1390,9 +1407,13 @@ async function loadCwMarks(){
   hideMsg("cwMarksMsg");
   if(!activeInstitution || !cwClassId) return;
   const examId = $("#cwExamSel").value;
-  const subject = $("#cwSubject").value.trim();
   if(!examId) return showMsg("cwMarksMsg", "err", "আগে পরীক্ষা বাছুন।");
-  if(!subject) return showMsg("cwMarksMsg", "err", "বিষয় লিখুন (যেমন: বাংলা)।");
+  if(!cwSubjectsLoaded) await loadCwSubjects();
+  const subject = $("#cwSubjectSel").value;
+  if(!subject){
+    if(!cwSubjects.length) return showMsg("cwMarksMsg", "err", "এই শ্রেণির কোনো বিষয় এখনো যোগ করা হয়নি — নিচের “বিষয়সমূহ” অংশে প্রথম বিষয়টি যোগ করুন।");
+    return showMsg("cwMarksMsg", "err", "আগে বিষয় বাছুন।");
+  }
   if(!cwStudents.length) await loadCwStudents();
   const existing = {};
   if(cwStudents.length){
@@ -1424,7 +1445,7 @@ function renderCwMarksSummary(){
 }
 async function saveCwMarks(){
   if(!activeInstitution || !cwMarksRows.length) return;
-  const examId = $("#cwExamSel").value, subject = $("#cwSubject").value.trim();
+  const examId = $("#cwExamSel").value, subject = $("#cwSubjectSel").value;
   if(!examId || !subject) return showMsg("cwMarksMsg", "err", "পরীক্ষা ও বিষয় ঠিক করুন।");
   const fullVal = Number($("#cwFullMarks").value);
   const fullMarks = isNaN(fullVal) || fullVal <= 0 ? 100 : fullVal;
@@ -1451,6 +1472,107 @@ async function saveCwMarks(){
 $("#cwMarksLoadBtn").addEventListener("click", loadCwMarks);
 $("#cwMarksSaveBtn").addEventListener("click", saveCwMarks);
 
+/* ----- বিষয়সমূহ (একবার সেট করলেই সংরক্ষিত থাকে — Part 6 subjects টেবিল) ----- */
+async function loadCwSubjects(){
+  if(!activeInstitution || !cwClassId) return;
+  cwSubjects = []; cwSubjectsTableOk = true;
+  const r = await sb.from("subjects").select("*")
+    .eq("institution_id", activeInstitution.id).eq("is_active", true)
+    .order("sort_order").order("name");
+  if(r.error){
+    /* Part 6 SQL এখনো চালানো হয়নি — টেবিল না থাকলেও ট্যাব চলবে (নিচের মার্জ করা তালিকা দিয়ে) */
+    cwSubjectsTableOk = false;
+  } else {
+    (r.data || []).forEach(s => {
+      if(s.class_id && s.class_id !== cwClassId) return;
+      if(cwSubjects.some(x => x.name === s.name)) return;
+      cwSubjects.push({ id: s.id, name: s.name, full_marks: s.full_marks ? Number(s.full_marks) : 100, fromMarks: false });
+    });
+  }
+  /* আগের নম্বরে ব্যবহৃত বিষয় (subjects টেবিলে নেই) তালিকায় মিশিয়ে দেওয়া — যাতে আগের কাজ হারিয়ে না যায় */
+  if(!cwStudents.length) await loadCwStudents();
+  if(cwStudents.length){
+    const m = await sb.from("marks").select("subject, full_marks")
+      .eq("institution_id", activeInstitution.id)
+      .in("student_id", cwStudents.map(s => s.id));
+    if(!m.error){
+      (m.data || []).forEach(row => {
+        if(!row.subject || cwSubjects.some(x => x.name === row.subject)) return;
+        cwSubjects.push({ id: null, name: row.subject, full_marks: row.full_marks ? Number(row.full_marks) : 100, fromMarks: true });
+      });
+    }
+  }
+  cwSubjectsLoaded = true;
+  fillCwSubjectSelect();
+  renderCwSubjectList();
+  const note = $("#cwSubjectNote");
+  if(note){
+    if(!cwSubjectsTableOk){
+      note.style.display = "block";
+      note.textContent = "বিষয়ের তালিকা স্থায়ীভাবে সংরক্ষণের জন্য Part 6 SQL চালান (Supabase → SQL Editor)। এখন আগের দেওয়া নম্বর থেকে পাওয়া বিষয়গুলোই দেখানো হচ্ছে — নম্বর দেওয়া যাবে, তবে নতুন বিষয় সংরক্ষণ হবে না।";
+    } else note.style.display = "none";
+  }
+}
+function fillCwSubjectSelect(){
+  const sel = $("#cwSubjectSel"); if(!sel) return;
+  const cur = sel.value;
+  if(!cwSubjects.length){
+    sel.innerHTML = '<option value="">কোনো বিষয় নেই — নিচে যোগ করুন</option>';
+    return;
+  }
+  sel.innerHTML = '<option value="">বিষয় বাছুন</option>' + cwSubjects.map(s => '<option value="' + esc(s.name) + '">' + esc(s.name) + "</option>").join("");
+  if(cur && cwSubjects.some(s => s.name === cur)) sel.value = cur;
+  syncCwSubjectFull();
+}
+function syncCwSubjectFull(){
+  const sel = $("#cwSubjectSel"); if(!sel) return;
+  const s = cwSubjects.find(x => x.name === sel.value);
+  if(s) $("#cwFullMarks").value = s.full_marks;
+}
+$("#cwSubjectSel").addEventListener("change", syncCwSubjectFull);
+function renderCwSubjectList(){
+  const box = $("#cwSubjectList"); if(!box) return;
+  if(!cwSubjects.length){
+    box.innerHTML = '<p style="color:var(--muted);font-size:13.5px;margin:4px 0">এখনো কোনো বিষয় যোগ করা হয়নি। নিচে বিষয়ের নাম ও পূর্ণ নম্বর দিয়ে “বিষয় যোগ করুন” চাপুন — একবার যোগ করলেই থেকে যাবে।</p>';
+    return;
+  }
+  box.innerHTML = cwSubjects.map(s =>
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px dashed #ccc;padding:5px 0">' +
+    "<span><b>" + esc(s.name) + '</b> <span style="color:var(--muted);font-size:13px">পূর্ণ নম্বর: ' + fmtNum(s.full_marks) + (s.fromMarks ? " • আগের নম্বর থেকে পাওয়া" : "") + "</span></span>" +
+    (s.id ? '<button type="button" class="btn small ghost" data-cwsubdel="' + s.id + '">মুছুন</button>' : "") +
+    "</div>").join("");
+  $$("#cwSubjectList [data-cwsubdel]").forEach(b => b.addEventListener("click", () => removeCwSubject(b.getAttribute("data-cwsubdel"))));
+}
+async function removeCwSubject(id){
+  const s = cwSubjects.find(x => x.id === id); if(!s || !activeInstitution) return;
+  if(!confirm("“" + s.name + "” বিষয়টি তালিকা থেকে সরাবেন? (আগে দেওয়া নম্বর মুছবে না)")) return;
+  const r = await sb.from("subjects").update({ is_active: false }).eq("id", id).eq("institution_id", activeInstitution.id);
+  if(r.error) return showMsg("cwSubjMsg", "err", friendlyError(r.error));
+  cwSubjectsLoaded = false;
+  await loadCwSubjects();
+  showMsg("cwSubjMsg", "ok", "বিষয় সরানো হয়েছে: " + s.name);
+}
+$("#cwSubjAddBtn").addEventListener("click", async () => {
+  hideMsg("cwSubjMsg");
+  if(!activeInstitution || !cwClassId) return;
+  const name = $("#cwSubjName").value.trim();
+  if(!name) return showMsg("cwSubjMsg", "err", "বিষয়ের নাম লিখুন।");
+  const fv = Number($("#cwSubjFull").value);
+  const full = isNaN(fv) || fv <= 0 ? 100 : fv;
+  if(cwSubjects.some(s => s.name === name)) return showMsg("cwSubjMsg", "err", "এই বিষয়টি ইতিমধ্যে তালিকায় আছে।");
+  if(!cwSubjectsTableOk) return showMsg("cwSubjMsg", "err", "বিষয় সংরক্ষণের জন্য আগে Part 6 SQL চালাতে হবে (Supabase → SQL Editor) — SQL ফাইলটি দেওয়া হয়েছে।");
+  const r = await sb.from("subjects").insert({
+    institution_id: activeInstitution.id, class_id: cwClassId, name: name,
+    full_marks: full, sort_order: cwSubjects.filter(s => !s.fromMarks).length
+  }).select("id").single();
+  if(r.error) return showMsg("cwSubjMsg", "err", friendlyError(r.error));
+  $("#cwSubjName").value = "";
+  cwSubjectsLoaded = false;
+  await loadCwSubjects();
+  const sel = $("#cwSubjectSel"); if(sel){ sel.value = name; syncCwSubjectFull(); }
+  showMsg("cwSubjMsg", "ok", "বিষয় যোগ হয়েছে: " + name + " — সংরক্ষণ হয়ে গেছে, এখন শুধু বিষয় বেছে নম্বর দিলেই হবে।");
+});
+
 /* ----- রেজাল্ট ট্যাব (অটো রেজাল্ট) ----- */
 async function generateCwResult(){
   hideMsg("cwResMsg");
@@ -1472,6 +1594,12 @@ async function generateCwResult(){
   if(!mrows.length) return showMsg("cwResMsg", "info", "এই পরীক্ষার জন্য এখনো কোনো নম্বর দেওয়া হয়নি। আগে “নম্বর” ট্যাবে গিয়ে নম্বর দিন, তারপর রেজাল্ট তৈরি করুন।");
   const subjects = [];
   mrows.forEach(r => { if(subjects.indexOf(r.subject) < 0) subjects.push(r.subject); });
+  /* বিষয়ের কলামের ক্রম: সংরক্ষিত বিষয়-তালিকার (subjects টেবিল) ক্রম অনুযায়ী; না থাকলে আগের আচরণ */
+  if(!cwSubjectsLoaded) await loadCwSubjects();
+  if(cwSubjects.length){
+    const ord = {}; cwSubjects.forEach((s, i) => { ord[s.name] = i; });
+    subjects.sort((a, b) => ((a in ord) ? ord[a] : 9999) - ((b in ord) ? ord[b] : 9999));
+  }
   const byStudent = {};
   mrows.forEach(r => { (byStudent[r.student_id] = byStudent[r.student_id] || {})[r.subject] = r; });
   const results = [];
