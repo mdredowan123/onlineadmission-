@@ -90,6 +90,13 @@ footer{background:var(--green-dark);color:#cfe8dc;margin-top:10px}
 .loading{color:var(--muted);padding:18px 0}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
 .toolbar select{width:auto}
+.print-area table{font-size:13.5px}
+@media print{
+  body.cw-printing *{visibility:hidden}
+  body.cw-printing .print-area,body.cw-printing .print-area *{visibility:visible}
+  body.cw-printing .print-area{position:absolute;left:0;top:0;width:100%}
+  body.cw-printing .noprint{display:none!important}
+}
 .admit{border:2px solid var(--green);border-radius:16px;overflow:hidden;max-width:560px;background:#fff}
 .admit-head{background:var(--green);color:#fff;padding:16px;text-align:center}
 .admit-head .iname{font-size:21px;font-weight:800}
@@ -393,6 +400,116 @@ footer{background:var(--green-dark);color:#cfe8dc;margin-top:10px}
         <tbody id="attTable"><tr><td colspan="3">তারিখ ও শ্রেণি বেছে লোড করুন।</td></tr></tbody>
       </table></div>
       <div class="toolbar"><button class="btn" type="button" id="attSaveBtn" style="display:none">হাজিরা সংরক্ষণ করুন</button></div>
+    </div>
+
+    <!-- ============ শ্রেণি ওয়ার্কস্পেস ============ -->
+    <div id="classWorkspace" style="display:none">
+      <button class="btn ghost small" type="button" id="cwBackBtn">← সব ক্লাসে ফিরুন</button>
+      <div class="admit" style="margin-top:12px;max-width:none">
+        <div class="admit-head" id="cwHead">
+          <div class="iname" id="cwInstName">প্রতিষ্ঠান</div>
+          <div id="cwClassTitle" style="font-size:15.5px;font-weight:700;margin-top:2px">শ্রেণি</div>
+          <div style="font-size:12.5px;margin-top:4px">শ্রেণি ওয়ার্কস্পেস — শিক্ষার্থী, হাজিরা, নম্বর ও রেজাল্ট</div>
+        </div>
+        <div class="admit-body">
+          <div class="brandfoot" style="margin-top:0;border-top:none;padding-top:0"><span><b id="cwBrandInst">প্রতিষ্ঠান</b></span><span>Powered by <b>ONLINE ADMISSION</b></span></div>
+        </div>
+      </div>
+
+      <div class="tabs" style="margin-top:16px">
+        <button class="tab active" id="cwTabStudentsBtn" type="button">শিক্ষার্থী</button>
+        <button class="tab" id="cwTabAttBtn" type="button">হাজিরা</button>
+        <button class="tab" id="cwTabMarksBtn" type="button">নম্বর</button>
+        <button class="tab" id="cwTabResultBtn" type="button">রেজাল্ট</button>
+      </div>
+      <div class="msg" id="cwMsg"></div>
+
+      <!-- শিক্ষার্থী ট্যাব -->
+      <div id="cwTabStudents">
+        <div class="toolbar" style="margin-top:0">
+          <button class="btn small" type="button" id="cwAddStudentBtn">নতুন শিক্ষার্থী যোগ করুন</button>
+        </div>
+        <form class="card" id="cwStudentForm" style="display:none;max-width:none">
+          <h3>নতুন শিক্ষার্থী</h3>
+          <div class="fgrid" style="margin-top:10px">
+            <div><label>শিক্ষার্থী আইডি / রোল <span class="req">*</span></label><input id="cwStuCode" required></div>
+            <div><label>নাম (বাংলা) <span class="req">*</span></label><input id="cwStuNameBn" required></div>
+            <div><label>নাম (English)</label><input id="cwStuNameEn"></div>
+            <div><label>শাখা</label><select id="cwStuSection"><option value="">শাখা নেই / সাধারণ</option></select></div>
+            <div><label>বাবার নাম</label><input id="cwStuFather"></div>
+            <div><label>মায়ের নাম</label><input id="cwStuMother"></div>
+            <div><label>অভিভাবকের মোবাইল</label><input id="cwStuMobile" inputmode="tel"></div>
+            <div><label>জন্ম তারিখ</label><input id="cwStuDob" type="date"></div>
+            <div><label>লিঙ্গ</label><select id="cwStuGender"><option value="">নির্বাচন করুন</option><option>ছেলে</option><option>মেয়ে</option><option>অন্যান্য</option></select></div>
+            <div class="full"><label>ঠিকানা</label><input id="cwStuAddress"></div>
+          </div>
+          <div class="toolbar"><button class="btn" type="submit">শিক্ষার্থী যোগ করুন</button></div>
+        </form>
+        <div id="cwStudentList"><p class="loading">লোড হচ্ছে…</p></div>
+        <div id="cwStudentDetail"></div>
+      </div>
+
+      <!-- হাজিরা ট্যাব (এই শ্রেণির জন্য নির্দিষ্ট) -->
+      <div id="cwTabAtt" style="display:none">
+        <p style="color:var(--muted);font-size:14px">এই শ্রেণির হাজিরা — তারিখ বেছে “লোড করুন” চাপুন, অবস্থা ঠিক করে সংরক্ষণ করুন। তথ্য শুধু এই প্রতিষ্ঠানের সদস্যরাই দেখতে পারবেন।</p>
+        <div class="toolbar" style="margin-top:8px">
+          <label style="margin:0">তারিখ:</label>
+          <input type="date" id="cwAttDate" style="width:auto">
+          <label style="margin:0">শাখা:</label>
+          <select id="cwAttSection"><option value="">সব শাখা</option></select>
+          <button class="btn small" type="button" id="cwAttLoadBtn">লোড করুন</button>
+        </div>
+        <div class="msg" id="cwAttMsg"></div>
+        <div id="cwAttSummary" style="font-weight:600;margin:6px 0"></div>
+        <div class="twrap"><table>
+          <thead><tr><th>আইডি</th><th>শিক্ষার্থী</th><th>অবস্থা</th></tr></thead>
+          <tbody id="cwAttTable"><tr><td colspan="3">তারিখ বেছে লোড করুন।</td></tr></tbody>
+        </table></div>
+        <div class="toolbar"><button class="btn" type="button" id="cwAttSaveBtn" style="display:none">হাজিরা সংরক্ষণ করুন</button></div>
+      </div>
+
+      <!-- নম্বর ট্যাব -->
+      <div id="cwTabMarks" style="display:none">
+        <div class="toolbar" style="margin-top:0">
+          <label style="margin:0">পরীক্ষা:</label>
+          <select id="cwExamSel"><option value="">কোনো পরীক্ষা নেই</option></select>
+          <button class="btn small ghost" type="button" id="cwExamNewBtn">নতুন পরীক্ষা যোগ করুন</button>
+        </div>
+        <div id="cwExamFormWrap" style="display:none" class="card">
+          <label>নতুন পরীক্ষার নাম</label>
+          <div class="toolbar" style="margin:6px 0 0">
+            <input id="cwExamName" placeholder="যেমন: বার্ষিক পরীক্ষা" style="max-width:300px">
+            <button class="btn small" type="button" id="cwExamAddBtn">পরীক্ষা যোগ করুন</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <label style="margin:0">বিষয়:</label>
+          <input id="cwSubject" placeholder="যেমন: বাংলা" style="max-width:200px;width:auto">
+          <label style="margin:0">পূর্ণ নম্বর:</label>
+          <input id="cwFullMarks" type="number" value="100" min="1" style="max-width:100px;width:auto">
+          <button class="btn small" type="button" id="cwMarksLoadBtn">নম্বর লোড করুন</button>
+        </div>
+        <div class="msg" id="cwMarksMsg"></div>
+        <div id="cwMarksSummary" style="font-weight:600;margin:6px 0"></div>
+        <div class="twrap"><table>
+          <thead><tr><th>আইডি / রোল</th><th>শিক্ষার্থী</th><th>প্রাপ্ত নম্বর</th></tr></thead>
+          <tbody id="cwMarksTable"><tr><td colspan="3">পরীক্ষা ও বিষয় বেছে “নম্বর লোড করুন” চাপুন।</td></tr></tbody>
+        </table></div>
+        <div class="toolbar"><button class="btn" type="button" id="cwMarksSaveBtn" style="display:none">নম্বর সংরক্ষণ করুন</button></div>
+      </div>
+
+      <!-- রেজাল্ট ট্যাব -->
+      <div id="cwTabResult" style="display:none">
+        <div class="toolbar" style="margin-top:0">
+          <label style="margin:0">পরীক্ষা:</label>
+          <select id="cwResExamSel"><option value="">কোনো পরীক্ষা নেই</option></select>
+          <button class="btn small" type="button" id="cwResGenBtn">রেজাল্ট তৈরি করুন</button>
+          <button class="btn small ghost noprint" type="button" id="cwResPrintBtn" style="display:none">প্রিন্ট / PDF</button>
+        </div>
+        <div class="msg" id="cwResMsg"></div>
+        <div id="cwResultSheet" class="print-area" style="display:none"></div>
+        <div id="cwMarksheet" class="print-area" style="display:none"></div>
+      </div>
     </div>
   </section>
 </main>
@@ -794,7 +911,7 @@ async function loadDashboard(){
   if(m.error){ showMsg("dashMsg", "err", friendlyError(m.error)); return; }
   myMemberships = m.data || [];
   const sel = $("#instSelector");
-  if(!myMemberships.length){ $("#dashEmpty").style.display = "block"; $("#dashBody").style.display = "none"; sel.innerHTML = ""; $("#myRole").textContent = ""; return; }
+  if(!myMemberships.length){ $("#dashEmpty").style.display = "block"; $("#dashBody").style.display = "none"; $("#classWorkspace").style.display = "none"; sel.innerHTML = ""; $("#myRole").textContent = ""; return; }
   $("#dashEmpty").style.display = "none"; $("#dashBody").style.display = "block";
   sel.innerHTML = myMemberships.map(mm => '<option value="' + mm.institution_id + '">' + esc(mm.institution ? mm.institution.name_bn : mm.institution_id) + "</option>").join("");
   if(!activeInstitution || !myMemberships.some(mm => mm.institution_id === activeInstitution.id)){
@@ -813,6 +930,7 @@ async function countOf(table, instId){
 }
 async function renderDashboard(){
   const inst = activeInstitution; if(!inst) return;
+  if(cwInstId && cwInstId !== inst.id) closeClassWorkspace(true);
   const mm = myMemberships.find(x => x.institution_id === inst.id);
   $("#myRole").textContent = "ভূমিকা: " + (mm ? mm.role : "—");
   $("#admitInstName").textContent = inst.name_bn;
@@ -841,8 +959,9 @@ async function renderDashboard(){
 
   const cls = await sb.from("classes").select("*").eq("institution_id", inst.id).order("sort_order");
   $("#classList").innerHTML = (!cls.error && cls.data && cls.data.length) ? cls.data.map(c =>
-    '<div class="card"><h3>' + esc(c.name) + "</h3>" + brandFoot(inst.name_bn) + "</div>").join("")
+    '<div class="card" data-cwopen="' + c.id + '" data-cwname="' + esc(c.name) + '" style="cursor:pointer" title="এই শ্রেণির ওয়ার্কস্পেস খুলুন"><h3>' + esc(c.name) + '</h3><p style="margin:8px 0"><span class="btn small">খুলুন / ম্যানেজ করুন</span></p>' + brandFoot(inst.name_bn) + "</div>").join("")
     : '<p class="loading">এখনো কোনো শ্রেণি যোগ হয়নি।</p>';
+  $$("#classList [data-cwopen]").forEach(el => el.addEventListener("click", () => openClassWorkspace(el.getAttribute("data-cwopen"), el.getAttribute("data-cwname"))));
 
   fillAttClasses((!cls.error && cls.data) ? cls.data : []);
   if(attInstId !== inst.id){
@@ -949,6 +1068,505 @@ $("#attClass").addEventListener("change", () => {
   $("#attSummary").textContent = "";
   hideMsg("attMsg");
 });
+
+/* ===== শ্রেণি ওয়ার্কস্পেস (শিক্ষার্থী / হাজিরা / নম্বর / রেজাল্ট) — শুধু এই প্রতিষ্ঠানের সদস্যদের জন্য ===== */
+let cwClassId = null, cwClassName = "", cwInstId = null, cwTab = "students";
+let cwStudents = [], cwSections = [], cwExpandedId = null, cwEditing = false;
+let cwAttRows = [];
+let cwExams = [], cwExamsLoaded = false, cwMarksRows = [];
+let cwResult = null;
+
+function fmtNum(n){
+  if(n === null || n === undefined || n === "") return "—";
+  const v = Number(n); if(isNaN(v)) return "—";
+  return Number.isInteger(v) ? String(v) : String(Math.round(v * 100) / 100);
+}
+/* বাংলাদেশের প্রচলিত গ্রেড স্কেল (শতকরা হিসাবে) */
+function gradeOf(pct){
+  if(pct >= 80) return { g: "A+", p: 5 };
+  if(pct >= 70) return { g: "A", p: 4 };
+  if(pct >= 60) return { g: "A-", p: 3.5 };
+  if(pct >= 50) return { g: "B", p: 3 };
+  if(pct >= 40) return { g: "C", p: 2 };
+  if(pct >= 33) return { g: "D", p: 1 };
+  return { g: "F", p: 0 };
+}
+function letterFromGpa(gpa){
+  if(gpa >= 5) return "A+"; if(gpa >= 4) return "A"; if(gpa >= 3.5) return "A-";
+  if(gpa >= 3) return "B"; if(gpa >= 2) return "C"; if(gpa >= 1) return "D"; return "F";
+}
+
+function openClassWorkspace(classId, className){
+  if(!activeInstitution) return;
+  cwClassId = classId; cwClassName = className || ""; cwInstId = activeInstitution.id;
+  cwExpandedId = null; cwEditing = false; cwAttRows = []; cwMarksRows = []; cwResult = null; cwExamsLoaded = false;
+  $("#cwInstName").textContent = activeInstitution.name_bn;
+  $("#cwClassTitle").textContent = "শ্রেণি: " + cwClassName;
+  $("#cwBrandInst").textContent = activeInstitution.name_bn;
+  if(activeInstitution.primary_color) $("#cwHead").style.background = activeInstitution.primary_color;
+  $("#dashBody").style.display = "none";
+  $("#classWorkspace").style.display = "block";
+  hideMsg("cwMsg");
+  const dt = $("#cwAttDate"); if(dt) dt.value = attToday();
+  $("#cwResultSheet").style.display = "none"; $("#cwResultSheet").innerHTML = "";
+  $("#cwMarksheet").style.display = "none"; $("#cwMarksheet").innerHTML = "";
+  window.scrollTo(0, 0);
+  switchCwTab("students");
+  loadCwSections().then(loadCwStudents);
+}
+function closeClassWorkspace(silent){
+  cwClassId = null; cwClassName = ""; cwInstId = null; cwStudents = []; cwSections = [];
+  cwExpandedId = null; cwEditing = false; cwAttRows = []; cwMarksRows = []; cwResult = null;
+  const ws = $("#classWorkspace"); if(ws) ws.style.display = "none";
+  const db = $("#dashBody"); if(db && myMemberships.length) db.style.display = "block";
+  if(!silent) renderDashboard();
+}
+$("#cwBackBtn").addEventListener("click", () => closeClassWorkspace(false));
+
+function switchCwTab(tab){
+  cwTab = tab;
+  const map = { students: "cwTabStudents", att: "cwTabAtt", marks: "cwTabMarks", result: "cwTabResult" };
+  Object.keys(map).forEach(k => { const el = $("#" + map[k]); if(el) el.style.display = k === tab ? "block" : "none"; });
+  $("#cwTabStudentsBtn").classList.toggle("active", tab === "students");
+  $("#cwTabAttBtn").classList.toggle("active", tab === "att");
+  $("#cwTabMarksBtn").classList.toggle("active", tab === "marks");
+  $("#cwTabResultBtn").classList.toggle("active", tab === "result");
+  if(tab === "att") fillCwAttSections();
+  if(tab === "marks" || tab === "result"){ if(!cwExamsLoaded) loadCwExams(); else fillCwExamSelects(); }
+}
+$("#cwTabStudentsBtn").addEventListener("click", () => switchCwTab("students"));
+$("#cwTabAttBtn").addEventListener("click", () => switchCwTab("att"));
+$("#cwTabMarksBtn").addEventListener("click", () => switchCwTab("marks"));
+$("#cwTabResultBtn").addEventListener("click", () => switchCwTab("result"));
+
+/* ----- শাখা ----- */
+async function loadCwSections(){
+  cwSections = [];
+  if(!activeInstitution || !cwClassId) return;
+  const r = await sb.from("sections").select("*").eq("institution_id", activeInstitution.id).eq("class_id", cwClassId).order("created_at");
+  if(!r.error) cwSections = r.data || [];
+  fillCwSectionSelects();
+}
+function cwSectionOptions(sel, allLabel){
+  if(!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">' + allLabel + "</option>" + cwSections.map(s => '<option value="' + s.id + '">' + esc(s.name) + "</option>").join("");
+  if(cur && cwSections.some(s => s.id === cur)) sel.value = cur;
+}
+function fillCwSectionSelects(){ cwSectionOptions($("#cwStuSection"), "শাখা নেই / সাধারণ"); fillCwAttSections(); }
+function fillCwAttSections(){ cwSectionOptions($("#cwAttSection"), "সব শাখা"); }
+function cwSectionName(id){ const s = cwSections.find(x => x.id === id); return s ? s.name : null; }
+
+/* ----- শিক্ষার্থী ট্যাব ----- */
+async function loadCwStudents(){
+  if(!activeInstitution || !cwClassId) return;
+  const r = await sb.from("students").select("*").eq("institution_id", activeInstitution.id).eq("class_id", cwClassId).eq("is_active", true).order("student_code");
+  if(r.error){ showMsg("cwMsg", "err", friendlyError(r.error)); return; }
+  cwStudents = r.data || [];
+  if(cwExpandedId && !cwStudents.some(s => s.id === cwExpandedId)){ cwExpandedId = null; cwEditing = false; }
+  renderCwStudents(); renderCwStudentDetail();
+}
+function renderCwStudents(){
+  const box = $("#cwStudentList");
+  if(!cwStudents.length){ box.innerHTML = '<p class="loading">এই শ্রেণিতে এখনো কোনো সক্রিয় শিক্ষার্থী নেই। “নতুন শিক্ষার্থী যোগ করুন” দিয়ে যোগ করুন।</p>'; return; }
+  box.innerHTML = '<div class="twrap"><table><thead><tr><th>আইডি / রোল</th><th>নাম</th><th>বাবার নাম</th><th>অভিভাবকের মোবাইল</th><th>পদক্ষেপ</th></tr></thead><tbody>' +
+    cwStudents.map(s => "<tr><td><b>" + esc(s.student_code) + "</b></td><td>" + esc(s.name_bn) + "</td><td>" + esc(s.father_name || "—") + "</td><td>" + esc(s.guardian_mobile || "—") + '</td><td><button type="button" class="btn small ghost" data-cwstu="' + s.id + '">' + (cwExpandedId === s.id ? "বন্ধ করুন" : "বিস্তারিত") + "</button></td></tr>").join("") +
+    "</tbody></table></div>";
+  $$("#cwStudentList button[data-cwstu]").forEach(b => b.addEventListener("click", () => {
+    const id = b.getAttribute("data-cwstu");
+    cwExpandedId = cwExpandedId === id ? null : id; cwEditing = false;
+    renderCwStudents(); renderCwStudentDetail();
+  }));
+}
+const CW_STUDENT_FIELDS = [
+  ["student_code", "আইডি / রোল"], ["name_bn", "নাম (বাংলা)"], ["name_en", "নাম (English)"],
+  ["father_name", "বাবার নাম"], ["mother_name", "মায়ের নাম"], ["guardian_mobile", "অভিভাবকের মোবাইল"],
+  ["date_of_birth", "জন্ম তারিখ"], ["gender", "লিঙ্গ"], ["section_id", "শাখা"], ["address", "ঠিকানা"],
+  ["photo_url", "ছবির লিংক"], ["is_active", "অবস্থা"], ["created_at", "যোগ করার তারিখ"]
+];
+function renderCwStudentDetail(){
+  const box = $("#cwStudentDetail");
+  const s = cwStudents.find(x => x.id === cwExpandedId);
+  if(!s){ box.innerHTML = ""; return; }
+  if(cwEditing){ renderCwStudentEdit(s); return; }
+  const rows = [];
+  CW_STUDENT_FIELDS.forEach(f => {
+    let v = s[f[0]];
+    if(f[0] === "section_id") v = v ? (cwSectionName(v) || v) : null;
+    if(f[0] === "is_active") v = v ? "সক্রিয়" : "নিষ্ক্রিয়";
+    if(f[0] === "created_at" && v) v = new Date(v).toLocaleDateString("bn-BD");
+    if(v === null || v === undefined || v === "") return;
+    rows.push('<tr><th style="width:180px">' + esc(f[1]) + "</th><td>" + esc(v) + "</td></tr>");
+  });
+  box.innerHTML = '<div class="card" style="margin-top:14px"><h3>' + esc(s.name_bn) + " — বিস্তারিত তথ্য</h3>" +
+    '<div class="twrap" style="margin-top:8px"><table><tbody>' + rows.join("") + "</tbody></table></div>" +
+    '<div class="toolbar"><button type="button" class="btn small" id="cwStuEditBtn">সম্পাদনা করুন</button>' +
+    '<button type="button" class="btn small red" id="cwStuDeactBtn">নিষ্ক্রিয় করুন</button>' +
+    '<button type="button" class="btn small ghost" id="cwStuCloseBtn">বন্ধ করুন</button></div>' +
+    brandFoot(activeInstitution ? activeInstitution.name_bn : "") + "</div>";
+  $("#cwStuEditBtn").addEventListener("click", () => { cwEditing = true; renderCwStudentDetail(); });
+  $("#cwStuCloseBtn").addEventListener("click", () => { cwExpandedId = null; cwEditing = false; renderCwStudents(); renderCwStudentDetail(); });
+  $("#cwStuDeactBtn").addEventListener("click", async () => {
+    if(!confirm("“" + s.name_bn + "” কে নিষ্ক্রিয় করবেন? তথ্য মুছবে না, শুধু সক্রিয় তালিকা থেকে সরে যাবে।")) return;
+    const r = await sb.from("students").update({ is_active: false }).eq("id", s.id).eq("institution_id", activeInstitution.id);
+    if(r.error) return showMsg("cwMsg", "err", friendlyError(r.error));
+    cwExpandedId = null;
+    showMsg("cwMsg", "ok", "শিক্ষার্থী নিষ্ক্রিয় করা হয়েছে।");
+    loadCwStudents();
+  });
+}
+function renderCwStudentEdit(s){
+  const box = $("#cwStudentDetail");
+  const secOpts = '<option value="">শাখা নেই / সাধারণ</option>' + cwSections.map(x => '<option value="' + x.id + '"' + (s.section_id === x.id ? " selected" : "") + ">" + esc(x.name) + "</option>").join("");
+  box.innerHTML = '<form class="card" id="cwEditForm" style="margin-top:14px;max-width:none"><h3>তথ্য সম্পাদনা — ' + esc(s.name_bn) + '</h3><div class="fgrid" style="margin-top:10px">' +
+    '<div><label>শিক্ষার্থী আইডি / রোল <span class="req">*</span></label><input id="cwEdCode" required value="' + esc(s.student_code) + '"></div>' +
+    '<div><label>নাম (বাংলা) <span class="req">*</span></label><input id="cwEdNameBn" required value="' + esc(s.name_bn) + '"></div>' +
+    '<div><label>নাম (English)</label><input id="cwEdNameEn" value="' + esc(s.name_en || "") + '"></div>' +
+    '<div><label>শাখা</label><select id="cwEdSection">' + secOpts + "</select></div>" +
+    '<div><label>বাবার নাম</label><input id="cwEdFather" value="' + esc(s.father_name || "") + '"></div>' +
+    '<div><label>মায়ের নাম</label><input id="cwEdMother" value="' + esc(s.mother_name || "") + '"></div>' +
+    '<div><label>অভিভাবকের মোবাইল</label><input id="cwEdMobile" inputmode="tel" value="' + esc(s.guardian_mobile || "") + '"></div>' +
+    '<div><label>জন্ম তারিখ</label><input id="cwEdDob" type="date" value="' + esc(s.date_of_birth || "") + '"></div>' +
+    '<div><label>লিঙ্গ</label><select id="cwEdGender"><option value="">নির্বাচন করুন</option>' + ["ছেলে", "মেয়ে", "অন্যান্য"].map(g => "<option" + (s.gender === g ? " selected" : "") + ">" + g + "</option>").join("") + "</select></div>" +
+    '<div class="full"><label>ঠিকানা</label><input id="cwEdAddress" value="' + esc(s.address || "") + '"></div>' +
+    '</div><div class="toolbar"><button class="btn" type="submit">সংরক্ষণ করুন</button><button class="btn ghost" type="button" id="cwEdCancel">বাতিল</button></div></form>';
+  $("#cwEdCancel").addEventListener("click", () => { cwEditing = false; renderCwStudentDetail(); });
+  $("#cwEditForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const upd = nullifyEmpty({
+      student_code: $("#cwEdCode").value.trim(), name_bn: $("#cwEdNameBn").value.trim(),
+      name_en: $("#cwEdNameEn").value.trim(), section_id: $("#cwEdSection").value,
+      father_name: $("#cwEdFather").value.trim(), mother_name: $("#cwEdMother").value.trim(),
+      guardian_mobile: $("#cwEdMobile").value.trim(), date_of_birth: $("#cwEdDob").value,
+      gender: $("#cwEdGender").value, address: $("#cwEdAddress").value.trim()
+    });
+    if(!upd.student_code || !upd.name_bn) return showMsg("cwMsg", "err", "আইডি/রোল ও নাম (বাংলা) আবশ্যক।");
+    const r = await sb.from("students").update(upd).eq("id", s.id).eq("institution_id", activeInstitution.id);
+    if(r.error) return showMsg("cwMsg", "err", friendlyError(r.error));
+    cwEditing = false;
+    showMsg("cwMsg", "ok", "তথ্য হালনাগাদ হয়েছে।");
+    loadCwStudents();
+  });
+}
+$("#cwAddStudentBtn").addEventListener("click", () => {
+  const f = $("#cwStudentForm");
+  const show = f.style.display === "none";
+  f.style.display = show ? "block" : "none";
+  if(show && !$("#cwStuCode").value) $("#cwStuCode").value = "STD-" + new Date().getFullYear() + "-" + rand6().slice(0, 5);
+});
+$("#cwStudentForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if(!activeInstitution || !cwClassId) return;
+  const row = nullifyEmpty({
+    institution_id: activeInstitution.id, class_id: cwClassId,
+    student_code: $("#cwStuCode").value.trim(), name_bn: $("#cwStuNameBn").value.trim(),
+    name_en: $("#cwStuNameEn").value.trim(), section_id: $("#cwStuSection").value,
+    father_name: $("#cwStuFather").value.trim(), mother_name: $("#cwStuMother").value.trim(),
+    guardian_mobile: $("#cwStuMobile").value.trim(), date_of_birth: $("#cwStuDob").value,
+    gender: $("#cwStuGender").value, address: $("#cwStuAddress").value.trim(), is_active: true
+  });
+  if(!row.student_code || !row.name_bn) return showMsg("cwMsg", "err", "আইডি/রোল ও নাম (বাংলা) আবশ্যক।");
+  const r = await sb.from("students").insert(row);
+  if(r.error) return showMsg("cwMsg", "err", friendlyError(r.error));
+  e.target.reset(); e.target.style.display = "none";
+  showMsg("cwMsg", "ok", "নতুন শিক্ষার্থী যোগ হয়েছে: " + row.name_bn);
+  loadCwStudents();
+});
+
+/* ----- হাজিরা ট্যাব (শ্রেণি নির্দিষ্ট; মূল হাজিরা অংশের মতোই আচরণ) ----- */
+function renderCwAttSummary(){
+  const t = cwAttRows.length,
+        p = cwAttRows.filter(x => x.status === "PRESENT").length,
+        a = cwAttRows.filter(x => x.status === "ABSENT").length,
+        l = cwAttRows.filter(x => x.status === "LATE").length;
+  $("#cwAttSummary").textContent = t ? ("মোট " + t + " জন • উপস্থিত " + p + " • অনুপস্থিত " + a + " • দেরি " + l) : "";
+}
+function renderCwAttTable(){
+  const tb = $("#cwAttTable"); if(!tb) return;
+  if(!cwAttRows.length){
+    tb.innerHTML = '<tr><td colspan="3">এই শ্রেণিতে কোনো সক্রিয় শিক্ষার্থী নেই।</td></tr>';
+    $("#cwAttSaveBtn").style.display = "none"; renderCwAttSummary(); return;
+  }
+  tb.innerHTML = cwAttRows.map((x, i) =>
+    "<tr><td><b>" + esc(x.code) + "</b></td><td>" + esc(x.name) + "</td><td style='white-space:nowrap'>" +
+    ["PRESENT", "ABSENT", "LATE"].map(st =>
+      '<button type="button" class="btn small attbtn' + (x.status === st ? " on" + (st === "ABSENT" ? " abs" : st === "LATE" ? " late" : "") : "") + '" data-cai="' + i + '" data-st="' + st + '">' +
+      (st === "PRESENT" ? "উপস্থিত" : st === "ABSENT" ? "অনুপস্থিত" : "দেরি") + "</button>"
+    ).join(" ") + "</td></tr>").join("");
+  $$("#cwAttTable button[data-cai]").forEach(b => b.addEventListener("click", () => {
+    cwAttRows[Number(b.getAttribute("data-cai"))].status = b.getAttribute("data-st");
+    renderCwAttTable();
+  }));
+  $("#cwAttSaveBtn").style.display = "";
+  renderCwAttSummary();
+}
+async function loadCwAttendance(){
+  hideMsg("cwAttMsg");
+  if(!activeInstitution || !cwClassId) return;
+  const date = $("#cwAttDate").value;
+  if(!date) return showMsg("cwAttMsg", "err", "তারিখ বাছুন।");
+  let q = sb.from("students").select("id, student_code, name_bn, section_id")
+    .eq("institution_id", activeInstitution.id).eq("class_id", cwClassId).eq("is_active", true).order("student_code");
+  const secId = $("#cwAttSection").value;
+  if(secId) q = q.eq("section_id", secId);
+  const studs = await q;
+  if(studs.error) return showMsg("cwAttMsg", "err", friendlyError(studs.error));
+  const list = studs.data || [];
+  const saved = {};
+  if(list.length){
+    const att = await sb.from("attendance").select("student_id, status")
+      .eq("institution_id", activeInstitution.id).eq("attendance_date", date)
+      .in("student_id", list.map(s => s.id));
+    if(att.error) return showMsg("cwAttMsg", "err", friendlyError(att.error));
+    (att.data || []).forEach(r => { saved[r.student_id] = r.status; });
+  }
+  cwAttRows = list.map(s => ({ id: s.id, code: s.student_code, name: s.name_bn, section_id: s.section_id, status: saved[s.id] || "PRESENT" }));
+  renderCwAttTable();
+  if(list.length) showMsg("cwAttMsg", "info", date + " তারিখের হাজিরা লোড হয়েছে (" + cwClassName + ")। অবস্থা বদলালে সংরক্ষণ করুন।");
+}
+async function saveCwAttendance(){
+  if(!activeInstitution || !cwAttRows.length) return;
+  const date = $("#cwAttDate").value;
+  if(!date) return showMsg("cwAttMsg", "err", "তারিখ বাছুন।");
+  const secSel = $("#cwAttSection").value || null;
+  const rows = cwAttRows.map(x => ({
+    institution_id: activeInstitution.id, class_id: cwClassId,
+    section_id: secSel || x.section_id || null,
+    student_id: x.id, attendance_date: date, status: x.status,
+    marked_by: currentUser ? currentUser.id : null
+  }));
+  const r = await sb.from("attendance").upsert(rows, { onConflict: "student_id,attendance_date" });
+  if(r.error) return showMsg("cwAttMsg", "err", friendlyError(r.error));
+  showMsg("cwAttMsg", "ok", "হাজিরা সংরক্ষণ করা হয়েছে (" + rows.length + " জন, তারিখ: " + date + ")।");
+  renderCwAttSummary();
+}
+$("#cwAttLoadBtn").addEventListener("click", loadCwAttendance);
+$("#cwAttSaveBtn").addEventListener("click", saveCwAttendance);
+
+/* ----- পরীক্ষা (নম্বর ও রেজাল্ট ট্যাবের যৌথ উৎস) ----- */
+async function loadCwExams(){
+  if(!activeInstitution) return;
+  const r = await sb.from("exams").select("*").eq("institution_id", activeInstitution.id).order("created_at", { ascending: false });
+  if(r.error){ showMsg("cwMarksMsg", "err", friendlyError(r.error)); return; }
+  const all = r.data || [];
+  const scoped = all.filter(e => !e.class_id || e.class_id === cwClassId);
+  cwExams = scoped.length ? scoped : all;
+  cwExamsLoaded = true;
+  fillCwExamSelects();
+  $("#cwExamFormWrap").style.display = cwExams.length ? "none" : "block";
+  if(!cwExams.length) showMsg("cwMarksMsg", "info", "এই প্রতিষ্ঠানের জন্য এখনো কোনো পরীক্ষা নেই — নিচে নতুন পরীক্ষা যোগ করুন।");
+}
+function fillCwExamSelects(){
+  const opts = cwExams.length ? cwExams.map(e => '<option value="' + e.id + '">' + esc(e.name) + "</option>").join("") : '<option value="">কোনো পরীক্ষা নেই</option>';
+  [["#cwExamSel"], ["#cwResExamSel"]].forEach(pair => {
+    const sel = $(pair[0]); if(!sel) return;
+    const cur = sel.value;
+    sel.innerHTML = opts;
+    if(cur && cwExams.some(e => e.id === cur)) sel.value = cur;
+  });
+}
+$("#cwExamNewBtn").addEventListener("click", () => {
+  const w = $("#cwExamFormWrap");
+  w.style.display = w.style.display === "none" ? "block" : "none";
+});
+$("#cwExamAddBtn").addEventListener("click", async () => {
+  if(!activeInstitution || !cwClassId) return;
+  const name = $("#cwExamName").value.trim();
+  if(!name) return showMsg("cwMarksMsg", "err", "পরীক্ষার নাম লিখুন।");
+  let yearId = null;
+  const y = await sb.from("academic_years").select("id, is_current").eq("institution_id", activeInstitution.id).order("created_at");
+  if(!y.error && y.data && y.data.length){ const cur = y.data.find(x => x.is_current); yearId = (cur || y.data[0]).id; }
+  const r = await sb.from("exams").insert({ institution_id: activeInstitution.id, name: name, class_id: cwClassId, academic_year_id: yearId }).select("id").single();
+  if(r.error) return showMsg("cwMarksMsg", "err", friendlyError(r.error));
+  $("#cwExamName").value = "";
+  cwExamsLoaded = false;
+  await loadCwExams();
+  $("#cwExamSel").value = r.data.id; $("#cwResExamSel").value = r.data.id;
+  showMsg("cwMarksMsg", "ok", "নতুন পরীক্ষা যোগ হয়েছে: " + name);
+});
+
+/* ----- নম্বর ট্যাব ----- */
+async function loadCwMarks(){
+  hideMsg("cwMarksMsg");
+  if(!activeInstitution || !cwClassId) return;
+  const examId = $("#cwExamSel").value;
+  const subject = $("#cwSubject").value.trim();
+  if(!examId) return showMsg("cwMarksMsg", "err", "আগে পরীক্ষা বাছুন।");
+  if(!subject) return showMsg("cwMarksMsg", "err", "বিষয় লিখুন (যেমন: বাংলা)।");
+  if(!cwStudents.length) await loadCwStudents();
+  const existing = {};
+  if(cwStudents.length){
+    const m = await sb.from("marks").select("student_id, obtained, full_marks")
+      .eq("institution_id", activeInstitution.id).eq("exam_id", examId).eq("subject", subject)
+      .in("student_id", cwStudents.map(s => s.id));
+    if(m.error) return showMsg("cwMarksMsg", "err", friendlyError(m.error));
+    (m.data || []).forEach(r => { existing[r.student_id] = r; });
+  }
+  cwMarksRows = cwStudents.map(s => ({ id: s.id, code: s.student_code, name: s.name_bn, obtained: existing[s.id] ? existing[s.id].obtained : "" }));
+  renderCwMarksTable();
+  if(cwStudents.length) showMsg("cwMarksMsg", "info", "নম্বর লোড হয়েছে — বদলালে “নম্বর সংরক্ষণ করুন” চাপুন।");
+}
+function renderCwMarksTable(){
+  const tb = $("#cwMarksTable"); if(!tb) return;
+  if(!cwMarksRows.length){
+    tb.innerHTML = '<tr><td colspan="3">এই শ্রেণিতে কোনো সক্রিয় শিক্ষার্থী নেই।</td></tr>';
+    $("#cwMarksSaveBtn").style.display = "none"; renderCwMarksSummary(); return;
+  }
+  tb.innerHTML = cwMarksRows.map((x, i) =>
+    "<tr><td><b>" + esc(x.code) + "</b></td><td>" + esc(x.name) + '</td><td><input type="number" min="0" step="any" data-mi="' + i + '" value="' + (x.obtained === "" || x.obtained === null || x.obtained === undefined ? "" : esc(x.obtained)) + '" style="max-width:130px" placeholder="নম্বর"></td></tr>').join("");
+  $("#cwMarksSaveBtn").style.display = "";
+  renderCwMarksSummary();
+}
+function renderCwMarksSummary(){
+  const el = $("#cwMarksSummary"); if(!el) return;
+  const filled = cwMarksRows.filter(x => x.obtained !== "" && x.obtained !== null && x.obtained !== undefined && !isNaN(Number(x.obtained))).length;
+  el.textContent = cwMarksRows.length ? ("মোট " + cwMarksRows.length + " জন শিক্ষার্থীর মধ্যে " + filled + " জনের নম্বর দেওয়া হয়েছে।") : "";
+}
+async function saveCwMarks(){
+  if(!activeInstitution || !cwMarksRows.length) return;
+  const examId = $("#cwExamSel").value, subject = $("#cwSubject").value.trim();
+  if(!examId || !subject) return showMsg("cwMarksMsg", "err", "পরীক্ষা ও বিষয় ঠিক করুন।");
+  const fullVal = Number($("#cwFullMarks").value);
+  const fullMarks = isNaN(fullVal) || fullVal <= 0 ? 100 : fullVal;
+  const rows = [];
+  const inputs = $$("#cwMarksTable input[data-mi]");
+  for(const inp of inputs){
+    const x = cwMarksRows[Number(inp.getAttribute("data-mi"))];
+    const v = inp.value.trim();
+    x.obtained = v;
+    if(v === "") continue;
+    const n = Number(v);
+    if(isNaN(n)) return showMsg("cwMarksMsg", "err", "“" + x.name + "” এর নম্বর সঠিক সংখ্যা নয়।");
+    if(n < 0) return showMsg("cwMarksMsg", "err", "“" + x.name + "” এর নম্বর ঋণাত্মক হতে পারে না।");
+    if(n > fullMarks) return showMsg("cwMarksMsg", "err", "“" + x.name + "” এর নম্বর পূর্ণ নম্বর (" + fullMarks + ") এর বেশি হতে পারে না।");
+    rows.push({ institution_id: activeInstitution.id, exam_id: examId, student_id: x.id, subject: subject, obtained: n, full_marks: fullMarks });
+  }
+  renderCwMarksSummary();
+  if(!rows.length) return showMsg("cwMarksMsg", "info", "সংরক্ষণের মতো কোনো নম্বর দেওয়া হয়নি।");
+  const r = await sb.from("marks").upsert(rows, { onConflict: "exam_id,student_id,subject" });
+  if(r.error) return showMsg("cwMarksMsg", "err", friendlyError(r.error));
+  showMsg("cwMarksMsg", "ok", "নম্বর সংরক্ষণ করা হয়েছে (" + rows.length + " জন, বিষয়: " + subject + ")।");
+  renderCwMarksSummary();
+}
+$("#cwMarksLoadBtn").addEventListener("click", loadCwMarks);
+$("#cwMarksSaveBtn").addEventListener("click", saveCwMarks);
+
+/* ----- রেজাল্ট ট্যাব (অটো রেজাল্ট) ----- */
+async function generateCwResult(){
+  hideMsg("cwResMsg");
+  $("#cwMarksheet").style.display = "none"; $("#cwMarksheet").innerHTML = "";
+  $("#cwResultSheet").style.display = "none"; $("#cwResultSheet").innerHTML = "";
+  $("#cwResPrintBtn").style.display = "none";
+  cwResult = null;
+  if(!activeInstitution || !cwClassId) return;
+  const examId = $("#cwResExamSel").value;
+  if(!examId) return showMsg("cwResMsg", "err", "আগে পরীক্ষা বাছুন।");
+  const exam = cwExams.find(e => e.id === examId);
+  if(!cwStudents.length) await loadCwStudents();
+  if(!cwStudents.length) return showMsg("cwResMsg", "info", "এই শ্রেণিতে কোনো সক্রিয় শিক্ষার্থী নেই।");
+  const m = await sb.from("marks").select("*")
+    .eq("institution_id", activeInstitution.id).eq("exam_id", examId)
+    .in("student_id", cwStudents.map(s => s.id)).order("created_at");
+  if(m.error) return showMsg("cwResMsg", "err", friendlyError(m.error));
+  const mrows = (m.data || []).filter(r => r.obtained !== null && r.obtained !== undefined);
+  if(!mrows.length) return showMsg("cwResMsg", "info", "এই পরীক্ষার জন্য এখনো কোনো নম্বর দেওয়া হয়নি। আগে “নম্বর” ট্যাবে গিয়ে নম্বর দিন, তারপর রেজাল্ট তৈরি করুন।");
+  const subjects = [];
+  mrows.forEach(r => { if(subjects.indexOf(r.subject) < 0) subjects.push(r.subject); });
+  const byStudent = {};
+  mrows.forEach(r => { (byStudent[r.student_id] = byStudent[r.student_id] || {})[r.subject] = r; });
+  const results = [];
+  cwStudents.forEach(s => {
+    const mine = byStudent[s.id];
+    if(!mine) return;
+    const per = {};
+    let total = 0, pts = 0, cnt = 0, hasF = false;
+    subjects.forEach(sub => {
+      const r = mine[sub]; if(!r) return;
+      const full = r.full_marks ? Number(r.full_marks) : 100;
+      const obt = Number(r.obtained);
+      const pct = full > 0 ? (obt / full) * 100 : obt;
+      const gp = gradeOf(pct);
+      per[sub] = { obtained: obt, full: full, grade: gp.g, point: gp.p };
+      total += obt; pts += gp.p; cnt++;
+      if(gp.g === "F") hasF = true;
+    });
+    if(!cnt) return;
+    const gpa = hasF ? 0 : Math.min(5, Math.round((pts / cnt) * 100) / 100);
+    results.push({ student: s, per: per, total: total, avg: Math.round((total / cnt) * 100) / 100, gpa: gpa, grade: hasF ? "F" : letterFromGpa(gpa), pass: !hasF, position: 0 });
+  });
+  results.sort((a, b) => b.total - a.total);
+  let prevTotal = null, prevPos = 0;
+  results.forEach((r, i) => {
+    if(prevTotal === null || r.total !== prevTotal){ r.position = i + 1; prevTotal = r.total; prevPos = r.position; }
+    else r.position = prevPos;
+  });
+  cwResult = { examId: examId, examName: exam ? exam.name : "", subjects: subjects, rows: results };
+  renderCwResultSheet();
+  showMsg("cwResMsg", "ok", "রেজাল্ট তৈরি হয়েছে — " + results.length + " জন শিক্ষার্থী, " + subjects.length + "টি বিষয়। যেকোনো সারিতে চাপ দিলে ওই শিক্ষার্থীর মার্কশিট দেখা যাবে।");
+}
+function renderCwResultSheet(){
+  const box = $("#cwResultSheet");
+  if(!cwResult){ box.innerHTML = ""; box.style.display = "none"; return; }
+  const inst = activeInstitution;
+  const head = '<div class="admit" style="max-width:none"><div class="admit-head"' + (inst && inst.primary_color ? ' style="background:' + esc(inst.primary_color) + '"' : "") + ">" +
+    '<div class="iname">' + esc(inst ? inst.name_bn : "প্রতিষ্ঠান") + "</div>" +
+    '<div style="font-size:14.5px;font-weight:700;margin-top:2px">রেজাল্ট শিট — ' + esc(cwResult.examName) + "</div>" +
+    '<div style="font-size:13px">শ্রেণি: ' + esc(cwClassName) + "</div>" +
+    '<div style="font-size:12.5px;margin-top:4px">Powered by <b>ONLINE ADMISSION</b></div></div></div>';
+  const th = "<tr><th>মেধা স্থান</th><th>শিক্ষার্থীর নাম</th><th>আইডি/রোল</th>" +
+    cwResult.subjects.map(s => "<th>" + esc(s) + "</th>").join("") +
+    "<th>মোট নাম্বার</th><th>গড় নাম্বার</th><th>জিপিএ (GPA)</th><th>লেটার গ্রেড</th><th>ফলাফল</th></tr>";
+  const trs = cwResult.rows.map(r =>
+    '<tr data-cwres="' + r.student.id + '" style="cursor:pointer" title="মার্কশিট দেখতে চাপ দিন"><td><b>' + r.position + "</b></td><td>" + esc(r.student.name_bn) + "</td><td>" + esc(r.student.student_code) + "</td>" +
+    cwResult.subjects.map(sub => "<td>" + (r.per[sub] ? fmtNum(r.per[sub].obtained) : "—") + "</td>").join("") +
+    "<td><b>" + fmtNum(r.total) + "</b></td><td>" + fmtNum(r.avg) + "</td><td>" + r.gpa.toFixed(2) + "</td><td>" + esc(r.grade) + "</td><td>" +
+    (r.pass ? '<span class="pill">পাস</span>' : '<span class="pill red">ফেল</span>') + "</td></tr>").join("");
+  box.innerHTML = head + '<div class="twrap" style="margin-top:12px"><table><thead>' + th + "</thead><tbody>" + trs + "</tbody></table></div>" +
+    '<p class="noprint" style="color:var(--muted);font-size:13px;margin-top:8px">যেকোনো শিক্ষার্থীর সারিতে চাপ দিলে তার আলাদা মার্কশিট দেখা যাবে।</p>';
+  box.style.display = "block";
+  $("#cwResPrintBtn").style.display = "";
+  $$("#cwResultSheet tr[data-cwres]").forEach(tr => tr.addEventListener("click", () => openCwMarksheet(tr.getAttribute("data-cwres"))));
+}
+function openCwMarksheet(studentId){
+  if(!cwResult) return;
+  const r = cwResult.rows.find(x => x.student.id === studentId);
+  if(!r) return;
+  const inst = activeInstitution, s = r.student;
+  const info = [["শিক্ষার্থীর নাম", s.name_bn], ["শ্রেণি", cwClassName], ["আইডি / রোল", s.student_code], ["পরীক্ষা", cwResult.examName]];
+  const subjRows = cwResult.subjects.filter(sub => r.per[sub]).map(sub => {
+    const p = r.per[sub];
+    return "<tr><td>" + esc(sub) + "</td><td>" + fmtNum(p.obtained) + "</td><td>" + esc(p.grade) + "</td><td>" + p.point.toFixed(2) + "</td></tr>";
+  }).join("");
+  const summary = [["মোট নাম্বার", fmtNum(r.total)], ["গড় নাম্বার", fmtNum(r.avg)], ["জিপিএ (GPA)", r.gpa.toFixed(2)], ["লেটার গ্রেড", r.grade], ["মেধা স্থান", String(r.position)], ["ফলাফল", r.pass ? "পাস" : "ফেল"]];
+  $("#cwMarksheet").innerHTML =
+    '<div class="admit" style="max-width:640px;margin:0 auto"><div class="admit-head"' + (inst && inst.primary_color ? ' style="background:' + esc(inst.primary_color) + '"' : "") + ">" +
+    '<div class="iname">' + esc(inst ? inst.name_bn : "প্রতিষ্ঠান") + "</div>" +
+    '<div style="font-size:12.5px;margin-top:2px">Powered by <b>ONLINE ADMISSION</b></div></div>' +
+    '<div class="admit-body"><h3 style="text-align:center;margin-bottom:10px">মার্কশিট</h3>' +
+    "<table><tbody>" + info.map(x => '<tr><th style="width:150px">' + esc(x[0]) + "</th><td>" + esc(x[1]) + "</td></tr>").join("") + "</tbody></table>" +
+    '<div class="twrap" style="margin-top:12px"><table><thead><tr><th>বিষয়</th><th>প্রাপ্ত নাম্বার</th><th>লেটার গ্রেড</th><th>গ্রেড পয়েন্ট</th></tr></thead><tbody>' + subjRows + "</tbody></table></div>" +
+    '<table style="margin-top:12px"><tbody>' + summary.map(x => '<tr><th style="width:150px">' + esc(x[0]) + "</th><td><b>" + esc(x[1]) + "</b></td></tr>").join("") + "</tbody></table>" +
+    brandFoot(inst ? inst.name_bn : "") +
+    '<div class="toolbar noprint"><button type="button" class="btn small" id="cwMsPrintBtn">প্রিন্ট / PDF</button><button type="button" class="btn small ghost" id="cwMsBackBtn">রেজাল্ট শিটে ফিরুন</button></div>' +
+    "</div></div>";
+  $("#cwResultSheet").style.display = "none";
+  $("#cwResPrintBtn").style.display = "none";
+  $("#cwMarksheet").style.display = "block";
+  $("#cwMsPrintBtn").addEventListener("click", cwPrint);
+  $("#cwMsBackBtn").addEventListener("click", () => {
+    $("#cwMarksheet").style.display = "none"; $("#cwMarksheet").innerHTML = "";
+    $("#cwResultSheet").style.display = "block";
+    $("#cwResPrintBtn").style.display = "";
+  });
+}
+function cwPrint(){
+  document.body.classList.add("cw-printing");
+  setTimeout(() => { window.print(); }, 30);
+  setTimeout(() => { document.body.classList.remove("cw-printing"); }, 4000);
+}
+window.addEventListener("afterprint", () => document.body.classList.remove("cw-printing"));
+$("#cwResGenBtn").addEventListener("click", generateCwResult);
+$("#cwResPrintBtn").addEventListener("click", cwPrint);
 
 async function dashAppAction(act, id, apps){
   const a = apps.find(x => x.id === id); if(!a || !activeInstitution) return;
