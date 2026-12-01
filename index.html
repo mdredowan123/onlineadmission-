@@ -204,6 +204,8 @@ footer{background:var(--green-dark);color:#cfe8dc;margin-top:10px}
         <div class="full"><label>নিবন্ধন / স্বীকৃতির তথ্য (প্রযোজ্য হলে)</label><input name="registration_info"></div>
         <div><label>আবেদনকারীর নাম <span class="req">*</span></label><input name="applicant_name" required></div>
         <div><label>আবেদনকারীর মোবাইল <span class="req">*</span></label><input name="applicant_mobile" required inputmode="tel" placeholder="01XXXXXXXXX"></div>
+        <div><label>আবেদনকারীর ইমেইল <span class="req">*</span></label><input name="applicant_email" type="email" required placeholder="name@example.com"></div>
+        <div class="full"><p style="color:var(--muted);font-size:13px;margin:2px 0 0">এই ইমেইল দিয়ে অ্যাকাউন্ট খুলবেন; অনুমোদন পেলে এই অ্যাকাউন্টেই প্রতিষ্ঠানের মালিকানা (Owner) যুক্ত হবে।</p></div>
       </div>
       <p style="margin-top:16px"><button class="btn gold" type="submit" id="regSubmit">আবেদন জমা দিন (ফ্রি)</button></p>
     </form>
@@ -654,10 +656,16 @@ $("#regForm").addEventListener("submit", async e => {
   const btn = $("#regSubmit"); btn.disabled = true; btn.textContent = "জমা হচ্ছে…";
   try{
     const d = nullifyEmpty(formObj(e.target));
+    if(d.applicant_email) d.applicant_email = d.applicant_email.toLowerCase();
     const requestId = "OA-" + new Date().getFullYear() + "-" + rand6();
     const dedupe = await sha256Hex((d.institution_name_bn || "").toLowerCase() + "|" + (d.district || "") + "|" + (d.applicant_mobile || ""));
     const row = Object.assign({}, d, { request_id: requestId, dedupe_hash: dedupe, status: "PENDING_APPROVAL", document_urls: [] });
-    const res = await sb.from("institution_applications").insert(row);
+    let res = await sb.from("institution_applications").insert(row);
+    if(res.error && String(res.error.message || "").indexOf("applicant_email") >= 0){
+      // Part 7 SQL এখনো চালানো হয়নি — ইমেইল ছাড়াই জমা নিন, যাতে পাবলিক ফরম না আটকায়
+      const row2 = Object.assign({}, row); delete row2.applicant_email;
+      res = await sb.from("institution_applications").insert(row2);
+    }
     if(res.error){
       const m = (res.error.message || "") + " " + (res.error.code || "");
       if(m.indexOf("dedupe") >= 0 || m.indexOf("duplicate") >= 0 || m.indexOf("23505") >= 0){
@@ -816,6 +824,7 @@ function slugify(text, fallback){
 async function audit(action, institutionId, reason, after){
   try{ await sb.from("audit_logs").insert({ actor_id: currentUser ? currentUser.id : null, actor_role: "SUPER_ADMIN", institution_id: institutionId || null, action: action, reason: reason || null, after_data: after || null }); }catch(e){ /* log best-effort */ }
 }
+let saOwnerSet = new Set();
 async function loadAdmin(){
   if(!currentUser){ $("#view-admin").innerHTML = $("#view-admin").innerHTML; showMsg("adminMsg", "info", "Super Admin প্যানেল দেখতে আগে লগইন করুন।"); location.hash = "#/login"; return; }
   if(!(currentProfile && currentProfile.is_super_admin)){ showMsg("adminMsg", "err", "এই পেজটি শুধু Super Admin-এর জন্য।"); return; }
@@ -829,6 +838,8 @@ async function loadAdmin(){
   const instList = insts.error ? [] : (insts.data || []);
   $("#saApproved").textContent = String(instList.filter(i => ["APPROVED","REACTIVATED"].indexOf(i.status) >= 0).length);
   $("#saTotalInst").textContent = String(instList.length);
+  const owners = await sb.from("memberships").select("institution_id").eq("role", "OWNER").eq("is_active", true);
+  saOwnerSet = new Set((!owners.error && owners.data) ? owners.data.map(m => m.institution_id) : []);
   renderAppsTable(all);
   renderAdminInstTable(instList);
   const logs = await sb.from("audit_logs").select("*").order("created_at", { ascending: false }).limit(20);
@@ -843,9 +854,10 @@ function renderAppsTable(all){
     "<tr><td><b>" + esc(a.request_id) + "</b><br><span style='color:var(--muted);font-size:12px'>" + esc(new Date(a.created_at).toLocaleDateString("bn-BD")) + "</span></td>" +
     "<td>" + esc(a.institution_name_bn) + (a.institution_name_en ? "<br><span style='color:var(--muted);font-size:12px'>" + esc(a.institution_name_en) + "</span>" : "") + "</td>" +
     "<td>" + esc([a.upazila, a.district].filter(Boolean).join(", ") || "—") + "</td>" +
-    "<td>" + esc(a.applicant_name) + "<br><span style='color:var(--muted);font-size:12px'>" + esc(a.applicant_mobile) + "</span></td>" +
+    "<td>" + esc(a.applicant_name) + "<br><span style='color:var(--muted);font-size:12px'>" + esc(a.applicant_mobile) + "</span>" + (a.applicant_email ? "<br><span style='color:var(--muted);font-size:12px'>" + esc(a.applicant_email) + "</span>" : "") + "</td>" +
     '<td><span class="' + pillClass(a.status) + '">' + esc(statusBn(a.status)) + "</span></td>" +
     "<td style='white-space:nowrap'>" +
+      (a.status === "APPROVED" && a.approved_institution_id && a.applicant_email && !saOwnerSet.has(a.approved_institution_id) ? '<button class="btn small gold" data-act="linkowner" data-id="' + a.id + '">Owner যুক্ত করুন</button> ' : "") +
       (a.status !== "APPROVED" ? '<button class="btn small" data-act="approve" data-id="' + a.id + '">অনুমোদন</button> ' : "") +
       (a.status !== "REJECTED" && a.status !== "APPROVED" ? '<button class="btn small red" data-act="reject" data-id="' + a.id + '">বাতিল</button> ' : "") +
       (a.status !== "APPROVED" && a.status !== "REJECTED" ? '<button class="btn small ghost" data-act="needinfo" data-id="' + a.id + '">তথ্য চান</button> ' : "") +
@@ -854,8 +866,33 @@ function renderAppsTable(all){
     : '<tr><td colspan="6">কোনো আবেদন নেই।</td></tr>';
   $$("#appsTable button[data-act]").forEach(b => b.addEventListener("click", () => adminAppAction(b.getAttribute("data-act"), b.getAttribute("data-id"), all)));
 }
+async function linkOwnerForApplication(app, institutionId){
+  const email = String(app.applicant_email || "").trim();
+  if(!email) return { state: "noemail" };
+  const prof = await sb.from("profiles").select("id,email").ilike("email", email).limit(1);
+  if(prof.error) return { state: "error", error: prof.error };
+  if(!prof.data || !prof.data.length) return { state: "notfound", email: email };
+  const uid = prof.data[0].id;
+  const ex = await sb.from("memberships").select("id,is_active").eq("user_id", uid).eq("institution_id", institutionId).limit(1);
+  if(!ex.error && ex.data && ex.data.length){
+    if(!ex.data[0].is_active){
+      const up = await sb.from("memberships").update({ role: "OWNER", is_active: true }).eq("id", ex.data[0].id);
+      if(up.error) return { state: "error", error: up.error };
+      await audit("OWNER_LINKED", institutionId, email, { user_id: uid, reactivated: true });
+    }
+    return { state: "linked", email: email, already: true };
+  }
+  const ins = await sb.from("memberships").insert({ user_id: uid, institution_id: institutionId, role: "OWNER", is_active: true });
+  if(ins.error){
+    if(String(ins.error.code || "") === "23505" || /duplicate|unique/i.test(String(ins.error.message || ""))) return { state: "linked", email: email, already: true };
+    return { state: "error", error: ins.error };
+  }
+  await audit("OWNER_LINKED", institutionId, email, { user_id: uid });
+  return { state: "linked", email: email };
+}
 async function adminAppAction(act, id, all){
   const app = all.find(a => a.id === id); if(!app) return;
+  let afterMsg = null;
   if(act === "review"){
     const r = await sb.from("institution_applications").update({ status: "UNDER_REVIEW", reviewed_by: currentUser.id, reviewed_at: new Date().toISOString() }).eq("id", id);
     if(r.error) return showMsg("adminMsg", "err", friendlyError(r.error));
@@ -891,9 +928,32 @@ async function adminAppAction(act, id, all){
     const upd = await sb.from("institution_applications").update({ status: "APPROVED", approved_institution_id: ins.data.id, reviewed_by: currentUser.id, reviewed_at: new Date().toISOString() }).eq("id", id);
     if(upd.error) return showMsg("adminMsg", "err", friendlyError(upd.error));
     await audit("INSTITUTION_APPROVED", ins.data.id, app.request_id, { slug: ins.data.slug });
-    showMsg("adminMsg", "ok", "প্রতিষ্ঠান অনুমোদিত হয়েছে: " + app.institution_name_bn);
+    const link = await linkOwnerForApplication(app, ins.data.id);
+    if(link.state === "linked"){
+      afterMsg = { type: "ok", text: "প্রতিষ্ঠান অনুমোদিত হয়েছে: " + app.institution_name_bn + "। Owner যুক্ত হয়েছে: " + link.email };
+    } else if(link.state === "notfound"){
+      afterMsg = { type: "err", text: "প্রতিষ্ঠান অনুমোদিত হয়েছে, কিন্তু এই ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি — আবেদনকারীকে আগে এই ইমেইল দিয়ে সাইন আপ করতে বলুন, তারপর আবার চেষ্টা করুন।" };
+    } else if(link.state === "noemail"){
+      afterMsg = { type: "info", text: "প্রতিষ্ঠান অনুমোদিত হয়েছে: " + app.institution_name_bn + "। এই আবেদনে আবেদনকারীর ইমেইল নেই, তাই Owner অটো যুক্ত করা যায়নি — আগের নিয়মে ম্যানুয়ালি যুক্ত করতে হবে।" };
+    } else {
+      afterMsg = { type: "err", text: "প্রতিষ্ঠান অনুমোদিত হয়েছে: " + app.institution_name_bn + "। কিন্তু Owner যুক্ত করতে সমস্যা হয়েছে: " + friendlyError(link.error) };
+    }
   }
-  loadAdmin();
+  if(act === "linkowner"){
+    if(!app.approved_institution_id) return showMsg("adminMsg", "err", "এই আবেদনের সঙ্গে কোনো প্রতিষ্ঠান যুক্ত নেই।");
+    const link = await linkOwnerForApplication(app, app.approved_institution_id);
+    if(link.state === "linked"){
+      afterMsg = { type: "ok", text: "Owner যুক্ত হয়েছে: " + link.email };
+    } else if(link.state === "notfound"){
+      afterMsg = { type: "err", text: "এই ইমেইলে এখনো কোনো অ্যাকাউন্ট পাওয়া যায়নি — আবেদনকারীকে আগে এই ইমেইল দিয়ে সাইন আপ করতে বলুন, তারপর আবার চেষ্টা করুন।" };
+    } else if(link.state === "noemail"){
+      afterMsg = { type: "info", text: "এই আবেদনে আবেদনকারীর ইমেইল নেই — Owner ম্যানুয়ালি যুক্ত করতে হবে।" };
+    } else {
+      afterMsg = { type: "err", text: "Owner যুক্ত করতে সমস্যা হয়েছে: " + friendlyError(link.error) };
+    }
+  }
+  await loadAdmin();
+  if(afterMsg) showMsg("adminMsg", afterMsg.type, afterMsg.text);
 }
 function renderAdminInstTable(list){
   $("#adminInstTable").innerHTML = list.length ? list.map(i =>
