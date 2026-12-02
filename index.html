@@ -608,6 +608,13 @@ table.ms-scale-t{font-size:12px}
         <div style="margin-top:10px"><label>ইমেইল</label><input name="email" type="email" required></div>
         <div style="margin-top:10px"><label>পাসওয়ার্ড</label><input name="password" type="password" required></div>
         <p style="margin-top:14px"><button class="btn" type="submit" style="width:100%">লগইন করুন</button></p>
+        <p style="margin-top:10px;text-align:center"><a href="#" id="forgotLink">পাসওয়ার্ড ভুলে গেছেন?</a></p>
+        <div id="forgotPanel" style="display:none;margin-top:6px;border-top:1px dashed var(--line);padding-top:12px">
+          <label>অ্যাকাউন্টের ইমেইল</label>
+          <input id="forgotEmail" type="email" placeholder="আপনার ইমেইল ঠিকানা" style="margin-top:4px">
+          <p style="margin-top:10px"><button class="btn gold" type="button" id="forgotSendBtn" style="width:100%">রিসেট লিংক পাঠান</button></p>
+          <div class="msg" id="forgotMsg"></div>
+        </div>
       </form>
       <form class="card" id="signupForm">
         <h3>নতুন অ্যাকাউন্ট</h3>
@@ -618,6 +625,14 @@ table.ms-scale-t{font-size:12px}
         <p style="margin-top:14px"><button class="btn gold" type="submit" style="width:100%">অ্যাকাউন্ট খুলুন</button></p>
       </form>
     </div>
+    <form class="card" id="recoveryForm" style="display:none;max-width:460px;margin-top:18px">
+      <h3>নতুন পাসওয়ার্ড সেট করুন</h3>
+      <p style="color:var(--muted);font-size:14px;margin-top:6px">আপনি পাসওয়ার্ড রিসেট লিংক থেকে এসেছেন। অ্যাকাউন্টের জন্য নতুন পাসওয়ার্ড দিন।</p>
+      <div style="margin-top:10px"><label>নতুন পাসওয়ার্ড</label><input id="recoveryPw1" type="password" required minlength="6" autocomplete="new-password"></div>
+      <div style="margin-top:10px"><label>নতুন পাসওয়ার্ড আবার দিন</label><input id="recoveryPw2" type="password" required minlength="6" autocomplete="new-password"></div>
+      <div class="msg" id="recoveryMsg"></div>
+      <p style="margin-top:14px"><button class="btn gold" type="submit" id="recoveryBtn" style="width:100%">নতুন পাসওয়ার্ড সেট করুন</button></p>
+    </form>
   </section>
 
   <!-- ============ SUPER ADMIN ============ -->
@@ -1084,6 +1099,15 @@ table.ms-scale-t{font-size:12px}
         <div id="cwMarksheet" class="print-area" style="display:none"></div>
       </div>
     </div>
+    <form class="card" id="changePwForm" style="margin-top:16px;max-width:520px">
+      <h3 style="margin-bottom:8px">🔐 পাসওয়ার্ড পরিবর্তন</h3>
+      <p style="color:var(--muted);font-size:13.5px;margin:0">লগইন করা অ্যাকাউন্ট: <b id="cpwEmail"></b></p>
+      <div style="margin-top:10px"><label>বর্তমান পাসওয়ার্ড</label><input id="cpwCurrent" type="password" required autocomplete="current-password"></div>
+      <div style="margin-top:10px"><label>নতুন পাসওয়ার্ড</label><input id="cpwNew" type="password" required minlength="6" autocomplete="new-password"></div>
+      <div style="margin-top:10px"><label>নতুন পাসওয়ার্ড আবার দিন</label><input id="cpwNew2" type="password" required minlength="6" autocomplete="new-password"></div>
+      <div class="msg" id="changePwMsg"></div>
+      <p style="margin-top:12px"><button class="btn" type="submit" id="cpwBtn">পাসওয়ার্ড পরিবর্তন করুন</button></p>
+    </form>
   </section>
 </main>
 
@@ -1118,6 +1142,10 @@ table.ms-scale-t{font-size:12px}
 const SUPABASE_URL = "https://sisuyylxmizltomiuufs.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ri0o5elRpeXJTZTBlGTA0A_1uJhVI8Q";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+/* পাসওয়ার্ড রিসেট লিংক থেকে ফিরে এলে: Supabase hash থেকে টোকেন সরিয়ে ফেলার আগেই চিহ্ন ধরে রাখি */
+const OA_RECOVERY_START = (location.hash || "").indexOf("type=recovery") >= 0;
+const OA_RECOVERY_ERROR = (location.hash || "").indexOf("error_code=otp_expired") >= 0;
+sb.auth.onAuthStateChange(event => { if(event === "PASSWORD_RECOVERY") showRecoveryForm(); });
 
 /* Platform logo: single stored copy lives in the header <img class="logo-img">; reused for hero + certificate */
 const OA_LOGO_DATA = (document.querySelector("img.logo-img") || {}).src || "";
@@ -1655,6 +1683,81 @@ $("#signupForm").addEventListener("submit", async e => {
   e.target.reset();
 });
 
+/* ===== পাসওয়ার্ড ভুলে গেলে — রিসেট লিংক পাঠানো ===== */
+$("#forgotLink").addEventListener("click", e => {
+  e.preventDefault(); hideMsg("forgotMsg");
+  const p = $("#forgotPanel");
+  const open = p.style.display === "none";
+  p.style.display = open ? "" : "none";
+  if(open){
+    const le = $("#loginForm").elements["email"];
+    if(le && le.value.trim() && !$("#forgotEmail").value) $("#forgotEmail").value = le.value.trim();
+    $("#forgotEmail").focus();
+  }
+});
+$("#forgotSendBtn").addEventListener("click", async () => {
+  hideMsg("forgotMsg");
+  const email = $("#forgotEmail").value.trim();
+  if(!email || email.indexOf("@") < 1){ showMsg("forgotMsg", "err", "সঠিক ইমেইল ঠিকানা দিন।"); return; }
+  const btn = $("#forgotSendBtn"); btn.disabled = true; btn.textContent = "পাঠানো হচ্ছে…";
+  try{
+    const res = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname });
+    if(res.error){ showMsg("forgotMsg", "err", "রিসেট লিংক পাঠানো যায়নি — কিছুক্ষণ পর আবার চেষ্টা করুন।"); return; }
+    showMsg("forgotMsg", "ok", "রিসেট লিংক আপনার ইমেইলে পাঠানো হয়েছে — ইনবক্সে না পেলে Spam ফোল্ডার দেখুন। লিংকটি সীমিত সময়ের জন্য কার্যকর।");
+  }catch(err){ showMsg("forgotMsg", "err", "রিসেট লিংক পাঠানো যায়নি — ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।"); }
+  finally{ btn.disabled = false; btn.textContent = "রিসেট লিংক পাঠান"; }
+});
+
+/* ===== রিসেট লিংক থেকে ফিরে এলে — নতুন পাসওয়ার্ড সেট ===== */
+function showRecoveryForm(){
+  if(location.hash !== "#/login") location.hash = "#/login";
+  route();
+  const lf = $("#loginForm"), sf = $("#signupForm"), rf = $("#recoveryForm");
+  if(lf) lf.style.display = "none";
+  if(sf) sf.style.display = "none";
+  if(rf) rf.style.display = "";
+  hideMsg("authMsg");
+  window.scrollTo(0, 0);
+}
+$("#recoveryForm").addEventListener("submit", async e => {
+  e.preventDefault(); hideMsg("recoveryMsg");
+  const p1 = $("#recoveryPw1").value, p2 = $("#recoveryPw2").value;
+  if(p1.length < 6){ showMsg("recoveryMsg", "err", "নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।"); return; }
+  if(p1 !== p2){ showMsg("recoveryMsg", "err", "দুইবার দেওয়া নতুন পাসওয়ার্ড মেলেনি।"); return; }
+  const btn = $("#recoveryBtn"); btn.disabled = true; btn.textContent = "সেট হচ্ছে…";
+  try{
+    const res = await sb.auth.updateUser({ password: p1 });
+    if(res.error){ showMsg("recoveryMsg", "err", "পাসওয়ার্ড সেট করা যায়নি — লিংকটির মেয়াদ শেষ হয়ে থাকলে আবার রিসেট লিংক নিন।"); return; }
+    e.target.reset();
+    $("#recoveryForm").style.display = "none";
+    $("#loginForm").style.display = ""; $("#signupForm").style.display = "";
+    await refreshSession();
+    if(currentProfile && currentProfile.is_super_admin){ location.hash = "#/admin"; route(); showMsg("adminMsg", "ok", "নতুন পাসওয়ার্ড সেট হয়েছে।"); }
+    else { location.hash = "#/dashboard"; route(); showMsg("dashMsg", "ok", "নতুন পাসওয়ার্ড সেট হয়েছে।"); }
+  }catch(err){ showMsg("recoveryMsg", "err", "পাসওয়ার্ড সেট করা যায়নি — আবার চেষ্টা করুন।"); }
+  finally{ btn.disabled = false; btn.textContent = "নতুন পাসওয়ার্ড সেট করুন"; }
+});
+
+/* ===== লগইন অবস্থায় পাসওয়ার্ড পরিবর্তন (ড্যাশবোর্ড) ===== */
+$("#changePwForm").addEventListener("submit", async e => {
+  e.preventDefault(); hideMsg("changePwMsg");
+  if(!currentUser || !currentUser.email){ showMsg("changePwMsg", "err", "আগে লগইন করুন।"); return; }
+  const cur = $("#cpwCurrent").value, n1 = $("#cpwNew").value, n2 = $("#cpwNew2").value;
+  if(n1.length < 6){ showMsg("changePwMsg", "err", "নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।"); return; }
+  if(n1 !== n2){ showMsg("changePwMsg", "err", "নতুন পাসওয়ার্ড দুইবার একই হয়নি।"); return; }
+  if(n1 === cur){ showMsg("changePwMsg", "err", "নতুন পাসওয়ার্ড বর্তমান পাসওয়ার্ড থেকে আলাদা হতে হবে।"); return; }
+  const btn = $("#cpwBtn"); btn.disabled = true; btn.textContent = "পরিবর্তন হচ্ছে…";
+  try{
+    const chk = await sb.auth.signInWithPassword({ email: currentUser.email, password: cur });
+    if(chk.error){ showMsg("changePwMsg", "err", "বর্তমান পাসওয়ার্ড সঠিক নয়।"); return; }
+    const upd = await sb.auth.updateUser({ password: n1 });
+    if(upd.error){ showMsg("changePwMsg", "err", "পাসওয়ার্ড পরিবর্তন করা যায়নি — আবার চেষ্টা করুন।"); return; }
+    e.target.reset();
+    showMsg("changePwMsg", "ok", "পাসওয়ার্ড পরিবর্তন হয়েছে।");
+  }catch(err){ showMsg("changePwMsg", "err", "পাসওয়ার্ড পরিবর্তন করা যায়নি — ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।"); }
+  finally{ btn.disabled = false; btn.textContent = "পাসওয়ার্ড পরিবর্তন করুন"; }
+});
+
 /* ===== Super Admin ===== */
 function slugify(text, fallback){
   const s = String(text || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -1845,6 +1948,7 @@ let dashYears = [], dashYearId = null, dashYearTableOk = true, dashYearsInstId =
 let dashClassesCache = [], dashAttRO = false;
 async function loadDashboard(){
   if(!currentUser){ location.hash = "#/login"; return; }
+  const cpwEm = $("#cpwEmail"); if(cpwEm) cpwEm.textContent = currentUser.email || "";
   if(currentProfile && currentProfile.is_super_admin){ showMsg("dashMsg", "info", "আপনি Super Admin — প্রতিষ্ঠান ড্যাশবোর্ডের বদলে Super Admin প্যানেল ব্যবহার করুন।"); }
   const m = await sb.from("memberships").select("*, institution:institutions(*)").eq("user_id", currentUser.id).eq("is_active", true);
   if(m.error){ showMsg("dashMsg", "err", friendlyError(m.error)); return; }
@@ -4169,6 +4273,8 @@ $("#dashGdMsgBtn").addEventListener("click", async () => { if(toggleDashPanel("d
 /* ===== Init ===== */
 (async function init(){
   await refreshSession();
+  if(OA_RECOVERY_START && currentUser){ showRecoveryForm(); return; }
+  if(OA_RECOVERY_ERROR && !currentUser){ location.hash = "#/login"; route(); showMsg("authMsg", "err", "রিসেট লিংকটির মেয়াদ শেষ হয়ে গেছে — “পাসওয়ার্ড ভুলে গেছেন?” থেকে আবার রিসেট লিংক নিন।"); return; }
   await initAdmitLock();
   if(!location.hash) location.hash = "#/";
   route();
