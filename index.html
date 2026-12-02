@@ -199,6 +199,17 @@ body.printing-now #printRoot{display:block!important}
   body.printing-now #printRootContent.pr-idcard .idc-grid{display:grid;grid-template-columns:repeat(3,56mm);grid-auto-rows:86mm;gap:3mm;justify-content:start;align-content:start;margin:0}
   body.printing-now #printRootContent.pr-idcard .idc-card{max-width:none;box-shadow:none;justify-self:center;align-self:start}
 }
+/* প্রিন্ট ভিউয়ের দিক-বাছাই বার: শুধু পর্দায় দেখা যায় (#printBackBar .noprint বলে ছাপায় আসে না);
+   বাছাই করা দিকের বোতাম গাঢ় সবুজ হয়ে থাকে। */
+#printOrientBar .btn.po-active{background:var(--green-dark);color:#fff;box-shadow:inset 0 0 0 2px var(--gold)}
+/* আইডি কার্ড ল্যান্ডস্কেপ টালি: A4 ল্যান্ডস্কেপে ৪ কলাম × ২ সারি = পৃষ্ঠায় ৮টি কার্ড (ঘর দুই দিকেই হুবহু ৫৬×৮৬mm)।
+   এছাড়া প্রিন্ট ক্লোনে অ্যাডমিট কার্ড পৃষ্ঠার মাঝখানে বসে (কখনো টেনে বড় হয় না) আর .twrap-এর
+   স্ক্রল-ক্লিপ খুলে যায়, যাতে হাজিরা রিপোর্টের টেবিল বাছাই করা দিকের পুরো প্রস্থে ছাপা হয়। */
+@media print{
+  body.printing-now #printRootContent.pr-idcard.pr-idcard-ls .idc-grid{grid-template-columns:repeat(4,56mm);grid-auto-rows:86mm}
+  body.printing-now #printRootContent .admit{margin-left:auto;margin-right:auto}
+  body.printing-now #printRootContent .twrap{overflow:visible}
+}
 /* ===== মার্কশিট (premium design) ===== */
 @page msPortrait{size:A4 portrait;margin:9mm}
 .ms-sheet{page:msPortrait;max-width:840px;margin:0 auto;background:#fffef9;border:3px solid var(--green-dark);padding:4px;box-shadow:0 4px 22px rgba(8,76,55,.13);-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -1190,7 +1201,7 @@ table.ms-scale-mini-t{font-size:8.5px;width:100%}
 </nav>
 
 <div id="printRoot" style="display:none">
-  <div class="noprint" id="printBackBar">প্রিন্ট / ডাউনলোড শেষ হলে নিচের বোতামে চাপ দিয়ে ফিরে যান<br><button type="button" class="btn small" id="printBackBtn" style="margin-top:8px">← ফিরে যান</button></div>
+  <div class="noprint" id="printBackBar"><div id="printOrientBar" style="margin-bottom:10px"><div style="font-weight:700;margin-bottom:6px">কাগজের দিক বাছুন:</div><button type="button" class="btn small" id="poPortraitBtn">📄 সোজা (Portrait)</button> <button type="button" class="btn small" id="poLandscapeBtn">📃 ল্যান্ডস্কেপ (Landscape)</button> <button type="button" class="btn small gold" id="printDoBtn">🖨 প্রিন্ট / PDF</button></div>প্রিন্ট / ডাউনলোড শেষ হলে নিচের বোতামে চাপ দিয়ে ফিরে যান<br><button type="button" class="btn small" id="printBackBtn" style="margin-top:8px">← ফিরে যান</button></div>
   <div id="printRootContent"></div>
 </div>
 
@@ -3680,18 +3691,28 @@ function openCwMarksheet(studentId){
 /* ===== প্রিন্ট ভিউ: printOnly(el) — el-এর ক্লোন #printRoot-এ বসিয়ে body.printing-now দিয়ে বাকি পুরো পেজ লুকানো হয়।
    Android-এর প্রিন্ট রেন্ডারিং দেরিতে (async) হয় বলে এখানে কোনো টাইমআউট/afterprint-এ অবস্থা বদলানো হয় না —
    প্রিন্ট ভিউ থেকে বের হওয়া যায় শুধু "← ফিরে যান" বোতামে (exitPrint) চাপ দিয়ে। ===== */
-/* মার্কশিটের মাপা shrink-to-fit: ক্লোনকে A4 পোর্ট্রেটের ছাপার-যোগ্য প্রস্থে (নামযুক্ত @page msPortrait-এর
-   ৯mm মার্জিন ধরে সবচেয়ে সতর্ক হিসাব: ২১০−২×৯ = ১৯২mm) সাজিয়ে আসল উচ্চতা মাপা হয়, তারপর
-   zoom = min(০.৮২, ছাপার-যোগ্য উচ্চতা ÷ মাপা উচ্চতা) — ফলে বিষয় যতই হোক, মার্কশিট সবসময় ঠিক এক পৃষ্ঠায় থাকে।
-   বিষয় >৮ হলে আগে ms-compact ধাপ; তাতেও zoom ০.৪৫-এর নিচে নামলে compact যোগ করে আবার মাপা হয় (মেঝে ০.৪৫)। */
-function fitMarksheetToPage(content, sheet){
+/* ===== প্রিন্টের দিক (Portrait / Landscape) — প্রতিটি কাগজের প্রিন্ট ভিউয়ের উপরে টগল বার থাকে।
+   দিক বদলালে একই ডকুমেন্ট নতুন দিকের @page ও মাপা ফিটে আবার সাজে (renderPrintClone), প্রিন্ট ভিউ
+   থেকে বের হতে হয় না; শেষ প্রিন্ট হয় বর্তমানে বাছাই করা দিকেই (doPrintCurrent)। ===== */
+const PR_PXMM = 96 / 25.4;
+function printDims(orientation){
+  /* মাপা ফিটের মডেল: পোর্ট্রেটে আগের যাচাই করা সংখ্যা (মাপার প্রস্থ ১৯২mm, ছাপার-যোগ্য উচ্চতা ২৬১mm);
+     ল্যান্ডস্কেপে A4-এর মাপ অদলবদল করে একই সতর্ক হেডরুম (প্রস্থ ২৭৯mm, উচ্চতা ১৭৪mm)। */
+  return orientation === "landscape" ? { wMm: 297 - 18, hMm: 210 - 36 } : { wMm: 210 - 18, hMm: 297 - 36 };
+}
+let _printState = null; /* {el, kind, orientation} — kind: "idcard" | "result" | "marksheet" | "certificate" | "generic" */
+
+/* মার্কশিটের মাপা shrink-to-fit + পূর্ণ-পৃষ্ঠা ফিক্সড লেআউট (দুই দিকেই): ক্লোনকে বাছাই করা দিকের
+   ছাপার-যোগ্য প্রস্থে সাজিয়ে আসল উচ্চতা মাপা হয়, zoom = min(০.৮২, ছাপার-যোগ্য উচ্চতা ÷ মাপা উচ্চতা),
+   তারপর ms-fill flex কাঠামোয় শিটের উচ্চতা ঠিক এক পৃষ্ঠা জুড়ে বসানো হয় — টেবিলের অংশ বাকি জায়গায়
+   ছড়িয়ে যায়। বিষয় >৮ হলে আগে ms-compact ধাপ; তাতেও zoom ০.৪৫-এর নিচে নামলে compact যোগ করে
+   আবার মাপা হয় (মেঝে ০.৪৫)। ফলে বিষয় যতই হোক, মার্কশিট সবসময় ঠিক এক পৃষ্ঠায় থাকে। */
+function fitMarksheetToPage(content, sheet, orientation){
+  const d = printDims(orientation);
   content.classList.add("pr-ms");
-  content.style.width = "192mm";
+  content.style.width = d.wMm + "mm";
   if(sheet.querySelectorAll(".ms-table tbody tr").length > 8) sheet.classList.add("ms-compact");
-  /* ছাপার-যোগ্য উচ্চতা ইচ্ছে করে সতর্ক ধরা হয়েছে (২৯৭ − ৩৬ = ২৬১mm): নামযুক্ত @page-এর মার্জিনের সঙ্গে
-     প্রিন্ট পাইপলাইনের নিজস্ব মার্জিন যোগ হয়ে কার্যকর জায়গা কমে যায় — পরীক্ষায় দেখা গেছে zoom ০.৮০-তেও
-     ফুটার পরের পৃষ্ঠায় চলে যায়, ০.৭৮-এ থাকে না। এই বাড়তি হেডরুমেই এক-পৃষ্ঠা নিশ্চিত হয়। */
-  const printableH = (297 - 36) * 96 / 25.4;
+  const printableH = d.hMm * PR_PXMM;
   let z = Math.min(0.82, (printableH / sheet.offsetHeight) * 0.99);
   if(z < 0.45 && !sheet.classList.contains("ms-compact")){
     sheet.classList.add("ms-compact");
@@ -3705,81 +3726,122 @@ function fitMarksheetToPage(content, sheet){
   sheet.classList.add("ms-fill");
   sheet.style.height = (printableH / z) + "px";
 }
-/* আইডি কার্ডের আসল-সাইজ ফিট: প্রতিটি কার্ডে প্রিন্ট-কমপ্যাক্ট ক্লাস বসিয়ে সবচেয়ে লম্বা কার্ডের উচ্চতা মাপা হয়,
-   তারপর একই zoom সবার গায়ে: zoom = min(৫৬mm ÷ কার্ডের প্রস্থ, ৮৬mm ÷ সর্বোচ্চ উচ্চতা) — কার্ড কখনো ৫৬×৮৬mm ঘর ছাড়ায় না,
-   পেজ-ভরাট বড় হয় না। টালির গ্রিড (৩×৩) প্রিন্ট CSS-এ (.pr-idcard)। */
-function fitIdCardsToPage(content, clone){
+/* আইডি কার্ডের আসল-সাইজ ফিট (দুই দিকেই কার্ডের আসল সাইজ একই): প্রতিটি কার্ডে প্রিন্ট-কমপ্যাক্ট ক্লাস বসিয়ে
+   সবচেয়ে লম্বা কার্ডের উচ্চতা মাপা হয়, তারপর একই zoom সবার গায়ে: zoom = min(৫৬mm ÷ কার্ডের প্রস্থ,
+   ৮৬mm ÷ সর্বোচ্চ উচ্চতা) — কার্ড কখনো ৫৬×৮৬mm ঘর ছাড়ায় না, পেজ-ভরাট বড় হয় না।
+   টালির গ্রিড প্রিন্ট CSS-এ: পোর্ট্রেটে ৩ কলাম × ৩ সারি (.pr-idcard), ল্যান্ডস্কেপে ৪ কলাম × ২ সারি
+   (.pr-idcard-ls) — ঘরের সাইজ দুই দিকেই হুবহু এক। */
+function fitIdCardsToPage(content, clone, orientation){
   content.classList.add("pr-idcard");
+  if(orientation === "landscape") content.classList.add("pr-idcard-ls");
   const cards = clone.classList && clone.classList.contains("idc-card") ? [clone] : Array.prototype.slice.call(clone.querySelectorAll(".idc-card"));
   if(!cards.length) return;
   cards.forEach(c => c.classList.add("idc-compact"));
-  const PXMM = 96 / 25.4;
   const w = cards[0].offsetWidth || 340;
   let maxH = 0;
   cards.forEach(c => { if(c.offsetHeight > maxH) maxH = c.offsetHeight; });
   if(!maxH) return;
-  const z = Math.max(Math.min(56 * PXMM / w, 86 * PXMM / maxH), 0.30);
+  const z = Math.max(Math.min(56 * PR_PXMM / w, 86 * PR_PXMM / maxH), 0.30);
   cards.forEach(c => { c.style.zoom = z; });
 }
-/* রেজাল্ট শিটের পূর্ণ-পৃষ্ঠা ফিক্সড লেআউট: মার্কশিটের মতোই মাপা পদ্ধতি — ক্লোনকে ছাপার-যোগ্য প্রস্থে সাজিয়ে
-   উচ্চতা মাপা হয়, zoom = min(১, ছাপার-যোগ্য উচ্চতা ÷ মাপা উচ্চতা), তারপর rs-fill flex কাঠামোয় শিটের উচ্চতা
-   ঠিক এক পৃষ্ঠা জুড়ে বসানো হয়: টেবিলের অংশ (twrap) flex:1 হয়ে সারিগুলো পুরো জায়গায় ছড়িয়ে যায়।
-   শিক্ষার্থী বেশি হলে zoom কমে এক-পৃষ্ঠাতেই থাকে (মেঝে ০.৪০)। */
-function fitResultSheetToPage(content, clone){
-  content.style.width = "192mm";
+/* রেজাল্ট শিটের পূর্ণ-পৃষ্ঠা ফিক্সড লেআউট (দুই দিকেই): মার্কশিটের মতোই মাপা পদ্ধতি — ক্লোনকে বাছাই করা
+   দিকের ছাপার-যোগ্য প্রস্থে সাজিয়ে উচ্চতা মাপা হয়, zoom = min(১, ছাপার-যোগ্য উচ্চতা ÷ মাপা উচ্চতা),
+   তারপর rs-fill flex কাঠামোয় শিটের উচ্চতা ঠিক এক পৃষ্ঠা জুড়ে বসানো হয়: টেবিলের অংশ (twrap) flex:1 হয়ে
+   সারিগুলো পুরো জায়গায় ছড়িয়ে যায়। শিক্ষার্থী বেশি হলে zoom কমে এক-পৃষ্ঠাতেই থাকে (মেঝে ০.৪০)। */
+function fitResultSheetToPage(content, clone, orientation){
+  const d = printDims(orientation);
+  content.style.width = d.wMm + "mm";
   clone.classList.add("rs-fill");
   clone.style.display = "flex";
   clone.style.flexDirection = "column";
-  const printableH = (297 - 36) * 96 / 25.4;
+  const printableH = d.hMm * PR_PXMM;
   let z = Math.min(1, (printableH / clone.offsetHeight) * 0.99);
   z = Math.max(z, 0.40);
   clone.style.zoom = z;
   clone.style.height = (printableH / z) + "px";
 }
+function updatePrintOrientBar(){
+  const st = _printState; if(!st) return;
+  const p = $("#poPortraitBtn"), l = $("#poLandscapeBtn");
+  if(p) p.classList.toggle("po-active", st.orientation === "portrait");
+  if(l) l.classList.toggle("po-active", st.orientation === "landscape");
+}
+/* বর্তমান _printState অনুযায়ী ক্লোন বানিয়ে সাময়িক @page ও সংশ্লিষ্ট ফিট বসায় — printOnly খোলার সময়
+   ডাকে, আর দিক বদলালে setPrintOrientation ডাকে (একই উৎস el থেকে নতুন ক্লোন, তাই আগের ফিটের
+   ইনলাইন স্টাইল/ক্লাস কিছুই গায়ে লেগে থাকে না)। */
+function renderPrintClone(){
+  const st = _printState; if(!st) return;
+  const content = $("#printRootContent"); if(!content) return;
+  content.innerHTML = "";
+  content.className = "";
+  content.style.width = "";
+  const clone = st.el.cloneNode(true);
+  clone.removeAttribute("id");
+  if(clone.style && clone.style.display === "none") clone.style.display = "block";
+  clone.querySelectorAll(".noprint").forEach(n => n.remove());
+  /* নামযুক্ত @page (msPortrait / certLandscape) যেন বাছাই করা দিককে জোর করে বদলাতে না পারে —
+     ক্লোনের শিটগুলোতে page:auto বসানো হয়; কাগজের দিক ঠিক করে শুধু নিচের সাময়িক @page। */
+  const namedSheets = [];
+  if(clone.classList && (clone.classList.contains("ms-sheet") || clone.classList.contains("cert-sheet"))) namedSheets.push(clone);
+  clone.querySelectorAll(".ms-sheet, .cert-sheet").forEach(s => namedSheets.push(s));
+  namedSheets.forEach(s => { s.style.page = "auto"; });
+  content.appendChild(clone);
+  /* সাময়িক @page: প্রিন্টের সময় কাগজের সাইজ/দিক ঠিক করে দেয়; exitPrint()-এ সরিয়ে ফেলা হয়,
+     তাই সাধারণ ব্রাউজিং বা পরের ভিন্ন মোডের প্রিন্টে এটি থাকে না। */
+  let ps = document.getElementById("prPageStyle");
+  if(!ps){ ps = document.createElement("style"); ps.id = "prPageStyle"; document.head.appendChild(ps); }
+  ps.textContent = "@page{size:A4 " + st.orientation + ";margin:6mm}";
+  if(st.kind === "idcard") fitIdCardsToPage(content, clone, st.orientation);
+  else if(st.kind === "result") fitResultSheetToPage(content, clone, st.orientation);
+  else if(st.kind === "marksheet"){
+    const sheet = clone.classList && clone.classList.contains("ms-sheet") ? clone : clone.querySelector(".ms-sheet");
+    if(sheet) fitMarksheetToPage(content, sheet, st.orientation);
+  }
+  /* সনদ ও generic (অ্যাডমিট কার্ড, হাজিরা রিপোর্ট) JS ফিট ছাড়াই CSS-এ সাজে: সনদের zoom দিক অনুযায়ী
+     @media (orientation:) নিয়মে, অ্যাডমিট কার্ড প্রিন্ট CSS-এ মাঝখানে বসে। */
+  updatePrintOrientBar();
+}
+function doPrintCurrent(){
+  const bridgeMode = _printState ? _printState.orientation : "portrait";
+  if(window.AndroidPrint && typeof window.AndroidPrint.print === "function"){
+    try{ window.AndroidPrint.print(bridgeMode); }
+    catch(e){ try{ window.AndroidPrint.print(); }catch(e2){ window.print(); } }
+  }
+  else window.print();
+}
+function setPrintOrientation(o){
+  if(!_printState) return;
+  if(_printState.orientation !== o){ _printState.orientation = o; renderPrintClone(); window.scrollTo(0, 0); }
+  else updatePrintOrientBar();
+}
 function printOnly(el, mode){
   if(!el) return;
   const content = $("#printRootContent");
   if(!content){ window.print(); return; }
-  const isResultSheet = el.id === "cwResultSheet";
-  content.innerHTML = "";
-  content.className = "";
-  content.style.width = "";
-  const clone = el.cloneNode(true);
-  clone.removeAttribute("id");
-  if(clone.style && clone.style.display === "none") clone.style.display = "block";
-  clone.querySelectorAll(".noprint").forEach(n => n.remove());
-  content.appendChild(clone);
-  /* সাময়িক @page: প্রিন্টের সময় কাগজের সাইজ/দিক ঠিক করে দেয়; exitPrint()-এ সরিয়ে ফেলা হয়,
-     তাই সাধারণ ব্রাউজিং বা পরের ভিন্ন মোডের প্রিন্টে এটি থাকে না। */
-  const oldPs = document.getElementById("prPageStyle"); if(oldPs) oldPs.remove();
-  const ps = document.createElement("style");
-  ps.id = "prPageStyle";
-  ps.textContent = "@page{size:A4 " + (mode === "landscape" ? "landscape" : "portrait") + ";margin:6mm}";
-  document.head.appendChild(ps);
+  /* ডকুমেন্টের ধরন ও তার স্বাভাবিক দিক: সনদ = ল্যান্ডস্কেপ; মার্কশিট, রেজাল্ট শিট, অ্যাডমিট কার্ড,
+     হাজিরা রিপোর্ট ও আইডি কার্ড = পোর্ট্রেট। প্রিন্ট ভিউয়ের টগল বার থেকে দিক বদলানো যায়। */
+  let kind = "generic", natural = mode === "landscape" ? "landscape" : "portrait";
+  if(mode === "idcard"){ kind = "idcard"; natural = "portrait"; }
+  else if(el.id === "cwResultSheet"){ kind = "result"; natural = "portrait"; }
+  else if((el.classList && el.classList.contains("cert-sheet")) || (el.querySelector && el.querySelector(".cert-sheet"))){ kind = "certificate"; natural = "landscape"; }
+  else if((el.classList && el.classList.contains("ms-sheet")) || (el.querySelector && el.querySelector(".ms-sheet"))){ kind = "marksheet"; natural = "portrait"; }
+  _printState = { el: el, kind: kind, orientation: natural };
   document.body.classList.add("printing-now");
+  renderPrintClone();
   window.scrollTo(0, 0);
-  if(mode === "idcard") fitIdCardsToPage(content, clone);
-  else if(isResultSheet) fitResultSheetToPage(content, clone);
-  else if(mode !== "landscape"){
-    const sheet = clone.classList && clone.classList.contains("ms-sheet") ? clone : clone.querySelector(".ms-sheet");
-    if(sheet) fitMarksheetToPage(content, sheet);
-  }
-  setTimeout(() => {
-    const bridgeMode = mode === "landscape" ? "landscape" : "portrait";
-    if(window.AndroidPrint && typeof window.AndroidPrint.print === "function"){
-      try{ window.AndroidPrint.print(bridgeMode); }
-      catch(e){ try{ window.AndroidPrint.print(); }catch(e2){ window.print(); } }
-    }
-    else window.print();
-  }, 80);
+  setTimeout(doPrintCurrent, 80);
 }
 function exitPrint(){
+  _printState = null;
   document.body.classList.remove("printing-now");
   const ps = document.getElementById("prPageStyle"); if(ps) ps.remove();
   const content = $("#printRootContent");
   if(content){ content.innerHTML = ""; content.className = ""; content.style.width = ""; }
 }
 const _printBackBtn = $("#printBackBtn"); if(_printBackBtn) _printBackBtn.addEventListener("click", exitPrint);
+const _poPortraitBtn = $("#poPortraitBtn"); if(_poPortraitBtn) _poPortraitBtn.addEventListener("click", () => setPrintOrientation("portrait"));
+const _poLandscapeBtn = $("#poLandscapeBtn"); if(_poLandscapeBtn) _poLandscapeBtn.addEventListener("click", () => setPrintOrientation("landscape"));
+const _printDoBtn = $("#printDoBtn"); if(_printDoBtn) _printDoBtn.addEventListener("click", doPrintCurrent);
 function cwPrint(el, mode){ printOnly(el, mode); }
 $("#cwResGenBtn").addEventListener("click", generateCwResult);
 $("#cwResPrintBtn").addEventListener("click", () => printOnly($("#cwResultSheet"), "portrait"));
