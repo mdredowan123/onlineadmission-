@@ -110,15 +110,17 @@ footer{background:var(--green-dark);color:#cfe8dc;margin-top:10px}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
 .toolbar select{width:auto}
 .print-area table{font-size:13.5px}
+/* ===== প্রিন্ট ভিউ (printOnly): body.printing-now থাকলে পেজের বাকি সব লুকিয়ে শুধু #printRoot দেখা যায়।
+   এই নিয়ম স্ক্রিন ও প্রিন্ট — দুই মাধ্যমেই প্রযোজ্য, যাতে Android-এর দেরিতে হওয়া প্রিন্ট রেন্ডারিংয়েও
+   শুধু নির্দিষ্ট কার্ড/শিটটাই ছাপা হয় (কোনো টাইমআউটে অবস্থা বদলায় না)। ===== */
+#printRoot{display:none}
+body.printing-now > *:not(#printRoot){display:none!important}
+body.printing-now #printRoot{display:block!important}
+#printBackBar{background:#eef5f1;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:14px auto;max-width:840px;text-align:center;font-size:14.5px}
 @media print{
-  body.cw-printing *{visibility:hidden}
-  body.cw-printing .print-area,body.cw-printing .print-area *{visibility:visible}
-  body.cw-printing .print-area{position:absolute;left:0;top:0;width:100%}
-  body.cw-printing .noprint{display:none!important}
-  body.cert-printing *{visibility:hidden}
-  body.cert-printing #dashCertificate,body.cert-printing #dashCertificate *{visibility:visible}
-  body.cert-printing #dashCertificate{position:absolute;left:0;top:0;width:100%}
-  body.cert-printing .noprint{display:none!important}
+  body.printing-now > *:not(#printRoot){display:none!important}
+  body.printing-now #printRoot{display:block!important}
+  .noprint{display:none!important}
 }
 .admit{border:2.5px solid var(--gold);border-radius:16px;overflow:hidden;max-width:560px;background:#fff;box-shadow:0 4px 18px rgba(8,76,55,.13)}
 .admit-head{background:linear-gradient(135deg,var(--green-dark),var(--green) 65%,#0f8663);color:#fff;padding:16px;text-align:center;border-bottom:4px solid var(--gold)}
@@ -895,6 +897,11 @@ table.ms-scale-t{font-size:12px}
   <a href="#" id="bnavLogout" style="display:none"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>লগআউট</a>
 </nav>
 
+<div id="printRoot" style="display:none">
+  <div class="noprint" id="printBackBar">প্রিন্ট / ডাউনলোড শেষ হলে নিচের বোতামে চাপ দিয়ে ফিরে যান<br><button type="button" class="btn small" id="printBackBtn" style="margin-top:8px">← ফিরে যান</button></div>
+  <div id="printRootContent"></div>
+</div>
+
 <script>
 "use strict";
 /* ===== Config ===== */
@@ -1205,7 +1212,7 @@ $("#trackStudentForm").addEventListener("submit", async e => {
       instName: crow.institution_name_bn, logoUrl: crow.institution_logo_url, color: crow.institution_primary_color,
       studentName: crow.applicant_name_bn, classLabel: crow.class_label, branchLabel: crow.branch ? branchBn(crow.branch) : "", trackingId: crow.tracking_id, photoUrl: crow.photo_url
     }) + '</div><div class="toolbar noprint" style="justify-content:center"><button type="button" class="btn gold small" id="trackAdmitPrintBtn">🎫 অ্যাডমিট কার্ড ডাউনলোড / প্রিন্ট</button></div>';
-    const pb = $("#trackAdmitPrintBtn"); if(pb) pb.addEventListener("click", cwPrint);
+    const pb = $("#trackAdmitPrintBtn"); if(pb) pb.addEventListener("click", () => printOnly(wrap.querySelector(".admit") || wrap.querySelector(".print-area")));
   }
 });
 
@@ -1365,7 +1372,7 @@ $("#admSuccessAdmitBtn").addEventListener("click", () => {
     studentName: a.name, classLabel: a.className, branchLabel: a.branch ? branchBn(a.branch) : "", trackingId: a.trackingId, photoUrl: a.photoUrl
   }) + '<div class="toolbar noprint" style="justify-content:center"><button type="button" class="btn small" id="admAdmitPrintBtn">প্রিন্ট / PDF</button></div>';
   box.style.display = "block";
-  const pb = $("#admAdmitPrintBtn"); if(pb) pb.addEventListener("click", cwPrint);
+  const pb = $("#admAdmitPrintBtn"); if(pb) pb.addEventListener("click", () => printOnly(box.querySelector(".admit") || box));
 });
 
 /* ===== Auth ===== */
@@ -2059,7 +2066,7 @@ function showCwIdCards(list){
     '<button type="button" class="btn small ghost" id="cwIdCloseBtn">বন্ধ করুন</button></div>' +
     '<div class="idc-grid">' + list.map(idCardHtml).join("") + "</div>";
   box.style.display = "block";
-  $("#cwIdPrintBtn").addEventListener("click", cwPrint);
+  $("#cwIdPrintBtn").addEventListener("click", () => printOnly(box.querySelector(".idc-grid") || box));
   $("#cwIdCloseBtn").addEventListener("click", () => { box.style.display = "none"; box.innerHTML = ""; });
   box.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -2268,7 +2275,7 @@ async function loadCwAttReport(){
   showMsg("cwAttRepMsg", "ok", "রিপোর্ট তৈরি হয়েছে (" + range.label + ")।");
 }
 $("#cwAttRepBtn").addEventListener("click", loadCwAttReport);
-$("#cwAttRepPrintBtn").addEventListener("click", cwPrint);
+$("#cwAttRepPrintBtn").addEventListener("click", () => printOnly($("#cwAttReport")));
 
 /* ----- পড়া ট্যাব (বিষয়ভিত্তিক দৈনিক পড়ার অগ্রগতি — Part 9 lesson_progress) ----- */
 let cwProgRows = [];
@@ -2856,21 +2863,41 @@ function openCwMarksheet(studentId){
   $("#cwResultSheet").style.display = "none";
   $("#cwResPrintBtn").style.display = "none";
   $("#cwMarksheet").style.display = "block";
-  $("#cwMsPrintBtn").addEventListener("click", cwPrint);
+  $("#cwMsPrintBtn").addEventListener("click", () => printOnly($("#cwMarksheet .ms-sheet") || $("#cwMarksheet")));
   $("#cwMsBackBtn").addEventListener("click", () => {
     $("#cwMarksheet").style.display = "none"; $("#cwMarksheet").innerHTML = "";
     $("#cwResultSheet").style.display = "block";
     $("#cwResPrintBtn").style.display = "";
   });
 }
-function cwPrint(){
-  document.body.classList.add("cw-printing");
-  setTimeout(() => { window.print(); }, 30);
-  setTimeout(() => { document.body.classList.remove("cw-printing"); }, 4000);
+/* ===== প্রিন্ট ভিউ: printOnly(el) — el-এর ক্লোন #printRoot-এ বসিয়ে body.printing-now দিয়ে বাকি পুরো পেজ লুকানো হয়।
+   Android-এর প্রিন্ট রেন্ডারিং দেরিতে (async) হয় বলে এখানে কোনো টাইমআউট/afterprint-এ অবস্থা বদলানো হয় না —
+   প্রিন্ট ভিউ থেকে বের হওয়া যায় শুধু "← ফিরে যান" বোতামে (exitPrint) চাপ দিয়ে। ===== */
+function printOnly(el){
+  if(!el) return;
+  const content = $("#printRootContent");
+  if(!content){ window.print(); return; }
+  content.innerHTML = "";
+  const clone = el.cloneNode(true);
+  clone.removeAttribute("id");
+  if(clone.style && clone.style.display === "none") clone.style.display = "block";
+  clone.querySelectorAll(".noprint").forEach(n => n.remove());
+  content.appendChild(clone);
+  document.body.classList.add("printing-now");
+  window.scrollTo(0, 0);
+  setTimeout(() => {
+    if(window.AndroidPrint && typeof window.AndroidPrint.print === "function"){ try{ window.AndroidPrint.print(); }catch(e){ window.print(); } }
+    else window.print();
+  }, 80);
 }
-window.addEventListener("afterprint", () => document.body.classList.remove("cw-printing"));
+function exitPrint(){
+  document.body.classList.remove("printing-now");
+  const content = $("#printRootContent"); if(content) content.innerHTML = "";
+}
+const _printBackBtn = $("#printBackBtn"); if(_printBackBtn) _printBackBtn.addEventListener("click", exitPrint);
+function cwPrint(el){ printOnly(el); }
 $("#cwResGenBtn").addEventListener("click", generateCwResult);
-$("#cwResPrintBtn").addEventListener("click", cwPrint);
+$("#cwResPrintBtn").addEventListener("click", () => printOnly($("#cwResultSheet")));
 
 async function dashAppAction(act, id, apps){
   const a = apps.find(x => x.id === id); if(!a || !activeInstitution) return;
@@ -3099,18 +3126,11 @@ function certBnDate(iso){
   const dd = String(dt.getDate()).padStart(2, "0");
   return certBnDigits(dd) + " " + months[dt.getMonth()] + " " + certBnDigits(dt.getFullYear());
 }
-/* সনদের নিজস্ব প্রিন্ট/ডাউনলোড: Android অ্যাপে নেটিভ ব্রিজ (AndroidPrint) থাকলে সিস্টেম প্রিন্ট ডায়ালগ, নাহলে ব্রাউজারের window.print()।
-   প্রিন্টের সময় body.cert-printing ক্লাসে শুধু সনদটাই (#dashCertificate) দেখা যায় — পুরো ড্যাশবোর্ড ছাপা হয় না। */
+/* সনদ প্রিন্ট/ডাউনলোড: printOnly দিয়ে শুধু সনদ শিটটাই (.cert-sheet) প্রিন্ট ভিউতে যায় —
+   AndroidPrint ব্রিজ থাকলে সিস্টেম প্রিন্ট ডায়ালগ, নাহলে window.print() (দুটোই printOnly-এর ভেতরে)। */
 function printCertificate(){
-  document.body.classList.add("cert-printing");
-  const useBridge = !!(window.AndroidPrint && typeof window.AndroidPrint.print === "function");
-  setTimeout(() => {
-    if(useBridge){ try{ window.AndroidPrint.print(); }catch(e){ window.print(); } }
-    else window.print();
-  }, 30);
-  setTimeout(() => { document.body.classList.remove("cert-printing"); }, 4000);
+  printOnly($("#dashCertificate .cert-sheet") || $("#dashCertificate"));
 }
-window.addEventListener("afterprint", () => document.body.classList.remove("cert-printing"));
 function renderCertificate(){
   const box = $("#dashCertificate"); if(!box || !activeInstitution) return;
   const inst = activeInstitution;
