@@ -201,9 +201,9 @@ body.printing-now #printRoot{display:block!important}
 }
 /* ===== মার্কশিট (premium design) ===== */
 @page msPortrait{size:A4 portrait;margin:9mm}
-.ms-sheet{page:msPortrait;max-width:840px;margin:0 auto;background:#fdfbf2;border:8px solid var(--green-dark);padding:4px;box-shadow:0 4px 22px rgba(8,76,55,.13);-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.ms-frame{border:2.5px solid var(--gold);padding:3px}
-.ms-inner{border:1.5px solid var(--green);padding:22px 26px 16px;background:repeating-linear-gradient(45deg,rgba(11,110,79,.045) 0 16px,rgba(253,251,242,0) 16px 34px)}
+.ms-sheet{page:msPortrait;max-width:840px;margin:0 auto;background:#fffef9;border:3px solid var(--green-dark);padding:4px;box-shadow:0 4px 22px rgba(8,76,55,.13);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ms-frame{border:2px solid var(--gold);padding:3px}
+.ms-inner{border:1px solid var(--green);padding:22px 26px 16px;background:#fffef9}
 .ms-head{display:flex;gap:16px;align-items:center}
 .ms-logo{background:#fff;border:2px solid var(--gold);border-radius:12px;padding:5px;flex:none}
 .ms-logo img{width:82px;height:82px;object-fit:contain;display:block}
@@ -226,7 +226,7 @@ body.printing-now #printRoot{display:block!important}
 .ms-cell .vl{font-size:14.5px;font-weight:700;line-height:1.35}
 .ms-cell.wide{grid-column:span 2}
 table.ms-table{margin-top:14px;border:1.5px solid var(--green-dark);font-size:14px}
-.ms-table th{background:linear-gradient(135deg,var(--green-dark),var(--green));color:#fff;font-size:13.5px;padding:8px 10px}
+.ms-table th{background:#e9f2ec;color:var(--green-dark);font-size:13.5px;padding:8px 10px;border-bottom:2px solid var(--green)}
 .ms-table td{padding:7px 10px;border-top:1px solid var(--line)}
 .ms-table tbody tr:nth-child(even) td{background:#f2f8f4}
 .ms-table th.c,.ms-table td.c{text-align:center}
@@ -238,10 +238,10 @@ table.ms-table{margin-top:14px;border:1.5px solid var(--green-dark);font-size:14
 table.ms-scale-t{font-size:12px}
 .ms-scale-t th{background:var(--gold-soft);color:#5c4700;padding:3px 6px;font-size:11.5px}
 .ms-scale-t td{padding:2.5px 6px;border-top:1px solid var(--line);text-align:center}
-.ms-summary{flex:1;background:linear-gradient(135deg,var(--green-dark),var(--green) 70%,#0f8663);border-radius:12px;color:#fff;display:flex;flex-wrap:wrap;align-content:center;border-bottom:4px solid var(--gold)}
+.ms-summary{flex:1;background:#fbf7ea;border:1.5px solid var(--gold);border-bottom:3.5px solid var(--gold);border-radius:12px;color:var(--green-dark);display:flex;flex-wrap:wrap;align-content:center}
 .ms-sum{flex:1 1 30%;text-align:center;padding:9px 4px}
-.ms-sum .lb{font-size:12px;color:var(--gold-soft)}
-.ms-sum .vl{font-size:19px;font-weight:800;line-height:1.3}
+.ms-sum .lb{font-size:12px;color:#8a6d1f}
+.ms-sum .vl{font-size:19px;font-weight:800;line-height:1.3;color:var(--green-dark)}
 .ms-sigrow{display:flex;gap:18px;justify-content:space-between;margin-top:28px;flex-wrap:wrap}
 .ms-sigbox{min-width:150px;text-align:center;font-size:13px;color:var(--muted);flex:1}
 .ms-sigline{border-top:1.5px solid #44584f;margin-top:32px;padding-top:5px}
@@ -262,6 +262,27 @@ table.ms-scale-t{font-size:12px}
 .ms-sheet.ms-compact .ms-sigrow{margin-top:18px}
 .ms-sheet.ms-compact .ms-sigline{margin-top:24px}
 .ms-sheet.ms-compact .ms-foot{margin-top:10px}
+/* ===== অনুপস্থিত (✗) বনাম শূন্য (0): খালি ঘর = কোনো নম্বর-সারি নেই = অনুপস্থিত; 0 বসালে সারি থাকে = অংশ নিয়ে শূন্য পেয়েছে ===== */
+.absx{color:var(--red);font-weight:800}
+.ms-table tr.abs td{color:var(--red)}
+.ms-table td .ms-abs{color:var(--red);font-weight:800;font-size:15px}
+.ms-table td .ms-abs-t{color:var(--red);font-weight:700;font-size:12px;white-space:nowrap}
+/* ===== গ্রেডিং স্কেল (mini): header-এর ডান কোণে ছোট আকারে — plain হালকা স্টাইল ===== */
+.ms-scalemini{flex:none;width:160px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 6px 6px}
+.ms-scalemini .t{font-size:9.5px;font-weight:800;color:var(--green-dark);text-align:center;margin-bottom:3px}
+table.ms-scale-mini-t{font-size:8.5px;width:100%}
+.ms-scale-mini-t th{background:#eef4ef;color:var(--green-dark);padding:1.5px 3px;font-size:8.5px;text-align:center;border-bottom:1px solid var(--line)}
+.ms-scale-mini-t td{padding:1.2px 3px;border-top:1px solid var(--line);text-align:center;line-height:1.25}
+@media(max-width:640px){.ms-scalemini{width:100%;max-width:230px;margin:0 auto}}
+/* ===== প্রিন্টে পূর্ণ-পৃষ্ঠা ফিক্সড লেআউট: শুধু প্রিন্ট ক্লোনে (printOnly) ms-fill / rs-fill ক্লাস বসে — পর্দার ডিজাইন বদলায় না।
+   শিটের উচ্চতা JS-এ মেপে ঠিক ছাপার-যোগ্য উচ্চতায় বসানো হয়; ভেতরে টেবিলের অংশ flex:1 হয়ে সারিগুলো পুরো জায়গায়
+   ছড়িয়ে যায়, সামারি/স্বাক্ষর/ফুটার নিচে আটকে থাকে। বিষয়/শিক্ষার্থী বেশি হলে আগের মাপা zoom-ই overflow backstop। ===== */
+#printRootContent .ms-sheet.ms-fill{display:flex;flex-direction:column}
+#printRootContent .ms-sheet.ms-fill .ms-frame{flex:1;display:flex;flex-direction:column;min-height:0}
+#printRootContent .ms-sheet.ms-fill .ms-inner{flex:1;display:flex;flex-direction:column;min-height:0}
+#printRootContent .ms-sheet.ms-fill table.ms-table{flex:1}
+#printRootContent .rs-fill .twrap{flex:1;min-height:0}
+#printRootContent .rs-fill .twrap table{height:100%}
 /* ===== স্বীকৃতি সনদ (certificate — premium design) ===== */
 @page certLandscape{size:A4 landscape;margin:7mm}
 .cert-sheet{page:certLandscape;max-width:1000px;margin:0 auto;background:#fdfbf2;border:9px solid var(--green-dark);padding:5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -3208,7 +3229,7 @@ async function loadCwMarksGrid(){
   (m.data || []).forEach(r => { (ex[r.student_id] = ex[r.student_id] || {})[r.subject] = r.obtained; });
   cwGridRows = cwStudents.map(s => ({ id: s.id, code: s.student_code, name: s.name_bn, marks: ex[s.id] || {} }));
   renderCwMarksGrid(subs);
-  showMsg("cwMarksMsg", "info", "গ্রিড লোড হয়েছে — সব বিষয়ের নম্বর একসাথে বসিয়ে “সব সংরক্ষণ করুন” চাপুন। ফাঁকা ঘর সংরক্ষণ হবে না।");
+  showMsg("cwMarksMsg", "info", "গ্রিড লোড হয়েছে — সব বিষয়ের নম্বর একসাথে বসিয়ে “সব সংরক্ষণ করুন” চাপুন। ফাঁকা ঘর = অনুপস্থিত (রেজাল্টে ✗ দেখাবে); অংশ নিয়ে ০ পেলে 0 বসান। আগের নম্বর মুছে ফাঁকা রাখলে সংরক্ষণে তা মুছে যাবে।");
 }
 function renderCwMarksGrid(subs){
   subs = subs || cwActiveSubjects();
@@ -3233,22 +3254,38 @@ async function saveCwMarksGrid(){
   const fullOf = {};
   subs.forEach(s => { fullOf[s.name] = s.full_marks; });
   const rows = [];
+  const delBySub = {};
   const inputs = $$("#cwGridBox input[data-gi]");
   for(const inp of inputs){
     const x = cwGridRows[Number(inp.getAttribute("data-gi"))];
     const sub = inp.getAttribute("data-gs");
     const v = inp.value.trim();
-    if(v === "") continue;
+    if(v === ""){
+      /* ফাঁকা ঘর = অনুপস্থিত: ওই ঘরের আগের নম্বর-সারি থাকলে মুছতে হবে */
+      if(x.marks[sub] !== undefined && x.marks[sub] !== null) (delBySub[sub] = delBySub[sub] || []).push(x.id);
+      continue;
+    }
     const n = Number(v);
     const full = fullOf[sub] || 100;
     if(isNaN(n) || n < 0) return showMsg("cwMarksMsg", "err", "“" + x.name + "” এর “" + sub + "” নম্বর সঠিক নয়।");
     if(n > full) return showMsg("cwMarksMsg", "err", "“" + x.name + "” এর “" + sub + "” নম্বর পূর্ণ নম্বর (" + full + ") এর বেশি হতে পারে না।");
     rows.push({ institution_id: activeInstitution.id, exam_id: examId, student_id: x.id, subject: sub, obtained: n, full_marks: full });
   }
-  if(!rows.length) return showMsg("cwMarksMsg", "info", "সংরক্ষণের মতো কোনো নম্বর দেওয়া হয়নি।");
+  let delCount = 0;
+  for(const sub of Object.keys(delBySub)){
+    const dr = await sb.from("marks").delete().eq("institution_id", activeInstitution.id).eq("exam_id", examId).eq("subject", sub).in("student_id", delBySub[sub]);
+    if(dr.error) return showMsg("cwMarksMsg", "err", friendlyError(dr.error));
+    delCount += delBySub[sub].length;
+    delBySub[sub].forEach(id => { const x = cwGridRows.find(y => y.id === id); if(x) delete x.marks[sub]; });
+  }
+  if(!rows.length){
+    if(delCount) return showMsg("cwMarksMsg", "ok", delCount + "টি ঘরের আগের নম্বর মুছে ফেলা হয়েছে — সেগুলো অনুপস্থিত (✗) হিসেবে গণ্য হবে।");
+    return showMsg("cwMarksMsg", "info", "সংরক্ষণের মতো কোনো নম্বর দেওয়া হয়নি।");
+  }
   const r = await sb.from("marks").upsert(rows, { onConflict: "exam_id,student_id,subject" });
   if(r.error) return showMsg("cwMarksMsg", "err", friendlyError(r.error));
-  showMsg("cwMarksMsg", "ok", "গ্রিডের নম্বর সংরক্ষণ করা হয়েছে (" + rows.length + "টি ঘর)।");
+  rows.forEach(row => { const x = cwGridRows.find(y => y.id === row.student_id); if(x) x.marks[row.subject] = row.obtained; });
+  showMsg("cwMarksMsg", "ok", "গ্রিডের নম্বর সংরক্ষণ করা হয়েছে (" + rows.length + "টি ঘর)" + (delCount ? " — আরও " + delCount + "টি ঘর মুছে অনুপস্থিত করা হয়েছে।" : "।"));
 }
 $("#cwGridLoadBtn").addEventListener("click", loadCwMarksGrid);
 $("#cwGridSaveBtn").addEventListener("click", saveCwMarksGrid);
@@ -3274,9 +3311,9 @@ async function loadCwMarks(){
     if(m.error) return showMsg("cwMarksMsg", "err", friendlyError(m.error));
     (m.data || []).forEach(r => { existing[r.student_id] = r; });
   }
-  cwMarksRows = cwStudents.map(s => ({ id: s.id, code: s.student_code, name: s.name_bn, obtained: existing[s.id] ? existing[s.id].obtained : "" }));
+  cwMarksRows = cwStudents.map(s => ({ id: s.id, code: s.student_code, name: s.name_bn, obtained: existing[s.id] ? existing[s.id].obtained : "", had: !!existing[s.id] }));
   renderCwMarksTable();
-  if(cwStudents.length) showMsg("cwMarksMsg", "info", "নম্বর লোড হয়েছে — বদলালে “নম্বর সংরক্ষণ করুন” চাপুন।");
+  if(cwStudents.length) showMsg("cwMarksMsg", "info", "নম্বর লোড হয়েছে — বদলালে “নম্বর সংরক্ষণ করুন” চাপুন। ফাঁকা ঘর = অনুপস্থিত (রেজাল্টে ✗ দেখাবে); অংশ নিয়ে ০ পেলে 0 বসান। আগের নম্বর মুছে ফাঁকা রেখে সংরক্ষণ করলে সেই নম্বর মুছে যাবে।");
 }
 function renderCwMarksTable(){
   const tb = $("#cwMarksTable"); if(!tb) return;
@@ -3293,7 +3330,7 @@ function renderCwMarksTable(){
 function renderCwMarksSummary(){
   const el = $("#cwMarksSummary"); if(!el) return;
   const filled = cwMarksRows.filter(x => x.obtained !== "" && x.obtained !== null && x.obtained !== undefined && !isNaN(Number(x.obtained))).length;
-  el.textContent = cwMarksRows.length ? ("মোট " + cwMarksRows.length + " জন শিক্ষার্থীর মধ্যে " + filled + " জনের নম্বর দেওয়া হয়েছে।") : "";
+  el.textContent = cwMarksRows.length ? ("মোট " + cwMarksRows.length + " জন শিক্ষার্থীর মধ্যে " + filled + " জনের নম্বর দেওয়া হয়েছে — বাকি ফাঁকা ঘর অনুপস্থিত (✗) হিসেবে গণ্য হবে।") : "";
 }
 async function saveCwMarks(){
   if(cwReadOnly) return showMsg("cwMarksMsg", "err", "পুরনো শিক্ষাবর্ষে নম্বর বদলানো যাবে না।");
@@ -3303,12 +3340,17 @@ async function saveCwMarks(){
   const fullVal = Number($("#cwFullMarks").value);
   const fullMarks = isNaN(fullVal) || fullVal <= 0 ? 100 : fullVal;
   const rows = [];
+  const delIds = [];
   const inputs = $$("#cwMarksTable input[data-mi]");
   for(const inp of inputs){
     const x = cwMarksRows[Number(inp.getAttribute("data-mi"))];
     const v = inp.value.trim();
     x.obtained = v;
-    if(v === "") continue;
+    if(v === ""){
+      /* ফাঁকা ঘর = অনুপস্থিত: আগের নম্বর-সারি থাকলে তা মুছে ফেলতে হবে, নাহলে পুরোনো নম্বরই থেকে যাবে */
+      if(x.had) delIds.push(x.id);
+      continue;
+    }
     const n = Number(v);
     if(isNaN(n)) return showMsg("cwMarksMsg", "err", "“" + x.name + "” এর নম্বর সঠিক সংখ্যা নয়।");
     if(n < 0) return showMsg("cwMarksMsg", "err", "“" + x.name + "” এর নম্বর ঋণাত্মক হতে পারে না।");
@@ -3316,10 +3358,19 @@ async function saveCwMarks(){
     rows.push({ institution_id: activeInstitution.id, exam_id: examId, student_id: x.id, subject: subject, obtained: n, full_marks: fullMarks });
   }
   renderCwMarksSummary();
-  if(!rows.length) return showMsg("cwMarksMsg", "info", "সংরক্ষণের মতো কোনো নম্বর দেওয়া হয়নি।");
+  if(delIds.length){
+    const dr = await sb.from("marks").delete().eq("institution_id", activeInstitution.id).eq("exam_id", examId).eq("subject", subject).in("student_id", delIds);
+    if(dr.error) return showMsg("cwMarksMsg", "err", friendlyError(dr.error));
+    delIds.forEach(id => { const x = cwMarksRows.find(y => y.id === id); if(x) x.had = false; });
+  }
+  if(!rows.length){
+    if(delIds.length) return showMsg("cwMarksMsg", "ok", delIds.length + " জনের আগের নম্বর মুছে ফেলা হয়েছে — তারা এই বিষয়ে অনুপস্থিত (✗) হিসেবে গণ্য হবে।");
+    return showMsg("cwMarksMsg", "info", "সংরক্ষণের মতো কোনো নম্বর দেওয়া হয়নি।");
+  }
   const r = await sb.from("marks").upsert(rows, { onConflict: "exam_id,student_id,subject" });
   if(r.error) return showMsg("cwMarksMsg", "err", friendlyError(r.error));
-  showMsg("cwMarksMsg", "ok", "নম্বর সংরক্ষণ করা হয়েছে (" + rows.length + " জন, বিষয়: " + subject + ")।");
+  rows.forEach(row => { const x = cwMarksRows.find(y => y.id === row.student_id); if(x) x.had = true; });
+  showMsg("cwMarksMsg", "ok", "নম্বর সংরক্ষণ করা হয়েছে (" + rows.length + " জন, বিষয়: " + subject + ")" + (delIds.length ? " — আরও " + delIds.length + " জনের আগের নম্বর মুছে অনুপস্থিত করা হয়েছে।" : "।"));
   renderCwMarksSummary();
 }
 $("#cwMarksLoadBtn").addEventListener("click", loadCwMarks);
@@ -3495,25 +3546,39 @@ async function generateCwResult(){
   }
   const byStudent = {};
   mrows.forEach(r => { (byStudent[r.student_id] = byStudent[r.student_id] || {})[r.subject] = r; });
+  /* বিষয়ের পূর্ণ নম্বর: ওই বিষয়ের যেকোনো নম্বর-সারি থেকে; না থাকলে সংরক্ষিত বিষয়-তালিকা থেকে (অনুপস্থিত ঘরে পূর্ণ নম্বর দেখাতে লাগে) */
+  const fullOfSub = {};
+  subjects.forEach(sub => {
+    const anyRow = mrows.find(r => r.subject === sub);
+    if(anyRow && anyRow.full_marks) fullOfSub[sub] = Number(anyRow.full_marks);
+    else { const cs = cwSubjects.find(x => x.name === sub); fullOfSub[sub] = cs ? (Number(cs.full_marks) || 100) : 100; }
+  });
   const results = [];
   cwStudents.forEach(s => {
-    const mine = byStudent[s.id];
-    if(!mine) return;
+    const mine = byStudent[s.id] || {};
     const per = {};
-    let total = 0, pts = 0, cnt = 0, hasF = false;
+    let total = 0, pts = 0, hasF = false, absentCount = 0;
     subjects.forEach(sub => {
-      const r = mine[sub]; if(!r) return;
+      const r = mine[sub];
+      if(!r){
+        /* এই পরীক্ষার বিষয়-তালিকায় থাকা বিষয়ে শিক্ষার্থীর কোনো নম্বর-সারি নেই = অনুপস্থিত ছিল।
+           অনুপস্থিত মানেই সামগ্রিক ফলাফল ফেল (hasF) — মোটে কিছু যোগ হয় না। 0 দেওয়া থাকলে সারি থাকত,
+           সেটি স্বাভাবিক নিয়মে F হিসেবে গণ্য হয় (অনুপস্থিত নয়)। */
+        per[sub] = { absent: true, obtained: null, full: fullOfSub[sub], grade: "F", point: 0 };
+        hasF = true; absentCount++;
+        return;
+      }
       const full = r.full_marks ? Number(r.full_marks) : 100;
       const obt = Number(r.obtained);
       const pct = full > 0 ? (obt / full) * 100 : obt;
       const gp = gradeOf(pct);
       per[sub] = { obtained: obt, full: full, grade: gp.g, point: gp.p };
-      total += obt; pts += gp.p; cnt++;
+      total += obt; pts += gp.p;
       if(gp.g === "F") hasF = true;
     });
-    if(!cnt) return;
+    const cnt = subjects.length;
     const gpa = hasF ? 0 : Math.min(5, Math.round((pts / cnt) * 100) / 100);
-    results.push({ student: s, per: per, total: total, avg: Math.round((total / cnt) * 100) / 100, gpa: gpa, grade: hasF ? "F" : letterFromGpa(gpa), pass: !hasF, position: 0 });
+    results.push({ student: s, per: per, total: total, avg: cnt ? Math.round((total / cnt) * 100) / 100 : 0, gpa: gpa, grade: hasF ? "F" : letterFromGpa(gpa), pass: !hasF, absentCount: absentCount, hasAbsent: absentCount > 0, position: 0 });
   });
   results.sort((a, b) => b.total - a.total);
   let prevTotal = null, prevPos = 0;
@@ -3543,9 +3608,9 @@ function renderCwResultSheet(){
     "<th>মোট নাম্বার</th><th>গড় নাম্বার</th><th>জিপিএ (GPA)</th><th>লেটার গ্রেড</th><th>ফলাফল</th></tr>";
   const trs = cwResult.rows.map(r =>
     '<tr data-cwres="' + r.student.id + '" style="cursor:pointer" title="মার্কশিট দেখতে চাপ দিন"><td><b>' + r.position + "</b></td><td>" + esc(r.student.name_bn) + "</td><td>" + esc(r.student.student_code) + "</td>" +
-    cwResult.subjects.map(sub => "<td>" + (r.per[sub] ? fmtNum(r.per[sub].obtained) : "—") + "</td>").join("") +
+    cwResult.subjects.map(sub => { const p = r.per[sub]; if(!p) return "<td>—</td>"; if(p.absent) return '<td class="absx" title="অনুপস্থিত">✗</td>'; return "<td>" + fmtNum(p.obtained) + "</td>"; }).join("") +
     "<td><b>" + fmtNum(r.total) + "</b></td><td>" + fmtNum(r.avg) + "</td><td>" + r.gpa.toFixed(2) + "</td><td>" + esc(r.grade) + "</td><td>" +
-    (r.pass ? '<span class="pill">পাস</span>' : '<span class="pill red">ফেল</span>') + "</td></tr>").join("");
+    (r.pass ? '<span class="pill">পাস</span>' : '<span class="pill red">ফেল</span>' + (r.hasAbsent ? '<div style="font-size:11.5px;color:var(--red);margin-top:2px">✗ ' + r.absentCount + "টি বিষয়ে অনুপস্থিত</div>" : "")) + "</td></tr>").join("");
   box.innerHTML = head + summaryLine + '<div class="twrap" style="margin-top:12px"><table><thead>' + th + "</thead><tbody>" + trs + "</tbody></table></div>" +
     '<p class="noprint" style="color:var(--muted);font-size:13px;margin-top:8px">যেকোনো শিক্ষার্থীর সারিতে চাপ দিলে তার আলাদা মার্কশিট দেখা যাবে। প্রথম কলামের রোল নম্বর মেধা (মোট নম্বর) অনুযায়ী নির্ধারিত।</p>';
   box.style.display = "block";
@@ -3557,8 +3622,10 @@ function openCwMarksheet(studentId){
   const r = cwResult.rows.find(x => x.student.id === studentId);
   if(!r) return;
   const inst = activeInstitution, s = r.student;
-  const subjRows = cwResult.subjects.filter(sub => r.per[sub]).map(sub => {
+  const subjRows = cwResult.subjects.map(sub => {
     const p = r.per[sub];
+    if(!p) return "";
+    if(p.absent) return '<tr class="abs"><td>' + esc(sub) + '</td><td class="c">' + fmtNum(p.full) + '</td><td class="c"><span class="ms-abs">✗</span></td><td class="c">—</td><td class="c"><span class="ms-abs-t">✗ অনুপস্থিত</span></td></tr>';
     return "<tr" + (p.grade === "F" ? ' class="fail"' : "") + "><td>" + esc(sub) + '</td><td class="c">' + fmtNum(p.full) + '</td><td class="c">' + fmtNum(p.obtained) + '</td><td class="c">' + p.point.toFixed(2) + '</td><td class="c"><b>' + esc(p.grade) + "</b></td></tr>";
   }).join("");
   const classHighest = cwResult.rows.length ? Math.max.apply(null, cwResult.rows.map(x => x.total)) : 0;
@@ -3572,6 +3639,8 @@ function openCwMarksheet(studentId){
   if(s.mother_name) info += cell("মাতার নাম", s.mother_name);
   const sumItem = (lb, vl) => '<div class="ms-sum"><div class="lb">' + lb + '</div><div class="vl">' + esc(vl) + "</div></div>";
   const scaleRows = [["80–100", "A+", "5.00"], ["70–79", "A", "4.00"], ["60–69", "A-", "3.50"], ["50–59", "B", "3.00"], ["40–49", "C", "2.00"], ["33–39", "D", "1.00"], ["0–32", "F", "0.00"]].map(x => "<tr><td>" + x[0] + "</td><td>" + x[1] + "</td><td>" + x[2] + "</td></tr>").join("");
+  /* গ্রেডিং স্কেল: বড় ব্লক body থেকে সরিয়ে header-এর ডান কোণে ছোট (mini) আকারে */
+  const scaleMini = '<div class="ms-scalemini"><div class="t">গ্রেডিং স্কেল (বাংলাদেশ)</div><table class="ms-scale-mini-t"><thead><tr><th>নম্বর %</th><th>গ্রেড</th><th>পয়েন্ট</th></tr></thead><tbody>' + scaleRows + "</tbody></table></div>";
   $("#cwMarksheet").innerHTML =
     '<div class="ms-sheet"><div class="ms-frame"><div class="ms-inner">' +
     '<div class="ms-head">' +
@@ -3580,16 +3649,17 @@ function openCwMarksheet(studentId){
     (inst && inst.name_en ? '<div class="ms-inameen">' + esc(inst.name_en) + "</div>" : "") +
     (addr ? '<div class="ms-iaddr">' + esc(addr) + "</div>" : "") + "</div>" +
     '<div class="ms-exambox"><div class="lb">পরীক্ষা</div><div class="vl">' + esc(cwResult.examName || "—") + '</div><div class="lb" style="margin-top:3px">শ্রেণি: ' + esc(cwClassName) + "</div></div>" +
+    scaleMini +
     "</div>" +
     '<div class="ms-title"><div class="ms-tname">মার্কশিট</div>' +
     '<div class="ms-orn"><span class="ln"></span><span class="dm"></span><span class="ln"></span></div>' +
     '<div class="ms-tsub">MARKSHEET</div></div>' +
     '<div class="ms-info">' + info + "</div>" +
     '<table class="ms-table"><thead><tr><th>বিষয়</th><th class="c">পূর্ণ নম্বর</th><th class="c">প্রাপ্ত নম্বর</th><th class="c">গ্রেড পয়েন্ট</th><th class="c">লেটার গ্রেড</th></tr></thead><tbody>' + subjRows + "</tbody></table>" +
-    '<div class="ms-mid"><div class="ms-scale"><div class="t">গ্রেডিং স্কেল (বাংলাদেশ)</div><table class="ms-scale-t"><thead><tr><th>নম্বর (%)</th><th>গ্রেড</th><th>পয়েন্ট</th></tr></thead><tbody>' + scaleRows + "</tbody></table></div>" +
+    '<div class="ms-mid">' +
     '<div class="ms-summary">' +
     sumItem("মোট নম্বর", fmtNum(r.total)) + sumItem("গড় নম্বর", fmtNum(r.avg)) + sumItem("জিপিএ (GPA)", r.gpa.toFixed(2)) +
-    sumItem("লেটার গ্রেড", r.grade) + sumItem("ফলাফল", r.pass ? "পাস" : "ফেল") + sumItem("শ্রেণিতে সর্বোচ্চ মোট", fmtNum(classHighest)) +
+    sumItem("লেটার গ্রেড", r.grade) + sumItem("ফলাফল", r.pass ? "পাস" : (r.hasAbsent ? "ফেল (অনুপস্থিত)" : "ফেল")) + sumItem("শ্রেণিতে সর্বোচ্চ মোট", fmtNum(classHighest)) +
     "</div></div>" +
     '<div class="ms-sigrow"><div class="ms-sigbox"><div class="ms-sigline">শ্রেণি শিক্ষকের স্বাক্ষর</div></div>' +
     '<div class="ms-sigbox"><div class="ms-seal">প্রতিষ্ঠানের<br>সিল</div></div>' +
@@ -3627,7 +3697,13 @@ function fitMarksheetToPage(content, sheet){
     sheet.classList.add("ms-compact");
     z = Math.min(0.82, (printableH / sheet.offsetHeight) * 0.99);
   }
-  sheet.style.zoom = Math.max(z, 0.45);
+  z = Math.max(z, 0.45);
+  sheet.style.zoom = z;
+  /* পূর্ণ-পৃষ্ঠা ফিক্সড লেআউট: শিটের উচ্চতা ঠিক ছাপার-যোগ্য উচ্চতায় বসানো হয় (zoom-এর পর হিসাবে),
+     ভেতরে ms-fill flex কাঠামোয় টেবিলের অংশ বাকি জায়গা জুড়ে ছড়িয়ে যায় — বিষয় কম হলেও শিট অর্ধেক-খালি
+     দেখায় না, বেশি হলে উপরের মাপা zoom-ই এক-পৃষ্ঠার backstop। */
+  sheet.classList.add("ms-fill");
+  sheet.style.height = (printableH / z) + "px";
 }
 /* আইডি কার্ডের আসল-সাইজ ফিট: প্রতিটি কার্ডে প্রিন্ট-কমপ্যাক্ট ক্লাস বসিয়ে সবচেয়ে লম্বা কার্ডের উচ্চতা মাপা হয়,
    তারপর একই zoom সবার গায়ে: zoom = min(৫৬mm ÷ কার্ডের প্রস্থ, ৮৬mm ÷ সর্বোচ্চ উচ্চতা) — কার্ড কখনো ৫৬×৮৬mm ঘর ছাড়ায় না,
@@ -3645,10 +3721,26 @@ function fitIdCardsToPage(content, clone){
   const z = Math.max(Math.min(56 * PXMM / w, 86 * PXMM / maxH), 0.30);
   cards.forEach(c => { c.style.zoom = z; });
 }
+/* রেজাল্ট শিটের পূর্ণ-পৃষ্ঠা ফিক্সড লেআউট: মার্কশিটের মতোই মাপা পদ্ধতি — ক্লোনকে ছাপার-যোগ্য প্রস্থে সাজিয়ে
+   উচ্চতা মাপা হয়, zoom = min(১, ছাপার-যোগ্য উচ্চতা ÷ মাপা উচ্চতা), তারপর rs-fill flex কাঠামোয় শিটের উচ্চতা
+   ঠিক এক পৃষ্ঠা জুড়ে বসানো হয়: টেবিলের অংশ (twrap) flex:1 হয়ে সারিগুলো পুরো জায়গায় ছড়িয়ে যায়।
+   শিক্ষার্থী বেশি হলে zoom কমে এক-পৃষ্ঠাতেই থাকে (মেঝে ০.৪০)। */
+function fitResultSheetToPage(content, clone){
+  content.style.width = "192mm";
+  clone.classList.add("rs-fill");
+  clone.style.display = "flex";
+  clone.style.flexDirection = "column";
+  const printableH = (297 - 36) * 96 / 25.4;
+  let z = Math.min(1, (printableH / clone.offsetHeight) * 0.99);
+  z = Math.max(z, 0.40);
+  clone.style.zoom = z;
+  clone.style.height = (printableH / z) + "px";
+}
 function printOnly(el, mode){
   if(!el) return;
   const content = $("#printRootContent");
   if(!content){ window.print(); return; }
+  const isResultSheet = el.id === "cwResultSheet";
   content.innerHTML = "";
   content.className = "";
   content.style.width = "";
@@ -3667,6 +3759,7 @@ function printOnly(el, mode){
   document.body.classList.add("printing-now");
   window.scrollTo(0, 0);
   if(mode === "idcard") fitIdCardsToPage(content, clone);
+  else if(isResultSheet) fitResultSheetToPage(content, clone);
   else if(mode !== "landscape"){
     const sheet = clone.classList && clone.classList.contains("ms-sheet") ? clone : clone.querySelector(".ms-sheet");
     if(sheet) fitMarksheetToPage(content, sheet);
@@ -4194,6 +4287,8 @@ function openGuardianMarksheet(){
   if(s.mother_name) info += cell("মাতার নাম", s.mother_name);
   const sumItem = (lb, vl) => '<div class="ms-sum"><div class="lb">' + lb + '</div><div class="vl">' + esc(vl) + "</div></div>";
   const scaleRows = [["80–100", "A+", "5.00"], ["70–79", "A", "4.00"], ["60–69", "A-", "3.50"], ["50–59", "B", "3.00"], ["40–49", "C", "2.00"], ["33–39", "D", "1.00"], ["0–32", "F", "0.00"]].map(x => "<tr><td>" + x[0] + "</td><td>" + x[1] + "</td><td>" + x[2] + "</td></tr>").join("");
+  /* গ্রেডিং স্কেল: body থেকে সরিয়ে header-এর ডান কোণে ছোট (mini) আকারে — ওয়ার্কস্পেস মার্কশিটের মতোই */
+  const scaleMini = '<div class="ms-scalemini"><div class="t">গ্রেডিং স্কেল (বাংলাদেশ)</div><table class="ms-scale-mini-t"><thead><tr><th>নম্বর %</th><th>গ্রেড</th><th>পয়েন্ট</th></tr></thead><tbody>' + scaleRows + "</tbody></table></div>";
   wrap.innerHTML =
     '<div class="ms-sheet"><div class="ms-frame"><div class="ms-inner">' +
     '<div class="ms-head">' +
@@ -4202,13 +4297,14 @@ function openGuardianMarksheet(){
     (inst.name_en ? '<div class="ms-inameen">' + esc(inst.name_en) + "</div>" : "") +
     (addr ? '<div class="ms-iaddr">' + esc(addr) + "</div>" : "") + "</div>" +
     '<div class="ms-exambox"><div class="lb">পরীক্ষা</div><div class="vl">' + esc(ex.exam_name || "—") + '</div><div class="lb" style="margin-top:3px">শ্রেণি: ' + esc(s.class_name || "—") + "</div></div>" +
+    scaleMini +
     "</div>" +
     '<div class="ms-title"><div class="ms-tname">মার্কশিট</div>' +
     '<div class="ms-orn"><span class="ln"></span><span class="dm"></span><span class="ln"></span></div>' +
     '<div class="ms-tsub">MARKSHEET</div></div>' +
     '<div class="ms-info">' + info + "</div>" +
     '<table class="ms-table"><thead><tr><th>বিষয়</th><th class="c">পূর্ণ নম্বর</th><th class="c">প্রাপ্ত নম্বর</th><th class="c">গ্রেড পয়েন্ট</th><th class="c">লেটার গ্রেড</th></tr></thead><tbody>' + subjRows + "</tbody></table>" +
-    '<div class="ms-mid"><div class="ms-scale"><div class="t">গ্রেডিং স্কেল (বাংলাদেশ)</div><table class="ms-scale-t"><thead><tr><th>নম্বর (%)</th><th>গ্রেড</th><th>পয়েন্ট</th></tr></thead><tbody>' + scaleRows + "</tbody></table></div>" +
+    '<div class="ms-mid">' +
     '<div class="ms-summary">' +
     sumItem("মোট নম্বর", fmtNum(c.total)) + sumItem("গড় নম্বর", fmtNum(c.avg)) + sumItem("জিপিএ (GPA)", c.gpa.toFixed(2)) +
     sumItem("লেটার গ্রেড", c.grade) + sumItem("ফলাফল", c.pass ? "পাস" : "ফেল") +
