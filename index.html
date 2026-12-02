@@ -381,6 +381,8 @@ table.ms-scale-t{font-size:12px}
   #view-guardian .g-pname{font-size:20px}
   #view-guardian .g-iname{font-size:19px}
 }
+/* শিক্ষাবর্ষ: পুরনো বছরের শ্রেণি ওয়ার্কস্পেস শুধু দেখার জন্য (Part 17) */
+#classWorkspace.cw-ro .ro-hide{display:none!important}
 </style>
 </head>
 <body>
@@ -738,6 +740,43 @@ table.ms-scale-t{font-size:12px}
         <p id="dashBranchHint" style="display:none;color:var(--muted);font-size:13px;margin-top:8px">শাখা নির্ধারণ করা হয়নি এমন শ্রেণি শুধু “সব” বেছে নিলে দেখা যাবে। শ্রেণি যোগ/সম্পাদনার সময় শাখা ঠিক করে দিলে তা নিজ নিজ শাখায় দেখা যাবে।</p>
       </div>
 
+      <div class="card" style="margin-bottom:14px" id="dashYearCard">
+        <h3 style="margin-bottom:8px">শিক্ষাবর্ষ</h3>
+        <div class="toolbar" style="margin-top:0">
+          <label style="margin:0">শিক্ষাবর্ষ:</label>
+          <select id="dashYearSel" style="width:auto"></select>
+          <span class="tag gold" id="dashYearPastNote" style="display:none">পুরনো শিক্ষাবর্ষ — শুধু দেখার জন্য</span>
+          <button class="btn gold" type="button" id="dashNewYearBtn" style="display:none">📅 নতুন শিক্ষাবর্ষ শুরু করুন</button>
+        </div>
+        <p style="color:var(--muted);font-size:13px;margin-top:6px">পুরনো শিক্ষাবর্ষ বাছলে সেই বছরের শ্রেণি, হাজিরা, নম্বর ও ফলাফল শুধু দেখা যাবে — বদলানো যাবে না। নতুন ভর্তি ও নতুন তথ্য শুধু চলমান শিক্ষাবর্ষেই হবে।</p>
+        <div id="dashYearWizard" style="display:none;margin-top:10px;border-top:1px dashed var(--line);padding-top:12px">
+          <h4 style="margin:0 0 6px">নতুন শিক্ষাবর্ষ তৈরি</h4>
+          <p style="color:var(--muted);font-size:13.5px;margin:0 0 8px">নতুন শিক্ষাবর্ষ তৈরি হলে সেটিই চলমান হবে। চলমান শিক্ষাবর্ষের সব শ্রেণি, শাখা (সেকশন) ও বিষয় নতুন শিক্ষাবর্ষে কপি হয়ে যাবে — শিক্ষার্থী কপি হবে না। এরপর নিচের প্রমোশন ধাপে শিক্ষার্থীদের নতুন শ্রেণিতে তুলে দিন। পুরনো শিক্ষাবর্ষের সব তথ্য (হাজিরা, নম্বর, ফলাফল) আগের মতোই সংরক্ষিত থাকবে।</p>
+          <div class="toolbar" style="margin-top:0">
+            <label style="margin:0">নতুন শিক্ষাবর্ষের নাম:</label>
+            <input id="nyLabel" style="width:auto;max-width:170px" placeholder="যেমন: 2027">
+            <button class="btn" type="button" id="nyCreateBtn">শিক্ষাবর্ষ তৈরি করুন</button>
+          </div>
+          <div class="msg" id="nyMsg"></div>
+          <h4 style="margin:16px 0 6px">⬆️ প্রমোশন — শিক্ষার্থীদের নতুন শিক্ষাবর্ষে তুলুন</h4>
+          <p style="color:var(--muted);font-size:13.5px;margin:0 0 8px">আগের শিক্ষাবর্ষের একটি শ্রেণি বেছে তার শিক্ষার্থীদের তালিকা লোড করুন। প্রত্যেক শিক্ষার্থীর জন্য সিদ্ধান্ত বেছে দিন: <b>উত্তীর্ণ</b> (ডানদিকের নতুন শ্রেণিতে যাবে), <b>একই শ্রেণিতে থাকবে</b> (নতুন শিক্ষাবর্ষে একই নামের শ্রেণিতে যাবে), অথবা <b>প্রাক্তন / সমাপ্ত</b> (নিষ্ক্রিয় হয়ে পুরনো শ্রেণির ইতিহাসে থেকে যাবে)। শিক্ষার্থীর আইডি ও আগের সব রেকর্ড (হাজিরা, নম্বর, ফি) একই শিক্ষার্থীর সঙ্গেই থাকবে।</p>
+          <div class="toolbar" style="margin-top:0">
+            <label style="margin:0">আগের শ্রেণি:</label>
+            <select id="promoSrcSel" style="width:auto"></select>
+            <label style="margin:0">নতুন শ্রেণি (উত্তীর্ণদের জন্য):</label>
+            <select id="promoTgtSel" style="width:auto"></select>
+            <button class="btn small" type="button" id="promoLoadBtn">শিক্ষার্থী তালিকা লোড করুন</button>
+          </div>
+          <div class="toolbar" style="margin-top:0">
+            <input id="promoNewTgtName" placeholder="লক্ষ্য শ্রেণি না থাকলে নাম লিখুন" style="max-width:260px">
+            <button class="btn small ghost" type="button" id="promoNewTgtBtn">লক্ষ্য শ্রেণি তৈরি করুন</button>
+          </div>
+          <div class="msg" id="promoMsg"></div>
+          <div id="promoList"></div>
+          <div class="toolbar"><button class="btn gold" type="button" id="promoApplyBtn" style="display:none">প্রমোশন নিশ্চিত করুন</button></div>
+        </div>
+      </div>
+
       <div class="toolbar" style="margin-top:0">
         <button class="btn" type="button" id="dashAllStudentsBtn">সকল শিক্ষার্থী</button>
         <button class="btn" type="button" id="dashTeachersBtn">সকল শিক্ষক</button>
@@ -884,11 +923,12 @@ table.ms-scale-t{font-size:12px}
         <button class="tab" id="cwTabResultBtn" type="button">রেজাল্ট</button>
       </div>
       <div class="msg" id="cwMsg"></div>
+      <div class="msg show info" id="cwReadOnlyNote" style="display:none">🔒 এটি পুরনো শিক্ষাবর্ষের শ্রেণি — শুধু দেখার জন্য। এই শিক্ষাবর্ষে নতুন তথ্য যোগ বা বদলানো যাবে না।</div>
 
       <!-- শিক্ষার্থী ট্যাব -->
       <div id="cwTabStudents">
         <div class="toolbar" style="margin-top:0">
-          <button class="btn small" type="button" id="cwAddStudentBtn">নতুন শিক্ষার্থী যোগ করুন</button>
+          <button class="btn small ro-hide" type="button" id="cwAddStudentBtn">নতুন শিক্ষার্থী যোগ করুন</button>
           <button class="btn small gold" type="button" id="cwBulkIdBtn">সবার আইডি কার্ড</button>
         </div>
         <div id="cwIdCards" class="print-area" style="display:none"></div>
@@ -929,7 +969,7 @@ table.ms-scale-t{font-size:12px}
           <thead><tr><th>আইডি</th><th>শিক্ষার্থী</th><th>অবস্থা</th></tr></thead>
           <tbody id="cwAttTable"><tr><td colspan="3">তারিখ বেছে লোড করুন।</td></tr></tbody>
         </table></div>
-        <div class="toolbar"><button class="btn" type="button" id="cwAttSaveBtn" style="display:none">হাজিরা সংরক্ষণ করুন</button></div>
+        <div class="toolbar"><button class="btn ro-hide" type="button" id="cwAttSaveBtn" style="display:none">হাজিরা সংরক্ষণ করুন</button></div>
 
         <div class="card" style="margin-top:16px">
           <h4 style="margin:0 0 4px">হাজিরা রিপোর্ট (সাপ্তাহিক / মাসিক / বাৎসরিক)</h4>
@@ -967,7 +1007,7 @@ table.ms-scale-t{font-size:12px}
           <thead><tr><th>আইডি / রোল</th><th>শিক্ষার্থী</th><th>পড়ার অবস্থা</th></tr></thead>
           <tbody id="cwProgTable"><tr><td colspan="3">তারিখ ও বিষয় বেছে “লোড করুন” চাপুন।</td></tr></tbody>
         </table></div>
-        <div class="toolbar"><button class="btn" type="button" id="cwProgSaveBtn" style="display:none">সংরক্ষণ করুন</button></div>
+        <div class="toolbar"><button class="btn ro-hide" type="button" id="cwProgSaveBtn" style="display:none">সংরক্ষণ করুন</button></div>
       </div>
 
       <!-- নম্বর ট্যাব -->
@@ -975,8 +1015,8 @@ table.ms-scale-t{font-size:12px}
         <div class="toolbar" style="margin-top:0">
           <label style="margin:0">পরীক্ষা:</label>
           <select id="cwExamSel"><option value="">কোনো পরীক্ষা নেই</option></select>
-          <button class="btn small ghost" type="button" id="cwExamNewBtn">নতুন পরীক্ষা যোগ করুন</button>
-          <button class="btn small ghost" type="button" id="cwExamRenameBtn">পরীক্ষার নাম বদলান</button>
+          <button class="btn small ghost ro-hide" type="button" id="cwExamNewBtn">নতুন পরীক্ষা যোগ করুন</button>
+          <button class="btn small ghost ro-hide" type="button" id="cwExamRenameBtn">পরীক্ষার নাম বদলান</button>
         </div>
         <div class="tabs" style="margin-top:2px">
           <button class="tab active" id="cwMarksModeSingleBtn" type="button">একটি বিষয়</button>
@@ -986,7 +1026,7 @@ table.ms-scale-t{font-size:12px}
           <label>নতুন পরীক্ষার নাম</label>
           <div class="toolbar" style="margin:6px 0 0">
             <input id="cwExamName" placeholder="যেমন: বার্ষিক পরীক্ষা" style="max-width:300px">
-            <button class="btn small" type="button" id="cwExamAddBtn">পরীক্ষা যোগ করুন</button>
+            <button class="btn small ro-hide" type="button" id="cwExamAddBtn">পরীক্ষা যোগ করুন</button>
           </div>
         </div>
         <div class="toolbar" id="cwSingleControls">
@@ -1003,14 +1043,14 @@ table.ms-scale-t{font-size:12px}
           <thead><tr><th>আইডি / রোল</th><th>শিক্ষার্থী</th><th>প্রাপ্ত নম্বর</th></tr></thead>
           <tbody id="cwMarksTable"><tr><td colspan="3">পরীক্ষা ও বিষয় বেছে “নম্বর লোড করুন” চাপুন।</td></tr></tbody>
         </table></div>
-        <div class="toolbar" id="cwSingleSaveWrap"><button class="btn" type="button" id="cwMarksSaveBtn" style="display:none">নম্বর সংরক্ষণ করুন</button></div>
+        <div class="toolbar" id="cwSingleSaveWrap"><button class="btn ro-hide" type="button" id="cwMarksSaveBtn" style="display:none">নম্বর সংরক্ষণ করুন</button></div>
         <div id="cwMarksGridWrap" style="display:none">
           <div class="toolbar" style="margin-top:0">
             <span style="color:var(--muted);font-size:14px">ওপর থেকে পরীক্ষা বেছে “গ্রিড লোড করুন” চাপুন — সব সক্রিয় বিষয়ের নম্বর একসাথে বসানো যাবে। ফাঁকা ঘর সংরক্ষণ হবে না।</span>
             <button class="btn small" type="button" id="cwGridLoadBtn">গ্রিড লোড করুন</button>
           </div>
           <div id="cwGridBox"><p class="loading">পরীক্ষা বেছে গ্রিড লোড করুন।</p></div>
-          <div class="toolbar"><button class="btn" type="button" id="cwGridSaveBtn" style="display:none">সব সংরক্ষণ করুন</button></div>
+          <div class="toolbar"><button class="btn ro-hide" type="button" id="cwGridSaveBtn" style="display:none">সব সংরক্ষণ করুন</button></div>
         </div>
         <div class="card" style="margin-top:14px">
           <h4 style="margin:0 0 4px">বিষয়সমূহ (এই শ্রেণির)</h4>
@@ -1020,7 +1060,7 @@ table.ms-scale-t{font-size:12px}
             <input id="cwSubjName" placeholder="বিষয়ের নাম (যেমন: বাংলা)" style="max-width:220px;width:auto">
             <label style="margin:0">পূর্ণ নম্বর:</label>
             <select id="cwSubjFull" style="max-width:110px;width:auto"><option value="25">২৫</option><option value="50">৫০</option><option value="100" selected>১০০</option></select>
-            <button class="btn small" type="button" id="cwSubjAddBtn">বিষয় যোগ করুন</button>
+            <button class="btn small ro-hide" type="button" id="cwSubjAddBtn">বিষয় যোগ করুন</button>
           </div>
           <div class="msg" id="cwSubjMsg"></div>
         </div>
@@ -1800,6 +1840,9 @@ $("#saWhatsAppSave").addEventListener("click", async () => {
 
 /* ===== Institution Dashboard ===== */
 let dashBranch = "", editingClassId = null;
+/* শিক্ষাবর্ষ (Part 17): dashYears = প্রতিষ্ঠানের সব শিক্ষাবর্ষ; dashYearId = ড্যাশবোর্ডে বাছা বছর */
+let dashYears = [], dashYearId = null, dashYearTableOk = true, dashYearsInstId = null;
+let dashClassesCache = [], dashAttRO = false;
 async function loadDashboard(){
   if(!currentUser){ location.hash = "#/login"; return; }
   if(currentProfile && currentProfile.is_super_admin){ showMsg("dashMsg", "info", "আপনি Super Admin — প্রতিষ্ঠান ড্যাশবোর্ডের বদলে Super Admin প্যানেল ব্যবহার করুন।"); }
@@ -1905,9 +1948,14 @@ async function renderDashboard(){
   $("#dApps").textContent = await countOf("admission_applications", inst.id);
   $("#dClasses").textContent = await countOf("classes", inst.id);
 
+  await loadDashYears(inst);
   const cls = await sb.from("classes").select("*").eq("institution_id", inst.id).order("sort_order");
   const allCls = (!cls.error && cls.data) ? cls.data : [];
-  const visCls = dashBranch ? allCls.filter(c => c.branch === dashBranch) : allCls;
+  dashClassesCache = allCls;
+  $("#dClasses").textContent = String(allCls.filter(c => classInSelectedYear(c)).length);
+  const visCls = allCls.filter(c => classInSelectedYear(c) && (!dashBranch || c.branch === dashBranch));
+  dashAttRO = !dashIsCurrentSelected();
+  const cf = $("#classForm"); if(cf) cf.style.display = dashIsCurrentSelected() ? "" : "none";
   const clsBranchOf = {}; allCls.forEach(c => { clsBranchOf[c.id] = c.branch; });
 
   /* আবেদনের শাখা: নিজে সংরক্ষিত branch; না থাকলে (পুরনো আবেদন) শ্রেণি থেকে —
@@ -1934,16 +1982,21 @@ async function renderDashboard(){
   $$("#dashAppsTable button[data-dact]").forEach(b => b.addEventListener("click", () => dashAppAction(b.getAttribute("data-dact"), b.getAttribute("data-id"), apps.data || [])));
 
   const studs = await sb.from("students").select("*").eq("institution_id", inst.id).order("created_at", { ascending: false }).limit(50);
-  const visStuds = (!studs.error && studs.data) ? studs.data.filter(s => !dashBranch || clsBranchOf[s.class_id] === dashBranch) : [];
+  const yrClsIds = new Set(allCls.filter(c => classInSelectedYear(c)).map(c => c.id));
+  const visStuds = (!studs.error && studs.data) ? studs.data.filter(s =>
+    (s.class_id ? yrClsIds.has(s.class_id) : dashIsCurrentSelected()) &&
+    (!dashBranch || clsBranchOf[s.class_id] === dashBranch)) : [];
   $("#dashStudentsTable").innerHTML = visStuds.length ? visStuds.map(s =>
     "<tr><td><b>" + esc(s.student_code) + "</b></td><td>" + esc(s.name_bn) + "</td><td>" + esc(s.guardian_mobile || "—") + "</td><td>" + (s.is_active ? "সক্রিয়" : "নিষ্ক্রিয়") + "</td></tr>").join("")
     : '<tr><td colspan="4">' + (dashBranch ? "এই শাখায় কোনো শিক্ষার্থী নেই।" : "এখনো কোনো শিক্ষার্থী নেই।") + "</td></tr>";
+  const selYearObj = dashSelectedYear();
   $("#classList").innerHTML = visCls.length ? visCls.map(c =>
-    '<div class="card" data-cwopen="' + c.id + '" data-cwname="' + esc(c.name) + '" data-cwbranch="' + esc(c.branch || "") + '" style="cursor:pointer" title="এই শ্রেণির ওয়ার্কস্পেস খুলুন"><h3>' + esc(c.name) + "</h3>" +
+    '<div class="card" data-cwopen="' + c.id + '" data-cwname="' + esc(c.name) + '" data-cwbranch="' + esc(c.branch || "") + '" data-cwyear="' + esc(classYearKey(c) || "") + '" style="cursor:pointer" title="এই শ্রেণির ওয়ার্কস্পেস খুলুন"><h3>' + esc(c.name) + "</h3>" +
     (c.branch ? '<p style="margin-top:4px"><span class="tag gold">' + esc(branchBn(c.branch)) + "</span></p>" : "") +
-    '<p style="margin:8px 0"><span class="btn small">খুলুন / ম্যানেজ করুন</span> <button type="button" class="btn small ghost" data-cwedit="' + c.id + '">সম্পাদনা</button></p>' + brandFoot(inst.name_bn) + "</div>").join("")
+    (!dashIsCurrentSelected() && selYearObj ? '<p style="margin-top:4px"><span class="tag">শিক্ষাবর্ষ: ' + esc(selYearObj.name) + "</span></p>" : "") +
+    '<p style="margin:8px 0"><span class="btn small">খুলুন / ম্যানেজ করুন</span>' + (dashIsCurrentSelected() ? ' <button type="button" class="btn small ghost" data-cwedit="' + c.id + '">সম্পাদনা</button>' : "") + "</p>" + brandFoot(inst.name_bn) + "</div>").join("")
     : '<p class="loading">' + (dashBranch ? "এই শাখায় এখনো কোনো শ্রেণি নেই।" : "এখনো কোনো শ্রেণি যোগ হয়নি।") + "</p>";
-  $$("#classList [data-cwopen]").forEach(el => el.addEventListener("click", () => { cwClassBranch = el.getAttribute("data-cwbranch") || null; openClassWorkspace(el.getAttribute("data-cwopen"), el.getAttribute("data-cwname")); }));
+  $$("#classList [data-cwopen]").forEach(el => el.addEventListener("click", () => { cwClassBranch = el.getAttribute("data-cwbranch") || null; cwClassYearId = el.getAttribute("data-cwyear") || null; openClassWorkspace(el.getAttribute("data-cwopen"), el.getAttribute("data-cwname")); }));
   $$("#classList [data-cwedit]").forEach(b => b.addEventListener("click", ev => {
     ev.stopPropagation();
     const c = allCls.find(x => x.id === b.getAttribute("data-cwedit")); if(!c) return;
@@ -1966,6 +2019,229 @@ async function renderDashboard(){
     loadAttSections();
   }
 }
+/* ===== শিক্ষাবর্ষ (Part 17): বছর বাছা, নতুন বছর শুরু, প্রমোশন ===== */
+function dashCurrentYear(){ return dashYears.find(y => y.is_current) || dashYears[dashYears.length - 1] || null; }
+function dashSelectedYear(){ return dashYears.find(y => y.id === dashYearId) || dashCurrentYear(); }
+function dashIsCurrentSelected(){
+  if(!dashYearTableOk || !dashYears.length) return true;
+  const cur = dashCurrentYear(), sel = dashSelectedYear();
+  return !!(cur && sel && cur.id === sel.id);
+}
+/* শ্রেণির কার্যকর বছর: নিজের বছর থাকলে তাই, না থাকলে (পুরনো ডেটা) চলমান বছর */
+function classYearKey(c){
+  if(!c) return null;
+  if(c.academic_year_id) return c.academic_year_id;
+  const cur = dashCurrentYear(); return cur ? cur.id : null;
+}
+function classInSelectedYear(c){
+  if(!dashYearTableOk || !dashYears.length || !dashYearId) return true;
+  return classYearKey(c) === dashYearId;
+}
+function dashCanManageYear(){
+  if(!activeInstitution) return false;
+  const mm = myMemberships.find(x => x.institution_id === activeInstitution.id);
+  return !!(mm && (mm.role === "OWNER" || mm.role === "ADMIN"));
+}
+async function loadDashYears(inst){
+  if(dashYearsInstId !== inst.id){
+    dashYearsInstId = inst.id; dashYears = []; dashYearId = null;
+    const r = await sb.from("academic_years").select("*").eq("institution_id", inst.id).order("created_at");
+    if(r.error){ dashYearTableOk = false; dashYears = []; dashYearId = null; }
+    else {
+      dashYearTableOk = true;
+      dashYears = r.data || [];
+      const cur = dashCurrentYear();
+      dashYearId = cur ? cur.id : null;
+    }
+  }
+  if(dashYearTableOk && dashYears.length && !dashYears.some(y => y.id === dashYearId)){
+    const cur = dashCurrentYear(); dashYearId = cur ? cur.id : null;
+  }
+  fillDashYearBar();
+}
+function fillDashYearBar(){
+  const card = $("#dashYearCard"); if(!card) return;
+  if(!dashYearTableOk){ card.style.display = "none"; return; }
+  card.style.display = "";
+  const sel = $("#dashYearSel");
+  sel.innerHTML = dashYears.length
+    ? dashYears.map(y => '<option value="' + y.id + '">' + esc(y.name) + (y.is_current ? " (চলমান)" : "") + "</option>").join("")
+    : '<option value="">কোনো শিক্ষাবর্ষ নেই</option>';
+  if(dashYearId) sel.value = dashYearId;
+  const note = $("#dashYearPastNote"); if(note) note.style.display = dashIsCurrentSelected() ? "none" : "";
+  const nb = $("#dashNewYearBtn"); if(nb) nb.style.display = dashCanManageYear() ? "" : "none";
+}
+async function refreshDashClasses(){
+  if(!activeInstitution) return;
+  const r = await sb.from("classes").select("*").eq("institution_id", activeInstitution.id).order("sort_order");
+  if(!r.error) dashClassesCache = r.data || [];
+}
+function bnDigitsToEn(s){ return String(s == null ? "" : s).replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d)); }
+function nextYearLabel(){
+  const cur = dashCurrentYear();
+  if(!cur) return String(new Date().getFullYear());
+  const t = bnDigitsToEn(cur.name).trim();
+  if(/^\d+$/.test(t)) return String(Number(t) + 1);
+  return cur.name + " (নতুন)";
+}
+$("#dashYearSel").addEventListener("change", e => { dashYearId = e.target.value || null; renderDashboard(); });
+$("#dashNewYearBtn").addEventListener("click", () => {
+  const w = $("#dashYearWizard"); if(!w) return;
+  const show = w.style.display === "none";
+  w.style.display = show ? "block" : "none";
+  if(show){ $("#nyLabel").value = nextYearLabel(); hideMsg("nyMsg"); hideMsg("promoMsg"); fillPromoSelects(); }
+});
+async function createNewYear(){
+  if(!activeInstitution) return;
+  if(!dashCanManageYear()) return showMsg("nyMsg", "err", "শুধু Owner/Admin নতুন শিক্ষাবর্ষ শুরু করতে পারবেন।");
+  const label = $("#nyLabel").value.trim();
+  if(!label) return showMsg("nyMsg", "err", "নতুন শিক্ষাবর্ষের নাম লিখুন।");
+  if(dashYears.some(y => y.name === label)) return showMsg("nyMsg", "err", "“" + label + "” নামে শিক্ষাবর্ষ ইতিমধ্যে আছে।");
+  const prev = dashCurrentYear();
+  const prevClasses = prev ? dashClassesCache.filter(c => classYearKey(c) === prev.id) : [];
+  showMsg("nyMsg", "info", "নতুন শিক্ষাবর্ষ তৈরি হচ্ছে…");
+  const ins = await sb.from("academic_years").insert({ institution_id: activeInstitution.id, name: label, is_current: true }).select("id").single();
+  if(ins.error) return showMsg("nyMsg", "err", friendlyError(ins.error));
+  const newYearId = ins.data.id;
+  await sb.from("academic_years").update({ is_current: false }).eq("institution_id", activeInstitution.id).neq("id", newYearId);
+  /* আগের চলমান বছরের শ্রেণি + শাখা (সেকশন) + বিষয় কপি — শিক্ষার্থী নয় */
+  let copiedCls = 0, copiedSub = 0;
+  for(const c of prevClasses){
+    const payload = { institution_id: activeInstitution.id, name: c.name, branch: c.branch || null, sort_order: c.sort_order || 0, academic_year_id: newYearId };
+    let nc = await sb.from("classes").insert(payload).select("id").single();
+    if(nc.error && String(nc.error.message || "").indexOf("branch") >= 0){
+      delete payload.branch;
+      nc = await sb.from("classes").insert(payload).select("id").single();
+    }
+    if(nc.error && String(nc.error.message || "").indexOf("academic_year_id") >= 0){
+      delete payload.academic_year_id;
+      nc = await sb.from("classes").insert(payload).select("id").single();
+    }
+    if(nc.error) return showMsg("nyMsg", "err", "শ্রেণি কপি করতে সমস্যা: " + friendlyError(nc.error));
+    copiedCls++;
+    const secs = await sb.from("sections").select("name").eq("institution_id", activeInstitution.id).eq("class_id", c.id);
+    if(!secs.error) for(const s of (secs.data || [])){
+      await sb.from("sections").insert({ institution_id: activeInstitution.id, class_id: nc.data.id, name: s.name });
+    }
+    const subs = await sb.from("subjects").select("name, full_marks, sort_order, is_active").eq("institution_id", activeInstitution.id).eq("class_id", c.id);
+    if(!subs.error) for(const s of (subs.data || [])){
+      const r2 = await sb.from("subjects").insert({ institution_id: activeInstitution.id, class_id: nc.data.id, name: s.name, full_marks: s.full_marks, sort_order: s.sort_order || 0, is_active: s.is_active !== false });
+      if(!r2.error) copiedSub++;
+    }
+  }
+  dashYearsInstId = null; /* বছর তালিকা আবার লোড হবে */
+  dashYearId = newYearId;
+  promoSrcYearId = prev ? prev.id : null;
+  await renderDashboard();
+  fillPromoSelects();
+  showMsg("nyMsg", "ok", "নতুন শিক্ষাবর্ষ “" + label + "” তৈরি হয়েছে — এটিই এখন চলমান। " + copiedCls + "টি শ্রেণি ও " + copiedSub + "টি বিষয় কপি হয়েছে। এখন নিচের প্রমোশন ধাপে শিক্ষার্থীদের নতুন শ্রেণিতে তুলে দিন।");
+}
+$("#nyCreateBtn").addEventListener("click", createNewYear);
+
+/* ----- প্রমোশন ----- */
+let promoStudents = [], promoSrcYearId = null;
+function promoYearNameOf(c){
+  const y = dashYears.find(x => x.id === classYearKey(c));
+  return y ? y.name : "";
+}
+function fillPromoSelects(){
+  const src = $("#promoSrcSel"), tgt = $("#promoTgtSel"); if(!src || !tgt) return;
+  const cur = dashCurrentYear();
+  const srcClasses = dashClassesCache.filter(c => !cur || classYearKey(c) !== cur.id);
+  const tgtClasses = dashClassesCache.filter(c => !!cur && classYearKey(c) === cur.id);
+  const opt = c => '<option value="' + c.id + '">' + esc(c.name) + (c.branch ? " (" + esc(branchBn(c.branch)) + ")" : "") + (promoYearNameOf(c) ? " — " + esc(promoYearNameOf(c)) : "") + "</option>";
+  src.innerHTML = srcClasses.length ? srcClasses.map(opt).join("") : '<option value="">আগের শিক্ষাবর্ষে কোনো শ্রেণি নেই</option>';
+  if(promoSrcYearId){
+    const firstOld = srcClasses.find(c => classYearKey(c) === promoSrcYearId);
+    if(firstOld) src.value = firstOld.id;
+  }
+  tgt.innerHTML = tgtClasses.length ? tgtClasses.map(opt).join("") : '<option value="">নতুন শিক্ষাবর্ষে কোনো শ্রেণি নেই</option>';
+  promoStudents = [];
+  const box = $("#promoList"); if(box) box.innerHTML = "";
+  const ab = $("#promoApplyBtn"); if(ab) ab.style.display = "none";
+}
+async function loadPromoStudents(){
+  if(!activeInstitution) return;
+  const srcId = $("#promoSrcSel").value;
+  if(!srcId) return showMsg("promoMsg", "err", "আগে আগের শ্রেণি বাছুন।");
+  const r = await sb.from("students").select("id, student_code, name_bn, guardian_mobile")
+    .eq("institution_id", activeInstitution.id).eq("class_id", srcId).eq("is_active", true).order("student_code");
+  if(r.error) return showMsg("promoMsg", "err", friendlyError(r.error));
+  promoStudents = r.data || [];
+  renderPromoList();
+  showMsg("promoMsg", promoStudents.length ? "info" : "err",
+    promoStudents.length ? promoStudents.length + " জন সক্রিয় শিক্ষার্থী পাওয়া গেছে — প্রত্যেকের সিদ্ধান্ত ঠিক করে “প্রমোশন নিশ্চিত করুন” চাপুন।"
+                         : "এই শ্রেণিতে কোনো সক্রিয় শিক্ষার্থী নেই।");
+}
+function renderPromoList(){
+  const box = $("#promoList"); if(!box) return;
+  if(!promoStudents.length){ box.innerHTML = ""; $("#promoApplyBtn").style.display = "none"; return; }
+  box.innerHTML = '<div class="twrap"><table><thead><tr><th>আইডি</th><th>নাম</th><th>সিদ্ধান্ত</th></tr></thead><tbody>' +
+    promoStudents.map((s, i) => "<tr><td><b>" + esc(s.student_code) + "</b></td><td>" + esc(s.name_bn) + '</td><td><select data-promo="' + i + '" style="width:auto"><option value="PROMOTE">উত্তীর্ণ → নতুন শ্রেণি</option><option value="REPEAT">একই শ্রেণিতে থাকবে</option><option value="ALUMNI">প্রাক্তন / সমাপ্ত</option></select></td></tr>').join("") +
+    "</tbody></table></div>";
+  $("#promoApplyBtn").style.display = "";
+}
+$("#promoLoadBtn").addEventListener("click", loadPromoStudents);
+$("#promoNewTgtBtn").addEventListener("click", async () => {
+  if(!activeInstitution) return;
+  if(!dashCanManageYear()) return showMsg("promoMsg", "err", "শুধু Owner/Admin শ্রেণি তৈরি করতে পারবেন।");
+  const name = $("#promoNewTgtName").value.trim();
+  if(!name) return showMsg("promoMsg", "err", "নতুন লক্ষ্য শ্রেণির নাম লিখুন।");
+  const cur = dashCurrentYear(); if(!cur) return showMsg("promoMsg", "err", "চলমান শিক্ষাবর্ষ পাওয়া যায়নি।");
+  const srcClass = dashClassesCache.find(c => c.id === $("#promoSrcSel").value);
+  const payload = { institution_id: activeInstitution.id, name: name, branch: srcClass ? (srcClass.branch || null) : null, academic_year_id: cur.id };
+  let r = await sb.from("classes").insert(payload).select("id").single();
+  if(r.error && String(r.error.message || "").indexOf("branch") >= 0){
+    delete payload.branch;
+    r = await sb.from("classes").insert(payload).select("id").single();
+  }
+  if(r.error && String(r.error.message || "").indexOf("academic_year_id") >= 0){
+    delete payload.academic_year_id;
+    r = await sb.from("classes").insert(payload).select("id").single();
+  }
+  if(r.error) return showMsg("promoMsg", "err", friendlyError(r.error));
+  $("#promoNewTgtName").value = "";
+  await refreshDashClasses();
+  fillPromoSelects();
+  $("#promoTgtSel").value = r.data.id;
+  showMsg("promoMsg", "ok", "নতুন লক্ষ্য শ্রেণি তৈরি হয়েছে: " + name);
+});
+$("#promoApplyBtn").addEventListener("click", async () => {
+  if(!activeInstitution || !promoStudents.length) return;
+  if(!dashCanManageYear()) return showMsg("promoMsg", "err", "শুধু Owner/Admin প্রমোশন করতে পারবেন।");
+  const srcId = $("#promoSrcSel").value, tgtId = $("#promoTgtSel").value;
+  const srcClass = dashClassesCache.find(c => c.id === srcId);
+  const cur = dashCurrentYear(); if(!cur) return showMsg("promoMsg", "err", "চলমান শিক্ষাবর্ষ পাওয়া যায়নি।");
+  const repeatClass = srcClass ? dashClassesCache.find(c => classYearKey(c) === cur.id && c.name === srcClass.name) : null;
+  const groups = { PROMOTE: [], REPEAT: [], ALUMNI: [] };
+  $$("#promoList select[data-promo]").forEach(sel => {
+    const s = promoStudents[Number(sel.getAttribute("data-promo"))];
+    if(s && groups[sel.value]) groups[sel.value].push(s.id);
+  });
+  if(groups.PROMOTE.length && !tgtId) return showMsg("promoMsg", "err", "উত্তীর্ণদের জন্য নতুন শ্রেণি বাছুন (অথবা ওপরে তৈরি করুন)।");
+  if(groups.REPEAT.length && !repeatClass) return showMsg("promoMsg", "err", "“একই শ্রেণিতে থাকবে” বাছা শিক্ষার্থীদের জন্য নতুন শিক্ষাবর্ষে একই নামের (“" + (srcClass ? srcClass.name : "") + "”) শ্রেণি নেই — আগে ওই নামে লক্ষ্য শ্রেণি তৈরি করুন।");
+  if(!confirm("প্রমোশন নিশ্চিত করবেন?\nউত্তীর্ণ: " + groups.PROMOTE.length + " জন • একই শ্রেণিতে থাকবে: " + groups.REPEAT.length + " জন • প্রাক্তন/সমাপ্ত: " + groups.ALUMNI.length + " জন")) return;
+  const upd = async (ids, payload) => {
+    if(!ids.length) return null;
+    let r = await sb.from("students").update(payload).eq("institution_id", activeInstitution.id).in("id", ids);
+    if(r.error && String(r.error.message || "").indexOf("academic_year_id") >= 0){
+      const p2 = Object.assign({}, payload); delete p2.academic_year_id;
+      r = await sb.from("students").update(p2).eq("institution_id", activeInstitution.id).in("id", ids);
+    }
+    return r.error;
+  };
+  let err = await upd(groups.PROMOTE, { class_id: tgtId, academic_year_id: cur.id });
+  if(err) return showMsg("promoMsg", "err", friendlyError(err));
+  err = await upd(groups.REPEAT, { class_id: repeatClass ? repeatClass.id : null, academic_year_id: cur.id });
+  if(err) return showMsg("promoMsg", "err", friendlyError(err));
+  err = await upd(groups.ALUMNI, { is_active: false });
+  if(err) return showMsg("promoMsg", "err", friendlyError(err));
+  showMsg("promoMsg", "ok", "প্রমোশন সম্পন্ন হয়েছে — উত্তীর্ণ " + groups.PROMOTE.length + " জন, একই শ্রেণিতে " + groups.REPEAT.length + " জন, প্রাক্তন " + groups.ALUMNI.length + " জন।");
+  promoStudents = [];
+  renderPromoList();
+  renderDashboard();
+});
+
 /* ===== হাজিরা (শুধু এই প্রতিষ্ঠানের সদস্যদের জন্য) ===== */
 let attRows = [], attInstId = null;
 function attToday(){ const d = new Date(), p = n => String(n).padStart(2, "0"); return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
@@ -2007,7 +2283,8 @@ function renderAttTable(){
     attRows[Number(b.getAttribute("data-ai"))].status = b.getAttribute("data-st");
     renderAttTable();
   }));
-  $("#attSaveBtn").style.display = "";
+  if(dashAttRO) $$("#attTable button[data-ai]").forEach(b => { b.disabled = true; });
+  $("#attSaveBtn").style.display = dashAttRO ? "none" : "";
   renderAttSummary();
 }
 async function loadAttendance(){
@@ -2036,6 +2313,7 @@ async function loadAttendance(){
   if(list.length) showMsg("attMsg", "info", date + " তারিখের হাজিরা লোড হয়েছে। অবস্থা বদলালে সংরক্ষণ করুন।");
 }
 async function saveAttendance(){
+  if(dashAttRO) return showMsg("attMsg", "err", "পুরনো শিক্ষাবর্ষে হাজিরা বদলানো যাবে না — এটি শুধু দেখার জন্য।");
   if(!activeInstitution || !attRows.length) return;
   const date = $("#attDate").value;
   if(!date) return showMsg("attMsg", "err", "তারিখ বাছুন।");
@@ -2065,6 +2343,7 @@ $("#attClass").addEventListener("change", () => {
 /* ===== শ্রেণি ওয়ার্কস্পেস (শিক্ষার্থী / হাজিরা / নম্বর / রেজাল্ট) — শুধু এই প্রতিষ্ঠানের সদস্যদের জন্য ===== */
 let cwClassId = null, cwClassName = "", cwInstId = null, cwTab = "students";
 let cwClassBranch = null, cwPendingExpand = null, cwStuPhotoData = null, cwEdPhotoData = null;
+let cwClassYearId = null, cwReadOnly = false; /* খোলা শ্রেণির শিক্ষাবর্ষ + পুরনো বছর হলে শুধু-দেখা মোড */
 let cwStudents = [], cwSections = [], cwExpandedId = null, cwEditing = false;
 let cwAttRows = [];
 let cwExams = [], cwExamsLoaded = false, cwMarksRows = [];
@@ -2091,9 +2370,19 @@ function letterFromGpa(gpa){
   if(gpa >= 3) return "B"; if(gpa >= 2) return "C"; if(gpa >= 1) return "D"; return "F";
 }
 
+/* পুরনো শিক্ষাবর্ষের শ্রেণি: শুধু দেখা যাবে — যোগ/বদল/মোছার নিয়ন্ত্রণ লুকানো ও নিষ্ক্রিয় থাকে */
+function applyCwReadOnly(){
+  const ws = $("#classWorkspace"); if(ws) ws.classList.toggle("cw-ro", !!cwReadOnly);
+  const note = $("#cwReadOnlyNote"); if(note) note.style.display = cwReadOnly ? "block" : "none";
+  $$("#cwAttTable button[data-cai], #cwProgTable button[data-pgi]").forEach(b => { b.disabled = !!cwReadOnly; });
+  $$("#cwProgTable input[data-pgp], #cwMarksTable input[data-mi], #cwGridBox input[data-gi]").forEach(i => { i.disabled = !!cwReadOnly; });
+}
 function openClassWorkspace(classId, className){
   if(!activeInstitution) return;
   cwClassId = classId; cwClassName = className || ""; cwInstId = activeInstitution.id;
+  const curY = dashCurrentYear();
+  cwReadOnly = !!(dashYearTableOk && dashYears.length && cwClassYearId && curY && cwClassYearId !== curY.id);
+  applyCwReadOnly();
   cwExpandedId = null; cwEditing = false; cwAttRows = []; cwMarksRows = []; cwResult = null; cwExamsLoaded = false;
   cwSubjects = []; cwSubjectsLoaded = false; cwProgRows = []; cwMarksMode = "single"; cwGridRows = [];
   if(typeof setCwMarksMode === "function") setCwMarksMode("single");
@@ -2119,9 +2408,11 @@ function openClassWorkspace(classId, className){
 function closeClassWorkspace(silent){
   cwClassId = null; cwClassName = ""; cwInstId = null; cwStudents = []; cwSections = [];
   cwClassBranch = null; cwPendingExpand = null; cwProgRows = []; cwGridRows = [];
+  cwClassYearId = null; cwReadOnly = false;
   cwExpandedId = null; cwEditing = false; cwAttRows = []; cwMarksRows = []; cwResult = null;
   cwSubjects = []; cwSubjectsLoaded = false;
-  const ws = $("#classWorkspace"); if(ws) ws.style.display = "none";
+  const ws = $("#classWorkspace"); if(ws){ ws.style.display = "none"; ws.classList.remove("cw-ro"); }
+  const roNote = $("#cwReadOnlyNote"); if(roNote) roNote.style.display = "none";
   const db = $("#dashBody"); if(db && myMemberships.length) db.style.display = "block";
   if(!silent) renderDashboard();
 }
@@ -2222,6 +2513,7 @@ function renderCwStudentDetail(){
     '<button type="button" class="btn small red" id="cwStuRemoveBtn">🗑 রিমুভ (স্থায়ীভাবে মুছুন)</button>' +
     '<button type="button" class="btn small ghost" id="cwStuCloseBtn">বন্ধ করুন</button></div>' +
     brandFoot(activeInstitution ? activeInstitution.name_bn : "") + "</div>";
+  if(cwReadOnly){ ["cwStuEditBtn", "cwStuDeactBtn", "cwStuRemoveBtn"].forEach(id => { const b = $("#" + id); if(b) b.style.display = "none"; }); }
   loadCwStudentProgress(s);
   loadCwStudentFees(s);
   $("#cwStuIdBtn").addEventListener("click", () => showCwIdCards([s]));
@@ -2356,6 +2648,7 @@ function renderCwStudentEdit(s){
   $("#cwEdCancel").addEventListener("click", () => { cwEditing = false; renderCwStudentDetail(); });
   $("#cwEditForm").addEventListener("submit", async e => {
     e.preventDefault();
+    if(cwReadOnly) return showMsg("cwMsg", "err", "পুরনো শিক্ষাবর্ষে শিক্ষার্থীর তথ্য বদলানো যাবে না।");
     const upd = nullifyEmpty({
       student_code: $("#cwEdCode").value.trim(), name_bn: $("#cwEdNameBn").value.trim(),
       name_en: $("#cwEdNameEn").value.trim(), section_id: $("#cwEdSection").value,
@@ -2383,9 +2676,10 @@ $("#cwAddStudentBtn").addEventListener("click", () => {
 });
 $("#cwStudentForm").addEventListener("submit", async e => {
   e.preventDefault();
+  if(cwReadOnly) return showMsg("cwMsg", "err", "পুরনো শিক্ষাবর্ষে নতুন শিক্ষার্থী যোগ করা যাবে না।");
   if(!activeInstitution || !cwClassId) return;
   const row = nullifyEmpty({
-    institution_id: activeInstitution.id, class_id: cwClassId,
+    institution_id: activeInstitution.id, class_id: cwClassId, academic_year_id: cwClassYearId,
     student_code: $("#cwStuCode").value.trim(), name_bn: $("#cwStuNameBn").value.trim(),
     name_en: $("#cwStuNameEn").value.trim(), section_id: $("#cwStuSection").value,
     father_name: $("#cwStuFather").value.trim(), mother_name: $("#cwStuMother").value.trim(),
@@ -2429,6 +2723,7 @@ function renderCwAttTable(){
   }));
   $("#cwAttSaveBtn").style.display = "";
   renderCwAttSummary();
+  applyCwReadOnly();
 }
 async function loadCwAttendance(){
   hideMsg("cwAttMsg");
@@ -2455,6 +2750,7 @@ async function loadCwAttendance(){
   if(list.length) showMsg("cwAttMsg", "info", date + " তারিখের হাজিরা লোড হয়েছে (" + cwClassName + ")। অবস্থা বদলালে সংরক্ষণ করুন।");
 }
 async function saveCwAttendance(){
+  if(cwReadOnly) return showMsg("cwAttMsg", "err", "পুরনো শিক্ষাবর্ষে হাজিরা বদলানো যাবে না।");
   if(!activeInstitution || !cwAttRows.length) return;
   const date = $("#cwAttDate").value;
   if(!date) return showMsg("cwAttMsg", "err", "তারিখ বাছুন।");
@@ -2590,6 +2886,7 @@ function renderCwProgTable(){
   }));
   $("#cwProgSaveBtn").style.display = "";
   renderCwProgSummary();
+  applyCwReadOnly();
 }
 async function loadCwProgress(){
   hideMsg("cwProgMsg");
@@ -2622,6 +2919,7 @@ async function loadCwProgress(){
   if(cwStudents.length) showMsg("cwProgMsg", "info", date + " তারিখের পড়ার অবস্থা লোড হয়েছে (বিষয়: " + subject + ")। বদলালে সংরক্ষণ করুন।");
 }
 async function saveCwProgress(){
+  if(cwReadOnly) return showMsg("cwProgMsg", "err", "পুরনো শিক্ষাবর্ষে পড়ার তথ্য বদলানো যাবে না।");
   if(!activeInstitution || !cwProgRows.length) return;
   const date = $("#cwProgDate").value, subject = $("#cwProgSubject").value;
   if(!date || !subject) return showMsg("cwProgMsg", "err", "তারিখ ও বিষয় ঠিক করুন।");
@@ -2679,6 +2977,7 @@ $("#cwExamNewBtn").addEventListener("click", () => {
   w.style.display = w.style.display === "none" ? "block" : "none";
 });
 $("#cwExamAddBtn").addEventListener("click", async () => {
+  if(cwReadOnly) return showMsg("cwMarksMsg", "err", "পুরনো শিক্ষাবর্ষে পরীক্ষা যোগ করা যাবে না।");
   if(!activeInstitution || !cwClassId) return;
   const name = $("#cwExamName").value.trim();
   if(!name) return showMsg("cwMarksMsg", "err", "পরীক্ষার নাম লিখুন।");
@@ -2694,6 +2993,7 @@ $("#cwExamAddBtn").addEventListener("click", async () => {
   showMsg("cwMarksMsg", "ok", "নতুন পরীক্ষা যোগ হয়েছে: " + name);
 });
 $("#cwExamRenameBtn").addEventListener("click", async () => {
+  if(cwReadOnly) return showMsg("cwMarksMsg", "err", "পুরনো শিক্ষাবর্ষে পরীক্ষার নাম বদলানো যাবে না।");
   if(!activeInstitution) return;
   const examId = $("#cwExamSel").value;
   const exam = cwExams.find(e => e.id === examId);
@@ -2756,8 +3056,10 @@ function renderCwMarksGrid(subs){
       "</tr>").join("") +
     "</tbody></table></div>";
   $("#cwGridSaveBtn").style.display = "";
+  applyCwReadOnly();
 }
 async function saveCwMarksGrid(){
+  if(cwReadOnly) return showMsg("cwMarksMsg", "err", "পুরনো শিক্ষাবর্ষে নম্বর বদলানো যাবে না।");
   if(!activeInstitution || !cwGridRows.length) return;
   const examId = $("#cwExamSel").value;
   if(!examId) return showMsg("cwMarksMsg", "err", "আগে পরীক্ষা বাছুন।");
@@ -2820,6 +3122,7 @@ function renderCwMarksTable(){
     "<tr><td><b>" + esc(x.code) + "</b></td><td>" + esc(x.name) + '</td><td><input type="number" min="0" step="any" data-mi="' + i + '" value="' + (x.obtained === "" || x.obtained === null || x.obtained === undefined ? "" : esc(x.obtained)) + '" style="max-width:130px" placeholder="নম্বর"></td></tr>').join("");
   $("#cwMarksSaveBtn").style.display = "";
   renderCwMarksSummary();
+  applyCwReadOnly();
 }
 function renderCwMarksSummary(){
   const el = $("#cwMarksSummary"); if(!el) return;
@@ -2827,6 +3130,7 @@ function renderCwMarksSummary(){
   el.textContent = cwMarksRows.length ? ("মোট " + cwMarksRows.length + " জন শিক্ষার্থীর মধ্যে " + filled + " জনের নম্বর দেওয়া হয়েছে।") : "";
 }
 async function saveCwMarks(){
+  if(cwReadOnly) return showMsg("cwMarksMsg", "err", "পুরনো শিক্ষাবর্ষে নম্বর বদলানো যাবে না।");
   if(!activeInstitution || !cwMarksRows.length) return;
   const examId = $("#cwExamSel").value, subject = $("#cwSubjectSel").value;
   if(!examId || !subject) return showMsg("cwMarksMsg", "err", "পরীক্ষা ও বিষয় ঠিক করুন।");
@@ -2932,6 +3236,7 @@ function renderCwSubjectList(){
   $$("#cwSubjectList [data-cwsubedit]").forEach(b => b.addEventListener("click", () => editCwSubject(b.getAttribute("data-cwsubedit"))));
 }
 async function toggleCwSubject(id){
+  if(cwReadOnly) return showMsg("cwSubjMsg", "err", "পুরনো শিক্ষাবর্ষে বিষয় বদলানো যাবে না।");
   const s = cwSubjects.find(x => x.id === id); if(!s || !activeInstitution) return;
   const on = s.is_active === false;
   const r = await sb.from("subjects").update({ is_active: on }).eq("id", id).eq("institution_id", activeInstitution.id);
@@ -2941,6 +3246,7 @@ async function toggleCwSubject(id){
   showMsg("cwSubjMsg", "ok", "বিষয় “" + s.name + "” " + (on ? "চালু করা হয়েছে।" : "বন্ধ করা হয়েছে — এখন নম্বর/রেজাল্টে এটি আসবে না (আগের নম্বর মুছবে না)।"));
 }
 async function editCwSubject(id){
+  if(cwReadOnly) return showMsg("cwSubjMsg", "err", "পুরনো শিক্ষাবর্ষে বিষয় বদলানো যাবে না।");
   const s = cwSubjects.find(x => x.id === id); if(!s || !activeInstitution) return;
   const name = prompt("বিষয়ের নাম:", s.name); if(name === null) return;
   const nm = name.trim(); if(!nm) return showMsg("cwSubjMsg", "err", "বিষয়ের নাম ফাঁকা হতে পারে না।");
@@ -2959,6 +3265,7 @@ async function editCwSubject(id){
   await loadCwSubjects();
 }
 async function removeCwSubject(id){
+  if(cwReadOnly) return showMsg("cwSubjMsg", "err", "পুরনো শিক্ষাবর্ষে বিষয় সরানো যাবে না।");
   const s = cwSubjects.find(x => x.id === id); if(!s || !activeInstitution) return;
   if(!confirm("“" + s.name + "” বিষয়টি তালিকা থেকে সরাবেন? (আগে দেওয়া নম্বর মুছবে না)")) return;
   const r = await sb.from("subjects").update({ is_active: false }).eq("id", id).eq("institution_id", activeInstitution.id);
@@ -2969,6 +3276,7 @@ async function removeCwSubject(id){
 }
 $("#cwSubjAddBtn").addEventListener("click", async () => {
   hideMsg("cwSubjMsg");
+  if(cwReadOnly) return showMsg("cwSubjMsg", "err", "পুরনো শিক্ষাবর্ষে বিষয় যোগ করা যাবে না।");
   if(!activeInstitution || !cwClassId) return;
   const name = $("#cwSubjName").value.trim();
   if(!name) return showMsg("cwSubjMsg", "err", "বিষয়ের নাম লিখুন।");
@@ -3181,10 +3489,12 @@ async function dashAppAction(act, id, apps){
   }
   if(act === "enroll"){
     const code = "STD-" + new Date().getFullYear() + "-" + rand6().slice(0, 5);
+    const clsRow = dashClassesCache.find(c => c.id === a.class_id);
     const ins = await sb.from("students").insert({
       institution_id: activeInstitution.id, student_code: code, name_bn: a.applicant_name_bn, name_en: a.applicant_name_en,
       photo_url: a.photo_url, date_of_birth: a.date_of_birth, gender: a.gender, father_name: a.father_name,
-      mother_name: a.mother_name, guardian_mobile: a.guardian_mobile, address: a.address, class_id: a.class_id, is_active: true
+      mother_name: a.mother_name, guardian_mobile: a.guardian_mobile, address: a.address, class_id: a.class_id, is_active: true,
+      academic_year_id: clsRow ? (clsRow.academic_year_id || null) : null
     }).select("id").single();
     if(ins.error) return showMsg("dashMsg", "err", friendlyError(ins.error));
     const upd = await sb.from("admission_applications").update({ status: "ENROLLED", enrolled_student_id: ins.data.id }).eq("id", id);
@@ -3208,9 +3518,17 @@ $("#classForm").addEventListener("submit", async e => {
     $("#classFormCancel").style.display = "none";
     showMsg("dashMsg", "ok", "শ্রেণি হালনাগাদ হয়েছে।");
   } else {
-    r = await sb.from("classes").insert({ institution_id: activeInstitution.id, name: payload.name, branch: payload.branch });
-    if(r.error && String(r.error.message || "").indexOf("branch") >= 0)
-      r = await sb.from("classes").insert({ institution_id: activeInstitution.id, name: payload.name });
+    const curY = dashCurrentYear();
+    const newCls = { institution_id: activeInstitution.id, name: payload.name, branch: payload.branch, academic_year_id: curY ? curY.id : null };
+    r = await sb.from("classes").insert(newCls);
+    if(r.error && String(r.error.message || "").indexOf("branch") >= 0){
+      delete newCls.branch;
+      r = await sb.from("classes").insert(newCls);
+    }
+    if(r.error && String(r.error.message || "").indexOf("academic_year_id") >= 0){
+      delete newCls.academic_year_id;
+      r = await sb.from("classes").insert(newCls);
+    }
     if(r.error) return showMsg("dashMsg", "err", friendlyError(r.error));
   }
   e.target.reset(); renderDashboard();
@@ -3316,7 +3634,8 @@ let allStudentsCache = [], allStudentsClasses = {};
 async function loadAllStudents(){
   if(!activeInstitution) return;
   hideMsg("dashStuMsg");
-  const cls = await sb.from("classes").select("id,name,branch").eq("institution_id", activeInstitution.id);
+  let cls = await sb.from("classes").select("id,name,branch,academic_year_id").eq("institution_id", activeInstitution.id);
+  if(cls.error) cls = await sb.from("classes").select("id,name,branch").eq("institution_id", activeInstitution.id);
   allStudentsClasses = {};
   if(!cls.error) (cls.data || []).forEach(c => { allStudentsClasses[c.id] = c; });
   const r = await sb.from("students").select("*").eq("institution_id", activeInstitution.id).eq("is_active", true).order("student_code").limit(1000);
@@ -3327,6 +3646,11 @@ async function loadAllStudents(){
 function renderAllStudents(){
   const q = ($("#dashStuSearch").value || "").toLowerCase();
   const list = allStudentsCache.filter(s => {
+    if(dashYearTableOk && dashYears.length && dashYearId){
+      const c = allStudentsClasses[s.class_id];
+      const key = s.class_id ? (c ? classYearKey(c) : null) : (dashCurrentYear() ? dashCurrentYear().id : null);
+      if(key !== dashYearId) return false;
+    }
     if(dashBranch){ const c = allStudentsClasses[s.class_id]; if(!c || c.branch !== dashBranch) return false; }
     if(q && (String(s.name_bn) + " " + String(s.student_code)).toLowerCase().indexOf(q) < 0) return false;
     return true;
@@ -3343,6 +3667,7 @@ function renderAllStudents(){
     const c = allStudentsClasses[cid];
     cwPendingExpand = tr.getAttribute("data-allstu");
     cwClassBranch = c ? (c.branch || null) : null;
+    cwClassYearId = c ? classYearKey(c) : null;
     openClassWorkspace(cid, c ? c.name : "");
   }));
 }
@@ -3748,6 +4073,10 @@ function renderCwStudentFees(s){
     '<div><label>জমা টাকা</label><input id="cwFeePaid" type="number" min="0" step="any" value="0"></div>' +
     '<div><label>নোট (ঐচ্ছিক)</label><input id="cwFeeNote"></div>' +
     '</div><p style="margin-top:8px"><button class="btn small gold" type="submit">ফি যোগ করুন</button></p></form>';
+  if(cwReadOnly){
+    const ff = $("#cwFeeForm"); if(ff) ff.style.display = "none";
+    $$("#cwStuFees button[data-feeedit], #cwStuFees button[data-feedel]").forEach(b => { b.style.display = "none"; });
+  }
   $$("#cwStuFees button[data-feeedit]").forEach(b => b.addEventListener("click", async () => {
     const f = cwFeesCache.find(x => x.id === b.getAttribute("data-feeedit")); if(!f) return;
     const v = prompt("“" + f.title + "” — মোট জমার পরিমাণ লিখুন (৳):", String(f.paid === null || f.paid === undefined ? 0 : f.paid));
