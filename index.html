@@ -1916,17 +1916,42 @@ function renderAdminInstTable(list){
     '<td><span class="' + pillClass(i.status) + '">' + esc(statusBn(i.status)) + "</span></td>" +
     "<td style='white-space:nowrap'>" +
       (i.status !== "SUSPENDED" ? '<button class="btn small red" data-sact="suspend" data-id="' + i.id + '">স্থগিত</button> ' : "") +
-      (i.status === "SUSPENDED" ? '<button class="btn small" data-sact="reactivate" data-id="' + i.id + '">পুনঃচালু</button>' : "") +
+      (i.status === "SUSPENDED" ? '<button class="btn small" data-sact="reactivate" data-id="' + i.id + '">পুনঃচালু</button> ' : "") +
+      '<button class="btn small red" data-sact="remove" data-id="' + i.id + '">🗑 স্থায়ীভাবে রিমুভ</button>' +
     "</td></tr>").join("")
     : '<tr><td colspan="5">কোনো প্রতিষ্ঠান নেই।</td></tr>';
   $$("#adminInstTable button[data-sact]").forEach(b => b.addEventListener("click", async () => {
-    const id = b.getAttribute("data-id"); const isSusp = b.getAttribute("data-sact") === "suspend";
+    const id = b.getAttribute("data-id"); const act = b.getAttribute("data-sact");
+    if(act === "remove"){
+      const inst = list.find(x => x.id === id); if(!inst) return;
+      return adminRemoveInstitution(inst);
+    }
+    const isSusp = act === "suspend";
     const reason = prompt(isSusp ? "স্থগিতের কারণ লিখুন:" : "পুনঃচালুর নোট (ঐচ্ছিক):"); if(reason === null) return;
     const r = await sb.from("institutions").update({ status: isSusp ? "SUSPENDED" : "REACTIVATED" }).eq("id", id);
     if(r.error) return showMsg("adminMsg", "err", friendlyError(r.error));
     await audit(isSusp ? "INSTITUTION_SUSPENDED" : "INSTITUTION_REACTIVATED", id, reason, {});
     loadAdmin();
   }));
+}
+async function adminRemoveInstitution(inst){
+  const name = inst.name_bn || inst.name_en || "";
+  if(!confirm("⚠ সতর্কতা — স্থায়ী রিমুভ!\n\n“" + name + "” প্রতিষ্ঠানটি সার্ভার থেকে স্থায়ীভাবে মুছে ফেলা হবে।\n\nএই প্রতিষ্ঠানের ছাত্র, শিক্ষক, শ্রেণি, হাজিরা, নম্বর, ফিসহ সব তথ্য স্থায়ীভাবে মুছে যাবে — ফেরানো যাবে না।\nপ্রতিষ্ঠানের সদস্যদের অ্যাক্সেস বন্ধ হয়ে যাবে (তাদের লগইন অ্যাকাউন্ট থাকবে, কিন্তু এই প্রতিষ্ঠানটি আর থাকবে না)।")) return;
+  const typed = prompt("নিশ্চিত করতে প্রতিষ্ঠানের পুরো নামটি হুবহু লিখুন:\n" + name);
+  if(typed === null) return;
+  if(typed.trim() !== String(name).trim()) return showMsg("adminMsg", "err", "নাম মেলেনি — রিমুভ বাতিল করা হয়েছে।");
+  /* আগে অডিট লগ — যাতে প্রতিষ্ঠান মুছে গেলেও রিমুভের রেকর্ড থেকে যায় */
+  await audit("INSTITUTION_REMOVED", inst.id, name, { name_bn: inst.name_bn || null, name_en: inst.name_en || null, registration_no: inst.registration_no || null, status: inst.status || null });
+  const r = await sb.from("institutions").delete().eq("id", inst.id);
+  if(r.error){
+    const em = String(r.error.message || "") + " " + String(r.error.code || "");
+    if(em.indexOf("row-level security") >= 0 || em.indexOf("42501") >= 0 || em.indexOf("permission denied") >= 0 || em.indexOf("foreign key") >= 0 || em.indexOf("23503") >= 0){
+      return showMsg("adminMsg", "err", "রিমুভ করা যায়নি — সার্ভারের অনুমতি সেটআপ বাকি আছে। Supabase → SQL Editor-এ Part 18 SQL চালিয়ে আবার চেষ্টা করুন।");
+    }
+    return showMsg("adminMsg", "err", friendlyError(r.error));
+  }
+  await loadAdmin();
+  showMsg("adminMsg", "ok", "“" + name + "” প্রতিষ্ঠানটি স্থায়ীভাবে রিমুভ করা হয়েছে।");
 }
 $("#appStatusFilter").addEventListener("change", loadAdmin);
 $("#adminRefresh").addEventListener("click", loadAdmin);
