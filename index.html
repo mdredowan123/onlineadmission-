@@ -115,6 +115,10 @@ footer{background:var(--green-dark);color:#cfe8dc;margin-top:10px}
   body.cw-printing .print-area,body.cw-printing .print-area *{visibility:visible}
   body.cw-printing .print-area{position:absolute;left:0;top:0;width:100%}
   body.cw-printing .noprint{display:none!important}
+  body.cert-printing *{visibility:hidden}
+  body.cert-printing #dashCertificate,body.cert-printing #dashCertificate *{visibility:visible}
+  body.cert-printing #dashCertificate{position:absolute;left:0;top:0;width:100%}
+  body.cert-printing .noprint{display:none!important}
 }
 .admit{border:2.5px solid var(--gold);border-radius:16px;overflow:hidden;max-width:560px;background:#fff;box-shadow:0 4px 18px rgba(8,76,55,.13)}
 .admit-head{background:linear-gradient(135deg,var(--green-dark),var(--green) 65%,#0f8663);color:#fff;padding:16px;text-align:center;border-bottom:4px solid var(--gold)}
@@ -124,16 +128,147 @@ footer{background:var(--green-dark);color:#cfe8dc;margin-top:10px}
 .sigbox{min-width:150px;text-align:center;font-size:13px;color:var(--muted)}
 .sigbox .sigline{border-top:1.5px solid #44584f;margin-top:34px;padding-top:5px}
 .sealbox{width:104px;height:104px;border:1.5px dashed #9db8ab;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted);text-align:center}
-.idgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
-.idcard{border:2.5px solid var(--gold);border-radius:14px;overflow:hidden;background:#fff;page-break-inside:avoid;box-shadow:0 2px 10px rgba(8,76,55,.10)}
-.idcard-head{color:#fff;padding:10px 12px;text-align:center;border-bottom:3px solid var(--gold)}
-.idcard-head .iname{font-size:16.5px;font-weight:800;line-height:1.25}
-.idcard-body{padding:12px;font-size:13.5px;display:flex;gap:12px}
-.idcard-photo{width:84px;height:100px;object-fit:cover;border:1.5px solid var(--line);border-radius:8px;background:#eef5f1;flex:none}
-.idcard-photo.ph{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11.5px;text-align:center;padding:4px}
-.cert{border:3.5px double var(--gold);border-radius:10px;background:linear-gradient(180deg,#fffdf4,#ffffff 55%);padding:34px 30px;text-align:center;max-width:760px;margin:0 auto}
-.cert .ctitle{font-size:25px;font-weight:800;color:var(--green-dark);letter-spacing:.4px}
-.cert .iname{font-size:29px;font-weight:800;margin:12px 0 2px}
+.idc-grid{display:grid;grid-template-columns:repeat(auto-fit,340px);justify-content:center;gap:18px;margin-top:12px}
+/* ===== শিক্ষার্থী আইডি কার্ড (Classic Crest design) ===== */
+.idc-card{--idc-base:#084c38;position:relative;width:340px;max-width:100%;background-color:#fdfbf3;background-image:repeating-linear-gradient(45deg,rgba(11,110,79,.05) 0 14px,rgba(253,251,243,0) 14px 30px);border:6px solid var(--idc-base);color:#26332c;page-break-inside:avoid;break-inside:avoid;box-shadow:0 10px 26px rgba(8,76,56,.25);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.idc-frame{position:absolute;inset:4px;border:2px solid var(--gold);pointer-events:none;z-index:3}
+.idc-frame:before{content:"";position:absolute;inset:5px;border:1px solid var(--idc-base);opacity:.5}
+.idc-corner{position:absolute;width:20px;height:20px;z-index:4;pointer-events:none}
+.idc-corner.tl{top:15px;left:15px;border-top:3px solid var(--gold);border-left:3px solid var(--gold)}
+.idc-corner.tr{top:15px;right:15px;border-top:3px solid var(--gold);border-right:3px solid var(--gold)}
+.idc-corner.bl{bottom:15px;left:15px;border-bottom:3px solid var(--gold);border-left:3px solid var(--gold)}
+.idc-corner.br{bottom:15px;right:15px;border-bottom:3px solid var(--gold);border-right:3px solid var(--gold)}
+.idc-in{position:relative;z-index:2;padding:24px 22px 18px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.idc-bismillah{font-family:"Noto Naskh Arabic","Amiri","Scheherazade New",serif;font-size:16.5px;line-height:1.6;color:var(--idc-base)}
+.idc-crest{display:flex;align-items:center;justify-content:center;gap:13px;margin-top:12px}
+.idc-star{width:26px;height:26px;flex:none}
+.idc-logo{width:78px;height:78px;border-radius:50%;object-fit:contain;background:#fff;border:3px solid var(--gold);outline:1.5px solid var(--gold);outline-offset:3px;padding:4px;flex:none}
+.idc-logo.idc-mono{display:flex;align-items:center;justify-content:center;background:#fff;color:#96771f;font-size:26px;font-weight:800;letter-spacing:1px}
+.idc-iname{font-family:"Noto Serif Bengali",Georgia,serif;font-size:20px;font-weight:800;line-height:1.3;margin-top:13px;color:var(--idc-base)}
+.idc-ename{font-size:11px;font-weight:700;letter-spacing:2.2px;color:#96771f;text-transform:uppercase;margin-top:3px}
+.idc-ribbon{position:relative;margin-top:12px;width:92%;background:#802028;color:#fff;font-size:13.5px;font-weight:800;letter-spacing:.4px;padding:8px 26px;clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%)}
+.idc-ribbon:before,.idc-ribbon:after{content:"";position:absolute;left:8%;right:8%;height:1.5px;background:rgba(232,205,107,.85)}
+.idc-ribbon:before{top:4px}
+.idc-ribbon:after{bottom:4px}
+.idc-photo{width:126px;height:162px;object-fit:cover;border-radius:50%;border:4px solid var(--gold);outline:1.5px solid var(--idc-base);outline-offset:3px;margin-top:20px;background:#eef4ec;flex:none}
+.idc-photo.ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background-color:#eef4ec;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23084c38' stroke-opacity='.10' stroke-width='1.3'%3E%3Crect x='18' y='18' width='20' height='20'/%3E%3Crect x='18' y='18' width='20' height='20' transform='rotate(45 28 28)'/%3E%3Ccircle cx='28' cy='28' r='2.6'/%3E%3C/g%3E%3C/svg%3E")}
+.idc-photo.ph svg{width:58px;height:58px}
+.idc-photo.ph span{font-size:11px;font-weight:700;color:#5b6f66}
+.idc-sname{font-family:"Noto Serif Bengali",Georgia,serif;font-size:21.5px;font-weight:800;line-height:1.3;margin-top:16px;color:var(--idc-base)}
+.idc-div{display:flex;align-items:center;gap:8px;width:72%;margin:9px auto 12px}
+.idc-div span{flex:1;height:1.5px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.idc-div i{display:block;width:8px;height:8px;background:var(--gold);transform:rotate(45deg);flex:none}
+.idc-rows{width:100%;text-align:left;padding:0 4px}
+.idc-row{display:flex;gap:8px;padding:4px 0;border-bottom:1px dashed rgba(8,76,56,.16);font-size:13px}
+.idc-row:last-child{border-bottom:none}
+.idc-row .k{color:#5b6f66;font-size:11.5px;font-weight:700;flex:none;min-width:106px;padding-top:1.5px}
+.idc-row .v{color:#26332c;font-weight:600;word-break:break-word}
+.idc-signrow{display:flex;justify-content:space-between;align-items:flex-end;width:100%;margin-top:20px;padding:0 6px}
+.idc-sign{text-align:center}
+.idc-sign .sigline{width:124px;border-top:1.5px solid #44584f;padding-top:4px;font-size:11px;color:#5b6f66;font-weight:600}
+.idc-seal{width:56px;height:56px;border:2px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#96771f;font-size:13.5px;font-weight:800;flex:none}
+.idc-foot{text-align:center;font-size:11px;font-weight:800;color:#96771f;letter-spacing:.3px;margin-top:13px}
+/* ===== মার্কশিট (premium design) ===== */
+@page msPortrait{size:A4 portrait;margin:9mm}
+.ms-sheet{page:msPortrait;max-width:840px;margin:0 auto;background:#fdfbf2;border:8px solid var(--green-dark);padding:4px;box-shadow:0 4px 22px rgba(8,76,55,.13);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ms-frame{border:2.5px solid var(--gold);padding:3px}
+.ms-inner{border:1.5px solid var(--green);padding:22px 26px 16px;background:repeating-linear-gradient(45deg,rgba(11,110,79,.045) 0 16px,rgba(253,251,242,0) 16px 34px)}
+.ms-head{display:flex;gap:16px;align-items:center}
+.ms-logo{background:#fff;border:2px solid var(--gold);border-radius:12px;padding:5px;flex:none}
+.ms-logo img{width:82px;height:82px;object-fit:contain;display:block}
+.ms-hmain{flex:1;text-align:center;min-width:0}
+.ms-iname{font-family:"Noto Serif Bengali","Hind Siliguri",serif;font-size:30px;font-weight:800;color:var(--green);line-height:1.3}
+.ms-inameen{color:#a07d14;font-weight:700;letter-spacing:1.2px;font-size:14px;text-transform:uppercase;margin-top:1px}
+.ms-iaddr{font-size:13.5px;color:var(--muted);margin-top:2px}
+.ms-exambox{background:#fff;border:1.5px solid var(--gold);border-radius:10px;padding:8px 14px;text-align:center;min-width:168px;flex:none}
+.ms-exambox .lb{font-size:11.5px;color:var(--muted)}
+.ms-exambox .vl{font-size:16px;font-weight:800;color:var(--green-dark);line-height:1.35}
+.ms-title{text-align:center;margin-top:12px}
+.ms-tname{font-family:"Noto Serif Bengali","Hind Siliguri",serif;font-size:36px;font-weight:800;color:var(--green);line-height:1.25}
+.ms-orn{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px auto 7px}
+.ms-orn .ln{height:2.5px;width:130px;background:var(--gold)}
+.ms-orn .dm{width:11px;height:11px;background:var(--gold);transform:rotate(45deg);flex:none}
+.ms-tsub{letter-spacing:4px;color:#a07d14;font-weight:700;font-size:12px;text-align:center}
+.ms-info{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.ms-cell{background:#fff;border:1px solid var(--line);border-left:3.5px solid var(--gold);border-radius:8px;padding:5px 10px 6px}
+.ms-cell .lb{font-size:11.5px;color:var(--muted)}
+.ms-cell .vl{font-size:14.5px;font-weight:700;line-height:1.35}
+.ms-cell.wide{grid-column:span 2}
+table.ms-table{margin-top:14px;border:1.5px solid var(--green-dark);font-size:14px}
+.ms-table th{background:linear-gradient(135deg,var(--green-dark),var(--green));color:#fff;font-size:13.5px;padding:8px 10px}
+.ms-table td{padding:7px 10px;border-top:1px solid var(--line)}
+.ms-table tbody tr:nth-child(even) td{background:#f2f8f4}
+.ms-table th.c,.ms-table td.c{text-align:center}
+.ms-table td.c{font-weight:600}
+.ms-table tr.fail td{color:var(--red)}
+.ms-mid{display:flex;gap:14px;margin-top:14px;align-items:stretch}
+.ms-scale{flex:none;width:228px;background:#fff;border:1.5px solid var(--gold);border-radius:10px;padding:8px 10px}
+.ms-scale .t{font-size:12.5px;font-weight:800;color:var(--green-dark);text-align:center;margin-bottom:5px}
+table.ms-scale-t{font-size:12px}
+.ms-scale-t th{background:var(--gold-soft);color:#5c4700;padding:3px 6px;font-size:11.5px}
+.ms-scale-t td{padding:2.5px 6px;border-top:1px solid var(--line);text-align:center}
+.ms-summary{flex:1;background:linear-gradient(135deg,var(--green-dark),var(--green) 70%,#0f8663);border-radius:12px;color:#fff;display:flex;flex-wrap:wrap;align-content:center;border-bottom:4px solid var(--gold)}
+.ms-sum{flex:1 1 30%;text-align:center;padding:9px 4px}
+.ms-sum .lb{font-size:12px;color:var(--gold-soft)}
+.ms-sum .vl{font-size:19px;font-weight:800;line-height:1.3}
+.ms-sigrow{display:flex;gap:18px;justify-content:space-between;margin-top:28px;flex-wrap:wrap}
+.ms-sigbox{min-width:150px;text-align:center;font-size:13px;color:var(--muted);flex:1}
+.ms-sigline{border-top:1.5px solid #44584f;margin-top:32px;padding-top:5px}
+.ms-seal{width:96px;height:96px;border:1.5px dashed #9db8ab;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11.5px;color:var(--muted);text-align:center;margin:0 auto}
+.ms-foot{margin-top:16px;text-align:center;color:#a07d14;font-weight:700;font-size:12.5px}
+@media(max-width:640px){.ms-inner{padding:16px 12px 12px}.ms-head{flex-direction:column}.ms-info{grid-template-columns:1fr 1fr}.ms-mid{flex-direction:column}.ms-scale{width:auto}.ms-iname{font-size:24px}.ms-tname{font-size:28px}}
+@media print{.ms-sheet{width:100%;max-width:none;box-shadow:none}}
+/* ===== স্বীকৃতি সনদ (certificate — premium design) ===== */
+@page certLandscape{size:A4 landscape;margin:7mm}
+.cert-sheet{page:certLandscape;max-width:1000px;margin:0 auto;background:#fdfbf2;border:9px solid var(--green-dark);padding:5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cert-frame2{border:2.5px solid var(--gold);padding:4px}
+.cert-frame3{border:1.5px solid var(--green);padding:30px 38px 22px;position:relative;text-align:center;background:repeating-linear-gradient(45deg,rgba(11,110,79,.05) 0 16px,rgba(253,251,242,0) 16px 34px)}
+.cert-corner{position:absolute;width:56px;height:56px;pointer-events:none}
+.cert-corner i{position:absolute;border-radius:50%;background:var(--gold);width:15px;height:15px}
+.cert-c-tl{top:8px;left:8px;border-top:6px solid var(--gold);border-left:6px solid var(--gold)}
+.cert-c-tl i{top:-10px;left:-10px}
+.cert-c-tr{top:8px;right:8px;border-top:6px solid var(--gold);border-right:6px solid var(--gold)}
+.cert-c-tr i{top:-10px;right:-10px}
+.cert-c-bl{bottom:8px;left:8px;border-bottom:6px solid var(--gold);border-left:6px solid var(--gold)}
+.cert-c-bl i{bottom:-10px;left:-10px}
+.cert-c-br{bottom:8px;right:8px;border-bottom:6px solid var(--gold);border-right:6px solid var(--gold)}
+.cert-c-br i{bottom:-10px;right:-10px}
+.cert-logobox{position:absolute;top:16px;left:16px;background:#fff;border:2px solid var(--gold);border-radius:12px;padding:7px}
+.cert-logobox img{width:96px;height:96px;object-fit:contain;display:block}
+.cert-regbox{position:absolute;top:16px;right:16px;background:#fff;border:2px solid var(--gold);border-radius:12px;padding:8px 16px;text-align:center}
+.cert-regbox .lb{font-size:12.5px;color:var(--muted)}
+.cert-regbox .vl{font-size:17px;font-weight:800;color:var(--green-dark);letter-spacing:.4px}
+.cert-oa{width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#e8cd6b,var(--gold));border:3px solid var(--green-dark);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:27px;color:var(--green-dark);margin:2px auto 8px}
+.cert-brand{font-size:29px;font-weight:800;letter-spacing:2.5px;color:var(--green-dark);line-height:1.15}
+.cert-tag{color:#a07d14;font-size:13.5px;letter-spacing:1.6px;margin-top:1px}
+.cert-title{font-family:"Noto Serif Bengali","Hind Siliguri",serif;font-size:56px;font-weight:800;color:var(--green);margin-top:20px;line-height:1.25}
+.cert-orn{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px auto 10px}
+.cert-orn .ln{height:2.5px;width:150px;background:var(--gold)}
+.cert-orn .dm{width:12px;height:12px;background:var(--gold);transform:rotate(45deg);flex:none}
+.cert-sub{letter-spacing:5px;color:#a07d14;font-weight:700;font-size:15px}
+.cert-muted{color:var(--muted);font-size:17px;margin-top:16px}
+.cert-name{font-family:"Noto Serif Bengali","Hind Siliguri",serif;font-size:37px;font-weight:800;color:var(--green);margin-top:8px;line-height:1.35}
+.cert-nameen{color:#a07d14;font-weight:700;letter-spacing:1.4px;font-size:16.5px;text-transform:uppercase;margin-top:3px}
+.cert-addr{font-size:16.5px;margin-top:5px}
+.cert-body{font-size:15.5px;line-height:1.95;max-width:880px;margin:16px auto 0}
+.cert-chips{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.cert-chip{background:#fff;border:1.5px solid var(--gold);border-radius:10px;padding:8px 20px;min-width:170px}
+.cert-chip .lb{font-size:12.5px;color:var(--muted)}
+.cert-chip .vl{font-size:16.5px;font-weight:800;color:var(--green-dark)}
+.cert-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-top:26px;flex-wrap:wrap}
+.cert-sealwrap{text-align:center}
+.cert-seal{width:106px;height:106px;border-radius:50%;background:radial-gradient(circle at 34% 30%,#e8cd6b,var(--gold));border:3px solid var(--green-dark);box-shadow:inset 0 0 0 4px #fdfbf2,inset 0 0 0 6px var(--green-dark);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--green-dark);margin:0 auto}
+.cert-seal .oa{font-weight:800;font-size:26px;line-height:1.05}
+.cert-seal .ap{font-weight:800;font-size:13.5px}
+.cert-sealcap{font-size:12.5px;color:var(--muted);margin-top:5px}
+.cert-sig{text-align:center;min-width:250px}
+.cert-signame{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:31px;color:#20306e;line-height:1.1}
+.cert-sigline{border-top:1.5px solid #44584f;margin-top:6px;padding-top:5px}
+.cert-sigrole{font-weight:800;color:var(--green);font-size:16px}
+.cert-sigorg{font-size:13px;color:var(--muted)}
+.cert-foot{margin-top:20px;text-align:center;color:#a07d14;font-weight:700;font-size:13px;letter-spacing:.3px}
+@media(max-width:640px){.cert-frame3{padding:22px 14px 16px}.cert-title{font-size:38px}.cert-name{font-size:26px}.cert-brand{font-size:21px}.cert-logobox{position:static;margin:0 auto 10px;width:fit-content}.cert-regbox{position:static;margin:0 auto 10px;width:fit-content}.cert-bottom{justify-content:center}}
+@media print{.cert-sheet{width:100%;max-width:none;aspect-ratio:297/210}}
 .branchbtns{display:flex;gap:10px;flex-wrap:wrap}
 .progbtn.on.good{background:var(--green);color:#fff;box-shadow:none}
 .progbtn.on.none{background:var(--red);color:#fff;box-shadow:none}
@@ -1837,28 +1972,43 @@ async function loadCwStudentProgress(s){
   box.innerHTML = '<h4 style="margin:0 0 6px">পড়ার অগ্রগতি</h4><div class="twrap"><table><thead><tr><th>বিষয়</th><th>সর্বশেষ অবস্থা</th><th>গড়</th><th>রেকর্ড</th></tr></thead><tbody>' + trs + "</tbody></table></div>";
 }
 /* ----- আইডি কার্ড (একক + সবার একসাথে) ----- */
+const IDC_PERSON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="rgba(8,76,56,.5)"/><path d="M4.5 20.5c.8-3.9 3.9-6 7.5-6s6.7 2.1 7.5 6" fill="rgba(8,76,56,.5)"/></svg>';
+const IDC_STAR = '<svg class="idc-star" viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#c9a227" stroke-width="2"><rect x="11" y="11" width="18" height="18"/><rect x="11" y="11" width="18" height="18" transform="rotate(45 20 20)"/><circle cx="20" cy="20" r="2.4" fill="#c9a227" stroke="none"/></g></svg>';
 function idCardHtml(s){
   const inst = activeInstitution;
-  const headBg = inst && inst.primary_color ? ' style="background:' + esc(inst.primary_color) + '"' : "";
-  return '<div class="idcard"><div class="idcard-head"' + headBg + ">" +
-    '<div class="iname">' + esc(inst ? inst.name_bn : "প্রতিষ্ঠান") + "</div>" +
-    '<div style="font-size:12px;opacity:.94">শিক্ষার্থী আইডি কার্ড • Powered by <b>ONLINE ADMISSION</b></div></div>' +
-    '<div class="idcard-body">' +
-    (s.photo_url ? '<img class="idcard-photo" src="' + esc(s.photo_url) + '" alt="" onerror="this.style.display=\'none\'">' : '<div class="idcard-photo ph">ছবি<br>নেই</div>') +
-    "<div>" +
-    '<div style="font-size:16px;font-weight:800">' + esc(s.name_bn) + "</div>" +
-    "<div>আইডি: <b>" + esc(s.student_code) + "</b></div>" +
-    "<div>শ্রেণি: " + esc(cwClassName) + (cwClassBranch ? " • " + esc(branchBn(cwClassBranch)) : "") + "</div>" +
-    (s.guardian_mobile ? "<div>অভিভাবক: " + esc(s.guardian_mobile) + "</div>" : "") +
-    (s.father_name ? "<div>পিতা: " + esc(s.father_name) + "</div>" : "") +
-    "</div></div></div>";
+  const cardStyle = inst && inst.primary_color ? ' style="--idc-base:' + esc(inst.primary_color) + '"' : "";
+  const row = (k, v) => '<div class="idc-row"><span class="k">' + k + '</span><span class="v">' + v + "</span></div>";
+  let rows = row("আইডি", esc(s.student_code)) + row("শ্রেণি", esc(cwClassName));
+  if(cwClassBranch) rows += row("শাখা", esc(branchBn(cwClassBranch)));
+  if(s.father_name) rows += row("পিতার নাম", esc(s.father_name));
+  if(s.guardian_mobile) rows += row("অভিভাবকের মোবাইল", esc(s.guardian_mobile));
+  if(s.address) rows += row("ঠিকানা", esc(s.address));
+  return '<div class="idc-card"' + cardStyle + '>' +
+    '<div class="idc-frame"></div>' +
+    '<span class="idc-corner tl"></span><span class="idc-corner tr"></span><span class="idc-corner bl"></span><span class="idc-corner br"></span>' +
+    '<div class="idc-in">' +
+    '<div class="idc-bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>' +
+    '<div class="idc-crest">' + IDC_STAR +
+    (inst && inst.logo_url ? '<img class="idc-logo" src="' + esc(inst.logo_url) + '" alt="" onerror="this.style.display=\'none\'">' : '<div class="idc-logo idc-mono">OA</div>') +
+    IDC_STAR + "</div>" +
+    '<div class="idc-iname">' + esc(inst ? inst.name_bn : "প্রতিষ্ঠান") + "</div>" +
+    (inst && inst.name_en ? '<div class="idc-ename">' + esc(inst.name_en) + "</div>" : "") +
+    '<div class="idc-ribbon">শিক্ষার্থী আইডি কার্ড</div>' +
+    (s.photo_url ? '<img class="idc-photo" src="' + esc(s.photo_url) + '" alt="" onerror="this.style.display=\'none\'">' : '<div class="idc-photo ph">' + IDC_PERSON + "<span>ছাত্রের ছবি</span></div>") +
+    '<div class="idc-sname">' + esc(s.name_bn) + "</div>" +
+    '<div class="idc-div"><span></span><i></i><span></span></div>' +
+    '<div class="idc-rows">' + rows + "</div>" +
+    '<div class="idc-signrow"><div class="idc-sign"><div class="sigline">প্রধান শিক্ষক / প্রিন্সিপাল</div></div>' +
+    '<div class="idc-seal">সিল</div></div>' +
+    '<div class="idc-foot">Powered by ONLINE ADMISSION • CREATED BY REDOWAN</div>' +
+    "</div></div>";
 }
 function showCwIdCards(list){
   const box = $("#cwIdCards"); if(!box) return;
   if(!list || !list.length){ showMsg("cwMsg", "info", "এই শ্রেণিতে কোনো সক্রিয় শিক্ষার্থী নেই।"); return; }
   box.innerHTML = '<div class="toolbar noprint"><button type="button" class="btn small" id="cwIdPrintBtn">আইডি কার্ড প্রিন্ট / PDF</button>' +
     '<button type="button" class="btn small ghost" id="cwIdCloseBtn">বন্ধ করুন</button></div>' +
-    '<div class="idgrid">' + list.map(idCardHtml).join("") + "</div>";
+    '<div class="idc-grid">' + list.map(idCardHtml).join("") + "</div>";
   box.style.display = "block";
   $("#cwIdPrintBtn").addEventListener("click", cwPrint);
   $("#cwIdCloseBtn").addEventListener("click", () => { box.style.display = "none"; box.innerHTML = ""; });
@@ -2614,27 +2764,46 @@ function openCwMarksheet(studentId){
   const r = cwResult.rows.find(x => x.student.id === studentId);
   if(!r) return;
   const inst = activeInstitution, s = r.student;
-  const info = [["শিক্ষার্থীর নাম", s.name_bn], ["শ্রেণি", cwClassName], ["আইডি / রোল", s.student_code], ["পরীক্ষা", cwResult.examName]];
   const subjRows = cwResult.subjects.filter(sub => r.per[sub]).map(sub => {
     const p = r.per[sub];
-    return "<tr><td>" + esc(sub) + "</td><td>" + fmtNum(p.obtained) + "</td><td>" + esc(p.grade) + "</td><td>" + p.point.toFixed(2) + "</td></tr>";
+    return "<tr" + (p.grade === "F" ? ' class="fail"' : "") + "><td>" + esc(sub) + '</td><td class="c">' + fmtNum(p.full) + '</td><td class="c">' + fmtNum(p.obtained) + '</td><td class="c">' + p.point.toFixed(2) + '</td><td class="c"><b>' + esc(p.grade) + "</b></td></tr>";
   }).join("");
   const classHighest = cwResult.rows.length ? Math.max.apply(null, cwResult.rows.map(x => x.total)) : 0;
-  const summary = [["মোট নাম্বার", fmtNum(r.total)], ["গড় নাম্বার", fmtNum(r.avg)], ["জিপিএ (GPA)", r.gpa.toFixed(2)], ["লেটার গ্রেড", r.grade], ["রোল (মেধা অনুযায়ী)", String(r.position)], ["শ্রেণির সর্বোচ্চ মোট নম্বর", fmtNum(classHighest)], ["ফলাফল", r.pass ? "পাস" : "ফেল"]];
+  let addr = inst ? [inst.address, inst.upazila, inst.district].filter(Boolean).join(", ") : "";
+  if(inst && inst.division) addr += (addr ? " — " : "") + inst.division + (String(inst.division).indexOf("বিভাগ") < 0 ? " বিভাগ" : "");
+  const cell = (lb, vl, wide) => '<div class="ms-cell' + (wide ? " wide" : "") + '"><div class="lb">' + lb + '</div><div class="vl">' + esc(vl == null ? "" : vl) + "</div></div>";
+  let info = cell("শিক্ষার্থীর নাম", s.name_bn, true) + cell("আইডি", s.student_code);
+  info += cell("রোল (মেধা অনুযায়ী)", String(r.position)) + cell("শ্রেণি", cwClassName);
+  if(cwClassBranch) info += cell("শাখা", branchBn(cwClassBranch));
+  if(s.father_name) info += cell("পিতার নাম", s.father_name);
+  if(s.mother_name) info += cell("মাতার নাম", s.mother_name);
+  const sumItem = (lb, vl) => '<div class="ms-sum"><div class="lb">' + lb + '</div><div class="vl">' + esc(vl) + "</div></div>";
+  const scaleRows = [["80–100", "A+", "5.00"], ["70–79", "A", "4.00"], ["60–69", "A-", "3.50"], ["50–59", "B", "3.00"], ["40–49", "C", "2.00"], ["33–39", "D", "1.00"], ["0–32", "F", "0.00"]].map(x => "<tr><td>" + x[0] + "</td><td>" + x[1] + "</td><td>" + x[2] + "</td></tr>").join("");
   $("#cwMarksheet").innerHTML =
-    '<div class="admit" style="max-width:640px;margin:0 auto"><div class="admit-head"' + (inst && inst.primary_color ? ' style="background:' + esc(inst.primary_color) + '"' : "") + ">" +
-    '<div class="iname">' + esc(inst ? inst.name_bn : "প্রতিষ্ঠান") + "</div>" +
-    '<div style="font-size:12.5px;margin-top:2px">Powered by <b>ONLINE ADMISSION</b></div></div>' +
-    '<div class="admit-body"><h3 style="text-align:center;margin-bottom:10px">মার্কশিট</h3>' +
-    "<table><tbody>" + info.map(x => '<tr><th style="width:150px">' + esc(x[0]) + "</th><td>" + esc(x[1]) + "</td></tr>").join("") + "</tbody></table>" +
-    '<div class="twrap" style="margin-top:12px"><table><thead><tr><th>বিষয়</th><th>প্রাপ্ত নাম্বার</th><th>লেটার গ্রেড</th><th>গ্রেড পয়েন্ট</th></tr></thead><tbody>' + subjRows + "</tbody></table></div>" +
-    '<table style="margin-top:12px"><tbody>' + summary.map(x => '<tr><th style="width:150px">' + esc(x[0]) + "</th><td><b>" + esc(x[1]) + "</b></td></tr>").join("") + "</tbody></table>" +
-    '<div class="sigrow"><div class="sigbox"><div class="sigline">শ্রেণি শিক্ষকের স্বাক্ষর</div></div>' +
-    '<div class="sigbox"><div class="sealbox" style="margin:0 auto">প্রতিষ্ঠানের<br>সিল</div></div>' +
-    '<div class="sigbox"><div class="sigline">প্রধান শিক্ষক / প্রিন্সিপালের স্বাক্ষর</div></div></div>' +
-    brandFoot(inst ? inst.name_bn : "") +
-    '<div class="toolbar noprint"><button type="button" class="btn small" id="cwMsPrintBtn">প্রিন্ট / PDF</button><button type="button" class="btn small ghost" id="cwMsBackBtn">রেজাল্ট শিটে ফিরুন</button></div>' +
-    "</div></div>";
+    '<div class="ms-sheet"><div class="ms-frame"><div class="ms-inner">' +
+    '<div class="ms-head">' +
+    (inst && inst.logo_url ? '<div class="ms-logo"><img src="' + esc(inst.logo_url) + '" alt="" onerror="this.parentNode.style.display=\'none\'"></div>' : "") +
+    '<div class="ms-hmain"><div class="ms-iname">' + esc(inst ? inst.name_bn : "প্রতিষ্ঠান") + "</div>" +
+    (inst && inst.name_en ? '<div class="ms-inameen">' + esc(inst.name_en) + "</div>" : "") +
+    (addr ? '<div class="ms-iaddr">' + esc(addr) + "</div>" : "") + "</div>" +
+    '<div class="ms-exambox"><div class="lb">পরীক্ষা</div><div class="vl">' + esc(cwResult.examName || "—") + '</div><div class="lb" style="margin-top:3px">শ্রেণি: ' + esc(cwClassName) + "</div></div>" +
+    "</div>" +
+    '<div class="ms-title"><div class="ms-tname">মার্কশিট</div>' +
+    '<div class="ms-orn"><span class="ln"></span><span class="dm"></span><span class="ln"></span></div>' +
+    '<div class="ms-tsub">MARKSHEET</div></div>' +
+    '<div class="ms-info">' + info + "</div>" +
+    '<table class="ms-table"><thead><tr><th>বিষয়</th><th class="c">পূর্ণ নম্বর</th><th class="c">প্রাপ্ত নম্বর</th><th class="c">গ্রেড পয়েন্ট</th><th class="c">লেটার গ্রেড</th></tr></thead><tbody>' + subjRows + "</tbody></table>" +
+    '<div class="ms-mid"><div class="ms-scale"><div class="t">গ্রেডিং স্কেল (বাংলাদেশ)</div><table class="ms-scale-t"><thead><tr><th>নম্বর (%)</th><th>গ্রেড</th><th>পয়েন্ট</th></tr></thead><tbody>' + scaleRows + "</tbody></table></div>" +
+    '<div class="ms-summary">' +
+    sumItem("মোট নম্বর", fmtNum(r.total)) + sumItem("গড় নম্বর", fmtNum(r.avg)) + sumItem("জিপিএ (GPA)", r.gpa.toFixed(2)) +
+    sumItem("লেটার গ্রেড", r.grade) + sumItem("ফলাফল", r.pass ? "পাস" : "ফেল") + sumItem("শ্রেণিতে সর্বোচ্চ মোট", fmtNum(classHighest)) +
+    "</div></div>" +
+    '<div class="ms-sigrow"><div class="ms-sigbox"><div class="ms-sigline">শ্রেণি শিক্ষকের স্বাক্ষর</div></div>' +
+    '<div class="ms-sigbox"><div class="ms-seal">প্রতিষ্ঠানের<br>সিল</div></div>' +
+    '<div class="ms-sigbox"><div class="ms-sigline">প্রধান শিক্ষক / প্রিন্সিপালের স্বাক্ষর</div></div></div>' +
+    '<div class="ms-foot">Powered by ONLINE ADMISSION • CREATED BY REDOWAN</div>' +
+    "</div></div></div>" +
+    '<div class="toolbar noprint" style="justify-content:center;margin-top:14px"><button type="button" class="btn small" id="cwMsPrintBtn">প্রিন্ট / PDF</button><button type="button" class="btn small ghost" id="cwMsBackBtn">রেজাল্ট শিটে ফিরুন</button></div>';
   $("#cwResultSheet").style.display = "none";
   $("#cwResPrintBtn").style.display = "none";
   $("#cwMarksheet").style.display = "block";
@@ -2870,6 +3039,29 @@ $("#teacherForm").addEventListener("submit", async e => {
 });
 
 /* ----- আমার সনদ (নিবন্ধন নম্বরসহ স্বীকৃতি সনদ) ----- */
+function certBnDigits(s){
+  const bn = "০১২৩৪৫৬৭৮৯";
+  return String(s == null ? "" : s).replace(/[0-9]/g, ch => bn[+ch]);
+}
+function certBnDate(iso){
+  if(!iso) return "—";
+  const dt = new Date(iso); if(isNaN(dt)) return "—";
+  const months = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+  const dd = String(dt.getDate()).padStart(2, "0");
+  return certBnDigits(dd) + " " + months[dt.getMonth()] + " " + certBnDigits(dt.getFullYear());
+}
+/* সনদের নিজস্ব প্রিন্ট/ডাউনলোড: Android অ্যাপে নেটিভ ব্রিজ (AndroidPrint) থাকলে সিস্টেম প্রিন্ট ডায়ালগ, নাহলে ব্রাউজারের window.print()।
+   প্রিন্টের সময় body.cert-printing ক্লাসে শুধু সনদটাই (#dashCertificate) দেখা যায় — পুরো ড্যাশবোর্ড ছাপা হয় না। */
+function printCertificate(){
+  document.body.classList.add("cert-printing");
+  const useBridge = !!(window.AndroidPrint && typeof window.AndroidPrint.print === "function");
+  setTimeout(() => {
+    if(useBridge){ try{ window.AndroidPrint.print(); }catch(e){ window.print(); } }
+    else window.print();
+  }, 30);
+  setTimeout(() => { document.body.classList.remove("cert-printing"); }, 4000);
+}
+window.addEventListener("afterprint", () => document.body.classList.remove("cert-printing"));
 function renderCertificate(){
   const box = $("#dashCertificate"); if(!box || !activeInstitution) return;
   const inst = activeInstitution;
@@ -2877,27 +3069,36 @@ function renderCertificate(){
     box.innerHTML = '<div class="card"><h3>আমার সনদ</h3><p style="margin-top:6px">সনদ এখনো তৈরি হয়নি (অনুমোদনের পর পাওয়া যাবে)। অনুমোদনের সময় নিবন্ধন নম্বর তৈরি হলে এখানে সনদটি দেখা যাবে।</p></div>';
     return;
   }
-  const addr = [inst.address, inst.upazila, inst.district, inst.division].filter(Boolean).join(", ");
-  const apprDate = inst.updated_at ? new Date(inst.updated_at).toLocaleDateString("bn-BD") : "—";
-  box.innerHTML = '<div class="cert">' +
-    '<div style="font-size:13px;letter-spacing:2px;color:var(--muted)">ONLINE ADMISSION</div>' +
-    '<div class="ctitle">স্বীকৃতিপ্রাপ্ত প্রতিষ্ঠান সনদ</div>' +
-    (inst.logo_url ? '<img src="' + esc(inst.logo_url) + '" alt="" style="width:74px;height:74px;object-fit:contain;margin-top:10px" onerror="this.style.display=\'none\'">' : "") +
-    '<div class="iname">' + esc(inst.name_bn) + "</div>" +
-    (inst.name_en ? '<div style="color:var(--muted)">' + esc(inst.name_en) + "</div>" : "") +
-    '<p style="margin-top:12px">এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, উপরোক্ত প্রতিষ্ঠানটি <b>ONLINE ADMISSION</b> প্ল্যাটফর্মে নিবন্ধিত ও অনুমোদিত।</p>' +
-    '<div class="bigcode" style="max-width:380px;margin:14px auto">নিবন্ধন নম্বর: ' + esc(inst.registration_no) + "</div>" +
-    '<table style="max-width:440px;margin:0 auto;text-align:left"><tbody>' +
-    "<tr><th style='width:150px'>প্রতিষ্ঠানের ধরন</th><td>" + esc(inst.type || "—") + "</td></tr>" +
-    "<tr><th>ঠিকানা</th><td>" + esc(addr || "—") + "</td></tr>" +
-    "<tr><th>অনুমোদনের তারিখ</th><td>" + esc(apprDate) + "</td></tr>" +
-    "</tbody></table>" +
-    '<div class="sigrow" style="max-width:520px;margin-left:auto;margin-right:auto"><div class="sigbox"><div class="sealbox" style="margin:0 auto">প্ল্যাটফর্মের<br>সিল</div></div>' +
-    '<div class="sigbox"><div class="sigline">Super Admin, ONLINE ADMISSION</div></div></div>' +
-    '<div style="margin-top:16px;font-size:12.5px;color:var(--muted)">Powered by <b>ONLINE ADMISSION</b></div>' +
-    "</div>" +
+  let addr = [inst.address, inst.upazila, inst.district].filter(Boolean).join(", ");
+  if(inst.division) addr += (addr ? " — " : "") + inst.division + (String(inst.division).indexOf("বিভাগ") < 0 ? " বিভাগ" : "");
+  box.innerHTML = '<div class="cert-sheet"><div class="cert-frame2"><div class="cert-frame3">' +
+    '<span class="cert-corner cert-c-tl"><i></i></span><span class="cert-corner cert-c-tr"><i></i></span><span class="cert-corner cert-c-bl"><i></i></span><span class="cert-corner cert-c-br"><i></i></span>' +
+    (inst.logo_url ? '<div class="cert-logobox"><img src="' + esc(inst.logo_url) + '" alt="" onerror="this.parentNode.style.display=\'none\'"></div>' : "") +
+    '<div class="cert-regbox"><div class="lb">স্বীকৃতি নম্বর</div><div class="vl">' + esc(inst.registration_no) + '</div></div>' +
+    '<div class="cert-oa">OA</div>' +
+    '<div class="cert-brand">ONLINE ADMISSION</div>' +
+    '<div class="cert-tag">One Platform • Multiple Institutions</div>' +
+    '<div class="cert-title">স্বীকৃতি পত্র</div>' +
+    '<div class="cert-orn"><span class="ln"></span><span class="dm"></span><span class="ln"></span></div>' +
+    '<div class="cert-sub">CERTIFICATE OF RECOGNITION</div>' +
+    '<div class="cert-muted">এই মর্মে স্বীকৃতি প্রদান করা যাচ্ছে যে</div>' +
+    '<div class="cert-name">' + esc(inst.name_bn || "") + '</div>' +
+    (inst.name_en ? '<div class="cert-nameen">' + esc(inst.name_en) + '</div>' : "") +
+    (addr ? '<div class="cert-addr">' + esc(addr) + '</div>' : "") +
+    '<p class="cert-body">উক্ত প্রতিষ্ঠানটি ONLINE ADMISSION ডিজিটাল শিক্ষা প্ল্যাটফর্মে নিবন্ধিত ও অনুমোদিত প্রতিষ্ঠান হিসেবে স্বীকৃতি লাভ করেছে। প্রতিষ্ঠানটি এই প্ল্যাটফর্মের মাধ্যমে অনলাইন ভর্তি, অ্যাডমিট কার্ড, আইডি কার্ড, হাজিরা, নম্বর ও ফলাফল পরিচালনা করার জন্য অনুমতিপ্রাপ্ত।</p>' +
+    '<div class="cert-chips">' +
+    '<div class="cert-chip"><div class="lb">প্রতিষ্ঠানের ধরন</div><div class="vl">' + esc(inst.type || "—") + '</div></div>' +
+    '<div class="cert-chip"><div class="lb">অনুমোদনের তারিখ</div><div class="vl">' + esc(certBnDate(inst.updated_at)) + '</div></div>' +
+    (inst.mobile ? '<div class="cert-chip"><div class="lb">মোবাইল</div><div class="vl">' + esc(certBnDigits(inst.mobile)) + '</div></div>' : "") +
+    '</div>' +
+    '<div class="cert-bottom">' +
+    '<div class="cert-sealwrap"><div class="cert-seal"><span class="oa">OA</span><span class="ap">অনুমোদিত</span></div><div class="cert-sealcap">সিলমোহর</div></div>' +
+    '<div class="cert-sig"><div class="cert-signame">Redowan</div><div class="cert-sigline"><div class="cert-sigrole">Super Admin</div><div class="cert-sigorg">ONLINE ADMISSION কর্তৃপক্ষ</div></div></div>' +
+    '</div>' +
+    '<div class="cert-foot">Powered by ONLINE ADMISSION • CREATED BY REDOWAN • onlineadmission.pages.dev</div>' +
+    '</div></div></div>' +
     '<div class="toolbar noprint" style="justify-content:center"><button type="button" class="btn small" id="dashCertPrintBtn">সনদ প্রিন্ট / ডাউনলোড (PDF)</button></div>';
-  const pb = $("#dashCertPrintBtn"); if(pb) pb.addEventListener("click", cwPrint);
+  const pb = $("#dashCertPrintBtn"); if(pb) pb.addEventListener("click", printCertificate);
 }
 
 /* ===== Init ===== */
