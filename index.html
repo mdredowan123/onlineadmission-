@@ -573,6 +573,33 @@ table.ms-scale-t{font-size:12px}
         </div>
         <button class="btn gold" type="button" id="dashCertStripBtn">স্বীকৃতি পত্র (সনদ) দেখুন / ডাউনলোড</button>
       </div>
+      <form class="card" id="instEditForm" style="display:none;margin-bottom:14px">
+        <h3 style="margin-bottom:8px">প্রতিষ্ঠানের তথ্য সম্পাদনা</h3>
+        <div class="fgrid">
+          <div><label>প্রতিষ্ঠানের নাম (বাংলা) <span class="req">*</span></label><input id="ieNameBn" required></div>
+          <div><label>প্রতিষ্ঠানের নাম (English)</label><input id="ieNameEn"></div>
+          <div><label>প্রতিষ্ঠানের ধরন</label>
+            <select id="ieType">
+              <option value="">বেছে নিন</option>
+              <option>মাদরাসা</option><option>স্কুল</option><option>কলেজ</option><option>কিন্ডারগার্টেন</option><option>অন্যান্য</option>
+            </select></div>
+          <div><label>বিভাগ</label><select id="ieDivision"></select></div>
+          <div class="full"><label>পূর্ণ ঠিকানা</label><input id="ieAddress"></div>
+          <div><label>প্রতিষ্ঠান প্রধানের নাম</label><input id="iePrincipalName"></div>
+          <div><label>প্রধানের মোবাইল</label><input id="iePrincipalMobile" inputmode="tel"></div>
+          <div><label>মূল রঙ (ব্যানার/হেডারের রঙ)</label>
+            <span style="display:flex;gap:8px;align-items:center">
+              <input type="color" id="ieColor" value="#0b6e4f" style="width:58px;height:38px;padding:2px">
+              <button class="btn small ghost" type="button" id="ieColorClear">ডিফল্ট</button>
+            </span>
+          </div>
+          <div><label>লোগো</label>
+            <p style="color:var(--muted);font-size:13px;margin:2px 0 0">লোগো বদলাতে নিচের টুলবারে থাকা “প্রতিষ্ঠানের লোগো” আপলোড অপশনটি ব্যবহার করুন — ওটাই লোগো বদলানোর একমাত্র জায়গা।</p>
+          </div>
+        </div>
+        <div class="msg" id="instEditMsg"></div>
+        <p style="margin-top:12px"><button class="btn gold" type="submit" id="ieSaveBtn">সংরক্ষণ করুন</button></p>
+      </form>
       <div class="card" style="margin-bottom:14px">
         <h3 style="margin-bottom:8px">শাখা বেছে নিন</h3>
         <div class="branchbtns">
@@ -1661,6 +1688,39 @@ async function countOf(table, instId){
   const r = await sb.from(table).select("id", { count: "exact", head: true }).eq("institution_id", instId);
   return r.error ? "—" : String(r.count == null ? 0 : r.count);
 }
+/* ===== প্রতিষ্ঠানের তথ্য সম্পাদনা (শুধু Owner/Admin) ===== */
+let ieColorCleared = false, ieFilledFor = null;
+const IE_DIVISIONS = ["ঢাকা","চট্টগ্রাম","রাজশাহী","খুলনা","বরিশাল","সিলেট","রংপুর","ময়মনসিংহ"];
+function ieSelectWithValue(sel, options, value){
+  if(!sel) return;
+  let html = '<option value="">বেছে নিন</option>' + options.map(o => '<option value="' + esc(o) + '">' + esc(o) + "</option>").join("");
+  if(value && options.indexOf(value) < 0) html += '<option value="' + esc(value) + '">' + esc(value) + "</option>";
+  sel.innerHTML = html;
+  sel.value = value || "";
+}
+function fillInstEditForm(inst, mm){
+  const form = $("#instEditForm"); if(!form) return;
+  const canEdit = !!(mm && (mm.role === "OWNER" || mm.role === "ADMIN"));
+  form.style.display = canEdit ? "block" : "none";
+  if(!canEdit) return;
+  if(ieFilledFor !== inst.id){ hideMsg("instEditMsg"); ieFilledFor = inst.id; }
+  $("#ieNameBn").value = inst.name_bn || "";
+  $("#ieNameEn").value = inst.name_en || "";
+  const typeSel = $("#ieType");
+  Array.from(typeSel.querySelectorAll("option[data-legacy]")).forEach(o => o.remove());
+  if(inst.type && !Array.from(typeSel.options).some(o => o.value === inst.type)){
+    const op = document.createElement("option");
+    op.value = inst.type; op.textContent = inst.type; op.setAttribute("data-legacy", "1");
+    typeSel.appendChild(op);
+  }
+  typeSel.value = inst.type || "";
+  ieSelectWithValue($("#ieDivision"), IE_DIVISIONS, inst.division || "");
+  $("#ieAddress").value = inst.address || "";
+  $("#iePrincipalName").value = inst.principal_name || "";
+  $("#iePrincipalMobile").value = inst.principal_mobile || "";
+  ieColorCleared = !inst.primary_color;
+  $("#ieColor").value = /^#[0-9a-fA-F]{6}$/.test(inst.primary_color || "") ? inst.primary_color : "#0b6e4f";
+}
 async function renderDashboard(){
   const inst = activeInstitution; if(!inst) return;
   if(cwInstId && cwInstId !== inst.id) closeClassWorkspace(true);
@@ -1699,6 +1759,8 @@ async function renderDashboard(){
   /* লোগো আপলোড শুধু Owner/Admin-এর জন্য */
   const lw = $("#dashLogoWrap");
   if(lw) lw.style.display = (mm && (mm.role === "OWNER" || mm.role === "ADMIN")) ? "inline-flex" : "none";
+  /* প্রতিষ্ঠানের তথ্য সম্পাদনা ফর্ম (শুধু Owner/Admin) */
+  fillInstEditForm(inst, mm);
   $("#admitInstName").textContent = inst.name_bn;
   $("#admitInstAddr").textContent = [inst.address, inst.upazila, inst.district].filter(Boolean).join(", ");
   $("#admitBrandInst").textContent = inst.name_bn;
@@ -2020,6 +2082,7 @@ function renderCwStudentDetail(){
     '<div class="toolbar"><button type="button" class="btn small" id="cwStuEditBtn">সম্পাদনা করুন</button>' +
     '<button type="button" class="btn small gold" id="cwStuIdBtn">আইডি কার্ড</button>' +
     '<button type="button" class="btn small red" id="cwStuDeactBtn">নিষ্ক্রিয় করুন</button>' +
+    '<button type="button" class="btn small red" id="cwStuRemoveBtn">🗑 রিমুভ (স্থায়ীভাবে মুছুন)</button>' +
     '<button type="button" class="btn small ghost" id="cwStuCloseBtn">বন্ধ করুন</button></div>' +
     brandFoot(activeInstitution ? activeInstitution.name_bn : "") + "</div>";
   loadCwStudentProgress(s);
@@ -2032,6 +2095,36 @@ function renderCwStudentDetail(){
     if(r.error) return showMsg("cwMsg", "err", friendlyError(r.error));
     cwExpandedId = null;
     showMsg("cwMsg", "ok", "শিক্ষার্থী নিষ্ক্রিয় করা হয়েছে।");
+    loadCwStudents();
+  });
+  $("#cwStuRemoveBtn").addEventListener("click", async () => {
+    if(!confirm("⚠ “" + s.name_bn + "” কে স্থায়ীভাবে রিমুভ করবেন?\n\nহাজিরা, নম্বর, পড়াসহ এই ছাত্রের সব তথ্য স্থায়ীভাবে মুছে যাবে — ফেরানো যাবে না।")) return;
+    const instId = activeInstitution.id;
+    const fail = (r) => {
+      const m = ((r.error && r.error.message) || "") + " " + (r.error && r.error.code ? r.error.code : "");
+      if(m.indexOf("row-level security") >= 0 || m.indexOf("42501") >= 0 || m.indexOf("permission denied") >= 0){
+        showMsg("cwMsg", "err", "রিমুভ করা যায়নি — সার্ভারে মুছে ফেলার অনুমতি সেটআপ বাকি আছে। Supabase SQL Editor-এ Part 13 (supabase-schema-part13-student-delete.sql) চালিয়ে আবার চেষ্টা করুন।");
+      } else {
+        showMsg("cwMsg", "err", friendlyError(r.error));
+      }
+    };
+    const missingTable = (r) => { /* সংশ্লিষ্ট Part না চললে টেবিলই নেই — মোছার কিছু নেই, এড়িয়ে যাই */
+      const m = ((r.error && r.error.message) || "") + " " + (r.error && r.error.code ? r.error.code : "");
+      return m.indexOf("does not exist") >= 0 || m.indexOf("PGRST205") >= 0 || m.indexOf("42P01") >= 0;
+    };
+    /* ভর্তি আবেদনের enrolled_student_id রেফারেন্স আগে খালি করা — নাহলে ছাত্রের রেকর্ড মুছতে FK বাধা দেবে */
+    let r = await sb.from("admission_applications").update({ enrolled_student_id: null }).eq("enrolled_student_id", s.id).eq("institution_id", instId);
+    if(r.error) return fail(r);
+    r = await sb.from("lesson_progress").delete().eq("student_id", s.id).eq("institution_id", instId);
+    if(r.error && !missingTable(r)) return fail(r);
+    r = await sb.from("marks").delete().eq("student_id", s.id).eq("institution_id", instId);
+    if(r.error) return fail(r);
+    r = await sb.from("attendance").delete().eq("student_id", s.id).eq("institution_id", instId);
+    if(r.error && !missingTable(r)) return fail(r);
+    r = await sb.from("students").delete().eq("id", s.id).eq("institution_id", instId);
+    if(r.error) return fail(r);
+    cwExpandedId = null; cwEditing = false;
+    showMsg("cwMsg", "ok", "“" + s.name_bn + "” কে স্থায়ীভাবে রিমুভ করা হয়েছে।");
     loadCwStudents();
   });
 }
@@ -3019,6 +3112,49 @@ $("#dashLogoFile").addEventListener("change", e => {
     showMsg("dashToolsMsg", "ok", "প্রতিষ্ঠানের লোগো আপলোড হয়েছে।");
     renderDashboard();
   });
+});
+/* ----- প্রতিষ্ঠানের তথ্য সম্পাদনা: সংরক্ষণ ----- */
+$("#ieColor").addEventListener("input", () => { ieColorCleared = false; });
+$("#ieColorClear").addEventListener("click", () => {
+  ieColorCleared = true;
+  $("#ieColor").value = "#0b6e4f";
+  showMsg("instEditMsg", "info", "ডিফল্ট রঙ বেছে নেওয়া হয়েছে — “সংরক্ষণ করুন” চাপলে কার্যকর হবে।");
+});
+$("#instEditForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if(!activeInstitution) return;
+  const nameBn = $("#ieNameBn").value.trim();
+  if(!nameBn){ showMsg("instEditMsg", "err", "প্রতিষ্ঠানের নাম (বাংলা) আবশ্যক — খালি রাখা যাবে না।"); return; }
+  const upd = {
+    name_bn: nameBn,
+    name_en: $("#ieNameEn").value.trim() || null,
+    type: $("#ieType").value || null,
+    address: $("#ieAddress").value.trim() || null,
+    division: $("#ieDivision").value || null,
+    principal_name: $("#iePrincipalName").value.trim() || null,
+    principal_mobile: $("#iePrincipalMobile").value.trim() || null,
+    primary_color: ieColorCleared ? null : $("#ieColor").value
+  };
+  const btn = $("#ieSaveBtn"); btn.disabled = true;
+  const r = await sb.from("institutions").update(upd).eq("id", activeInstitution.id);
+  btn.disabled = false;
+  if(r.error){
+    const m = (r.error.message || "") + " " + (r.error.code || "");
+    if(m.indexOf("row-level security") >= 0 || m.indexOf("42501") >= 0 || m.indexOf("permission denied") >= 0){
+      showMsg("instEditMsg", "err", "দুঃখিত — সার্ভারে অনুমতি সেটআপ (Part 14 SQL) এখনো চালানো হয়নি, তাই প্রতিষ্ঠানের তথ্য সম্পাদনা করা যাচ্ছে না। প্ল্যাটফর্ম কর্তৃপক্ষকে Supabase SQL Editor-এ Part 14 চালাতে বলুন।");
+    } else {
+      showMsg("instEditMsg", "err", friendlyError(r.error));
+    }
+    return;
+  }
+  Object.assign(activeInstitution, upd);
+  const selfMm = myMemberships.find(x => x.institution_id === activeInstitution.id);
+  if(selfMm) selfMm.institution = activeInstitution;
+  const selEl = $("#instSelector");
+  const selOpt = selEl ? selEl.querySelector('option[value="' + activeInstitution.id + '"]') : null;
+  if(selOpt) selOpt.textContent = upd.name_bn;
+  await renderDashboard();
+  showMsg("instEditMsg", "ok", "প্রতিষ্ঠানের তথ্য সংরক্ষণ হয়েছে।");
 });
 function toggleDashPanel(id){
   ["dashAllStudents", "dashTeachers", "dashCertificate"].forEach(x => {
