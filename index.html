@@ -554,6 +554,8 @@ table.ms-scale-t{font-size:12px}
     <div id="dashEmpty" class="card" style="display:none">
       <h3>কোনো প্রতিষ্ঠানের সঙ্গে যুক্ত নন</h3>
       <p>আপনার অ্যাকাউন্ট এখনো কোনো অনুমোদিত প্রতিষ্ঠানের সদস্য নয়। প্রতিষ্ঠান অনুমোদনের পর Owner/Admin আপনাকে যুক্ত করলে এখানে ড্যাশবোর্ড দেখা যাবে।</p>
+      <p style="margin-top:10px">প্রতিষ্ঠান অনুমোদনের পরও আপনার অ্যাকাউন্ট যুক্ত না হলে অ্যাডমিনের সাথে যোগাযোগ করুন:</p>
+      <p style="margin-top:8px"><a class="btn wa" id="dashEmptyWaBtn" href="#" target="_blank" rel="noopener" style="display:none">💬 অ্যাডমিনের সাথে যোগাযোগ করুন</a></p>
     </div>
     <div id="dashBody" style="display:none">
       <div id="dashInstBanner" class="inst-banner" style="display:none">
@@ -1071,6 +1073,22 @@ async function setupRegWaLine(){
   const num = ownerWhatsApp();
   if(num){ a.href = waLink(num, "আসসালামু আলাইকুম, আমি ONLINE ADMISSION-এ প্রতিষ্ঠান নিবন্ধন করতে চাই। কনফার্ম হতে যোগাযোগ করছি।"); a.style.pointerEvents = ""; a.style.opacity = ""; }
   else { a.removeAttribute("href"); a.style.pointerEvents = "none"; a.style.opacity = ".65"; }
+}
+
+/* ড্যাশবোর্ডের খালি অবস্থার (কোনো প্রতিষ্ঠানে যুক্ত নন) WhatsApp বোতাম: এক ক্লিকে অ্যাডমিনের সাথে যোগাযোগ */
+async function setupDashEmptyWa(){
+  const a = $("#dashEmptyWaBtn"); if(!a) return;
+  await loadPlatformSettings();
+  const num = ownerWhatsApp();
+  if(num){
+    const email = currentUser && currentUser.email ? String(currentUser.email).trim() : "";
+    const text = "আসসালামু আলাইকুম, আমি ONLINE ADMISSION অ্যাডমিনের সাথে যোগাযোগ করতে চাই। আমার অ্যাকাউন্ট এখনো কোনো প্রতিষ্ঠানের সঙ্গে যুক্ত হয়নি।" + (email ? " আমার অ্যাকাউন্ট ইমেইল: " + email : "");
+    a.href = waLink(num, text);
+    a.style.display = "";
+  } else {
+    a.removeAttribute("href");
+    a.style.display = "none";
+  }
 }
 
 /* ===== Session state ===== */
@@ -1626,7 +1644,7 @@ async function loadDashboard(){
   if(m.error){ showMsg("dashMsg", "err", friendlyError(m.error)); return; }
   myMemberships = m.data || [];
   const sel = $("#instSelector");
-  if(!myMemberships.length){ $("#dashEmpty").style.display = "block"; $("#dashBody").style.display = "none"; $("#classWorkspace").style.display = "none"; sel.innerHTML = ""; $("#myRole").textContent = ""; return; }
+  if(!myMemberships.length){ $("#dashEmpty").style.display = "block"; $("#dashBody").style.display = "none"; $("#classWorkspace").style.display = "none"; sel.innerHTML = ""; $("#myRole").textContent = ""; setupDashEmptyWa(); return; }
   $("#dashEmpty").style.display = "none"; $("#dashBody").style.display = "block";
   sel.innerHTML = myMemberships.map(mm => '<option value="' + mm.institution_id + '">' + esc(mm.institution ? mm.institution.name_bn : mm.institution_id) + "</option>").join("");
   if(!activeInstitution || !myMemberships.some(mm => mm.institution_id === activeInstitution.id)){
