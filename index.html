@@ -443,6 +443,7 @@ table.ms-scale-t{font-size:12px}
           <select name="institution_id" id="admInstitution"><option value="">লোড হচ্ছে…</option></select></div>
         <div><label>শিক্ষার্থীর নাম (বাংলা) <span class="req">*</span></label><input name="applicant_name_bn" required></div>
         <div><label>শিক্ষার্থীর নাম (English)</label><input name="applicant_name_en"></div>
+        <div id="admBranchWrap"><label>শাখা <span class="req">*</span></label><select id="admBranchSel"><option value="">— শাখা বেছে নিন —</option><option value="BOYS">বালক শাখা</option><option value="GIRLS">বালিকা শাখা</option><option value="BOTH">বালক-বালিকা উভয় শাখা</option></select></div>
         <div id="admClassTextWrap"><label>ভর্তি ইচ্ছুক শ্রেণি <span class="req">*</span></label><input name="class_name" id="admClassText" placeholder="যেমন: ৬ষ্ঠ / হিফজ বিভাগ"></div>
         <div id="admClassSelWrap" style="display:none"><label>ভর্তি ইচ্ছুক শ্রেণি <span class="req">*</span></label><select id="admClassSel"><option value="">লোড হচ্ছে…</option></select></div>
         <div><label>জন্ম তারিখ</label><input name="date_of_birth" type="date"></div>
@@ -1000,6 +1001,7 @@ function renderAdmitCardHtml(o){
     "<table><tbody>" +
     '<tr><th style="width:150px">শিক্ষার্থীর নাম</th><td><b>' + esc(o.studentName || "—") + "</b></td></tr>" +
     '<tr><th>শ্রেণি (আবেদনকৃত)</th><td>' + esc(o.classLabel || "—") + "</td></tr>" +
+    (o.branchLabel ? '<tr><th>শাখা</th><td>' + esc(o.branchLabel) + "</td></tr>" : "") +
     '<tr><th>Tracking ID</th><td><b>' + esc(o.trackingId || "—") + "</b></td></tr>" +
     '<tr><th>রোল</th><td>' + esc(o.rollText || "আবেদনের পর প্রতিষ্ঠান নির্ধারণ করবে") + "</td></tr>" +
     "</tbody></table>" +
@@ -1201,7 +1203,7 @@ $("#trackStudentForm").addEventListener("submit", async e => {
   if(crow && wrap){
     wrap.innerHTML = '<div class="print-area">' + renderAdmitCardHtml({
       instName: crow.institution_name_bn, logoUrl: crow.institution_logo_url, color: crow.institution_primary_color,
-      studentName: crow.applicant_name_bn, classLabel: crow.class_label, trackingId: crow.tracking_id, photoUrl: crow.photo_url
+      studentName: crow.applicant_name_bn, classLabel: crow.class_label, branchLabel: crow.branch ? branchBn(crow.branch) : "", trackingId: crow.tracking_id, photoUrl: crow.photo_url
     }) + '</div><div class="toolbar noprint" style="justify-content:center"><button type="button" class="btn gold small" id="trackAdmitPrintBtn">🎫 অ্যাডমিট কার্ড ডাউনলোড / প্রিন্ট</button></div>';
     const pb = $("#trackAdmitPrintBtn"); if(pb) pb.addEventListener("click", cwPrint);
   }
@@ -1209,7 +1211,7 @@ $("#trackStudentForm").addEventListener("submit", async e => {
 
 /* ===== Student admission ===== */
 let admInstLoaded = false;
-let admitLock = null, admitLockError = false, admitLockReady = false, admPhotoData = null, admLastApplication = null;
+let admitLock = null, admitLockError = false, admitLockReady = false, admPhotoData = null, admLastApplication = null, admLockClasses = [];
 /* ?admit=<institution_id> থাকলে ওই প্রতিষ্ঠানের লকড ভর্তি মোড চালু হয় (Part 9 RPC) */
 async function initAdmitLock(){
   let q = null;
@@ -1219,6 +1221,25 @@ async function initAdmitLock(){
   const row = (!res.error && res.data) ? (Array.isArray(res.data) ? res.data[0] : res.data) : null;
   if(row && row.id) admitLock = row; else admitLockError = true;
   if(location.hash.indexOf("admission") < 0) location.hash = "#/admission";
+}
+/* লকড মোডে শাখা অনুযায়ী শ্রেণির তালিকা — শুধু ওই শাখার শ্রেণিই আসবে (strict)।
+   কোনো শ্রেণিতেই শাখা বসানো না থাকলে (পুরনো ডেটা) সব শ্রেণি দেখানো হয়। */
+function renderAdmClassOptions(){
+  const csel = $("#admClassSel"); if(!csel) return;
+  const bsel = $("#admBranchSel");
+  const branch = bsel ? bsel.value : "";
+  if(!admLockClasses.length){
+    csel.innerHTML = '<option value="">এই প্রতিষ্ঠানের শ্রেণির তালিকা পাওয়া যায়নি</option>';
+    return;
+  }
+  const anyBranch = admLockClasses.some(c => c.branch);
+  const list = (branch && anyBranch) ? admLockClasses.filter(c => c.branch === branch) : admLockClasses;
+  if(!list.length){
+    csel.innerHTML = '<option value="">এই শাখায় কোনো শ্রেণি নেই</option>';
+    return;
+  }
+  csel.innerHTML = '<option value="">— শ্রেণি বেছে নিন —</option>' + list.map(c =>
+    '<option value="' + c.id + '" data-name="' + esc(c.name) + '">' + esc(c.name) + (c.branch ? " (" + esc(branchBn(c.branch)) + ")" : "") + "</option>").join("");
 }
 async function loadAdmissionForm(){
   wirePhotoInput("admPhotoFile", "admPhotoPrev", d => { admPhotoData = d; });
@@ -1256,14 +1277,15 @@ async function loadAdmissionForm(){
   const sw = $("#admClassSelWrap"); if(sw) sw.style.display = "";
   const csel = $("#admClassSel");
   const cres = await sb.rpc("list_admission_classes", { p_institution_id: inst.id });
-  if(csel){
-    if(!cres.error && cres.data && cres.data.length){
-      csel.innerHTML = '<option value="">— শ্রেণি বেছে নিন —</option>' + cres.data.map(c =>
-        '<option value="' + c.id + '" data-name="' + esc(c.name) + '">' + esc(c.name) + (c.branch ? " (" + esc(branchBn(c.branch)) + ")" : "") + "</option>").join("");
-    } else {
-      csel.innerHTML = '<option value="">এই প্রতিষ্ঠানের শ্রেণির তালিকা পাওয়া যায়নি</option>';
-    }
+  admLockClasses = (!cres.error && cres.data) ? cres.data : [];
+  /* সব শ্রেণি একই শাখার হলে শাখা আগে থেকেই বেছে দেওয়া হয় */
+  const bsel = $("#admBranchSel");
+  if(bsel){
+    const branches = [...new Set(admLockClasses.map(c => c.branch).filter(Boolean))];
+    if(branches.length === 1) bsel.value = branches[0];
+    if(!bsel.dataset.wired){ bsel.dataset.wired = "1"; bsel.addEventListener("change", renderAdmClassOptions); }
   }
+  renderAdmClassOptions();
   const nres = await sb.rpc("list_institution_notices", { p_institution_id: inst.id });
   if(noticesBox){
     if(!nres.error && nres.data && nres.data.length){
@@ -1281,20 +1303,28 @@ $("#admForm").addEventListener("submit", async e => {
   const btn = $("#admSubmit"); btn.disabled = true; btn.textContent = "জমা হচ্ছে…";
   try{
     const d = formObj(e.target);
+    const branchSel = $("#admBranchSel");
+    const branchVal = branchSel ? branchSel.value : "";
     let institutionId = d.institution_id, className = d.class_name, classId = null;
     if(admitLock){
       institutionId = admitLock.id;
+      if(!branchVal){ showMsg("admMsg", "err", "ভর্তি ইচ্ছুক শাখা বেছে নিন।"); return; }
+      if(admLockClasses.some(c => c.branch) && !admLockClasses.some(c => c.branch === branchVal)){
+        showMsg("admMsg", "err", "এই শাখায় কোনো শ্রেণি নেই — অন্য শাখা বেছে নিন।"); return;
+      }
       const sel = $("#admClassSel");
       classId = sel && sel.value ? sel.value : null;
       className = sel && sel.selectedIndex >= 0 ? (sel.options[sel.selectedIndex].getAttribute("data-name") || "") : "";
       if(!className){ showMsg("admMsg", "err", "ভর্তি ইচ্ছুক শ্রেণি বেছে নিন।"); return; }
     }
+    if(!branchVal){ showMsg("admMsg", "err", "ভর্তি ইচ্ছুক শাখা বেছে নিন।"); return; }
     if(!institutionId){ showMsg("admMsg", "err", "প্রতিষ্ঠানের ভর্তি লিংক দিয়ে ফরমটি খুলুন।"); return; }
     const trackingId = "ST-" + new Date().getFullYear() + "-" + rand6();
     const row = {
       tracking_id: trackingId,
       institution_id: institutionId,
       class_id: classId,
+      branch: branchVal || null,
       applicant_name_bn: d.applicant_name_bn,
       applicant_name_en: d.applicant_name_en || null,
       photo_url: admPhotoData || null,
@@ -1308,13 +1338,20 @@ $("#admForm").addEventListener("submit", async e => {
       form_data: { class_name: className },
       status: "SUBMITTED"
     };
-    const res = await sb.from("admission_applications").insert(row);
+    let res = await sb.from("admission_applications").insert(row);
+    let branchDropped = false;
+    if(res.error && String(res.error.message || "").indexOf("branch") >= 0){
+      /* Part 12 SQL না চললে branch কলাম থাকে না — তখন শাখা ছাড়াই জমা */
+      const rowNoBranch = Object.assign({}, row); delete rowNoBranch.branch;
+      res = await sb.from("admission_applications").insert(rowNoBranch);
+      if(!res.error) branchDropped = true;
+    }
     if(res.error){ showMsg("admMsg", "err", friendlyError(res.error)); return; }
-    admLastApplication = { trackingId: trackingId, name: d.applicant_name_bn, className: className, photoUrl: admPhotoData, inst: admitLock };
+    admLastApplication = { trackingId: trackingId, name: d.applicant_name_bn, className: className, branch: branchDropped ? null : (branchVal || null), photoUrl: admPhotoData, inst: admitLock };
     $("#admTrackingId").textContent = trackingId;
     $("#admSuccess").style.display = "block";
     e.target.style.display = "none";
-    showMsg("admMsg", "ok", "ভর্তি আবেদন সফলভাবে জমা হয়েছে।");
+    showMsg("admMsg", "ok", "ভর্তি আবেদন সফলভাবে জমা হয়েছে।" + (branchDropped ? " (নোট: শাখা তথ্য সংরক্ষিত হয়নি।)" : ""));
     window.scrollTo(0, 0);
   }catch(err){ showMsg("admMsg", "err", friendlyError(err)); }
   finally{ btn.disabled = false; btn.textContent = "ভর্তি আবেদন জমা দিন"; }
@@ -1325,7 +1362,7 @@ $("#admSuccessAdmitBtn").addEventListener("click", () => {
   const a = admLastApplication, inst = a.inst || {};
   box.innerHTML = renderAdmitCardHtml({
     instName: inst.name_bn || "প্রতিষ্ঠান", logoUrl: inst.logo_url, color: inst.primary_color,
-    studentName: a.name, classLabel: a.className, trackingId: a.trackingId, photoUrl: a.photoUrl
+    studentName: a.name, classLabel: a.className, branchLabel: a.branch ? branchBn(a.branch) : "", trackingId: a.trackingId, photoUrl: a.photoUrl
   }) + '<div class="toolbar noprint" style="justify-content:center"><button type="button" class="btn small" id="admAdmitPrintBtn">প্রিন্ট / PDF</button></div>';
   box.style.display = "block";
   const pb = $("#admAdmitPrintBtn"); if(pb) pb.addEventListener("click", cwPrint);
@@ -1631,21 +1668,33 @@ async function renderDashboard(){
   $("#dApps").textContent = await countOf("admission_applications", inst.id);
   $("#dClasses").textContent = await countOf("classes", inst.id);
 
-  const apps = await sb.from("admission_applications").select("*").eq("institution_id", inst.id).order("created_at", { ascending: false }).limit(50);
-  $("#dashAppsTable").innerHTML = (!apps.error && apps.data && apps.data.length) ? apps.data.map(a =>
-    "<tr><td><b>" + esc(a.tracking_id) + "</b></td><td>" + esc(a.applicant_name_bn) + "</td><td>" + esc((a.form_data && a.form_data.class_name) || "—") + "</td><td>" + esc(a.guardian_mobile) + "</td>" +
-    '<td><span class="' + pillClass(a.status) + '">' + esc(statusBn(a.status)) + "</span></td>" +
-    "<td style='white-space:nowrap'>" +
-      (a.status === "SUBMITTED" || a.status === "UNDER_REVIEW" ? '<button class="btn small" data-dact="accept" data-id="' + a.id + '">গ্রহণ</button> <button class="btn small red" data-dact="reject" data-id="' + a.id + '">বাতিল</button> ' : "") +
-      (a.status === "ACCEPTED" ? '<button class="btn small gold" data-dact="enroll" data-id="' + a.id + '">ভর্তি সম্পন্ন করুন</button>' : "") +
-    "</td></tr>").join("")
-    : '<tr><td colspan="6">কোনো ভর্তি আবেদন নেই।</td></tr>';
-  $$("#dashAppsTable button[data-dact]").forEach(b => b.addEventListener("click", () => dashAppAction(b.getAttribute("data-dact"), b.getAttribute("data-id"), apps.data || [])));
-
   const cls = await sb.from("classes").select("*").eq("institution_id", inst.id).order("sort_order");
   const allCls = (!cls.error && cls.data) ? cls.data : [];
   const visCls = dashBranch ? allCls.filter(c => c.branch === dashBranch) : allCls;
   const clsBranchOf = {}; allCls.forEach(c => { clsBranchOf[c.id] = c.branch; });
+
+  /* আবেদনের শাখা: নিজে সংরক্ষিত branch; না থাকলে (পুরনো আবেদন) শ্রেণি থেকে —
+     আগে class_id, তারপর শ্রেণির নামের হুবহু মিল। কোনোটাই না মিললে শুধু “সব”-এ দেখা যাবে। */
+  const clsNameBranch = {}; allCls.forEach(c => { if(!(c.name in clsNameBranch)) clsNameBranch[c.name] = c.branch; });
+  const appBranchOf = a => {
+    if(a.branch) return a.branch;
+    if(a.class_id && clsBranchOf[a.class_id]) return clsBranchOf[a.class_id];
+    const cn = a.form_data && a.form_data.class_name;
+    if(cn && clsNameBranch[cn]) return clsNameBranch[cn];
+    return null;
+  };
+  const apps = await sb.from("admission_applications").select("*").eq("institution_id", inst.id).order("created_at", { ascending: false }).limit(50);
+  const allApps = (!apps.error && apps.data) ? apps.data : [];
+  const visApps = dashBranch ? allApps.filter(a => appBranchOf(a) === dashBranch) : allApps;
+  $("#dashAppsTable").innerHTML = visApps.length ? visApps.map(a => { const ab = appBranchOf(a); return (
+    "<tr><td><b>" + esc(a.tracking_id) + "</b></td><td>" + esc(a.applicant_name_bn) + "</td><td>" + esc((a.form_data && a.form_data.class_name) || "—") + (ab ? ' <span class="tag gold">' + esc(branchBn(ab)) + "</span>" : "") + "</td><td>" + esc(a.guardian_mobile) + "</td>" +
+    '<td><span class="' + pillClass(a.status) + '">' + esc(statusBn(a.status)) + "</span></td>" +
+    "<td style='white-space:nowrap'>" +
+      (a.status === "SUBMITTED" || a.status === "UNDER_REVIEW" ? '<button class="btn small" data-dact="accept" data-id="' + a.id + '">গ্রহণ</button> <button class="btn small red" data-dact="reject" data-id="' + a.id + '">বাতিল</button> ' : "") +
+      (a.status === "ACCEPTED" ? '<button class="btn small gold" data-dact="enroll" data-id="' + a.id + '">ভর্তি সম্পন্ন করুন</button>' : "") +
+    "</td></tr>"); }).join("")
+    : '<tr><td colspan="6">' + (allApps.length && dashBranch ? "এই শাখায় কোনো ভর্তি আবেদন নেই।" : "কোনো ভর্তি আবেদন নেই।") + "</td></tr>";
+  $$("#dashAppsTable button[data-dact]").forEach(b => b.addEventListener("click", () => dashAppAction(b.getAttribute("data-dact"), b.getAttribute("data-id"), apps.data || [])));
 
   const studs = await sb.from("students").select("*").eq("institution_id", inst.id).order("created_at", { ascending: false }).limit(50);
   const visStuds = (!studs.error && studs.data) ? studs.data.filter(s => !dashBranch || clsBranchOf[s.class_id] === dashBranch) : [];
