@@ -543,7 +543,7 @@ table.ms-scale-t{font-size:12px}
     <form class="card g-access" id="gdForm">
       <div class="fgrid">
         <div class="full"><label>প্রতিষ্ঠান <span class="req">*</span></label><div class="g-field"><span class="g-ic">🏛</span><select id="gdInstitution" required><option value="">লোড হচ্ছে…</option></select></div></div>
-        <div><label>স্টুডেন্ট কোড / আইডি <span class="req">*</span></label><div class="g-field"><span class="g-ic">🆔</span><input id="gdStudentCode" required placeholder="যেমন: 2026-001"></div></div>
+        <div><label>স্টুডেন্ট কোড / ভর্তি ট্র্যাকিং নম্বর <span class="req">*</span></label><div class="g-field"><span class="g-ic">🆔</span><input id="gdStudentCode" required placeholder="যেমন: ST-2026-123456 অথবা স্টুডেন্ট কোড"></div></div>
         <div><label>অভিভাবকের মোবাইল <span class="req">*</span></label><div class="g-field"><span class="g-ic">📱</span><input id="gdMobile" required inputmode="tel" placeholder="01XXXXXXXXX"></div></div>
       </div>
       <p style="margin-top:16px"><button class="btn g-submit" type="submit" id="gdSubmit">তথ্য দেখুন</button></p>
@@ -3521,7 +3521,7 @@ $("#gdForm").addEventListener("submit", async e => {
       else showMsg("gdMsg", "err", friendlyError(r.error));
       return;
     }
-    if(!r.data || !r.data.ok){ showMsg("gdMsg", "err", "তথ্য পাওয়া যায়নি — স্টুডেন্ট কোড ও অভিভাবকের মোবাইল নম্বর যাচাই করে আবার চেষ্টা করুন।"); return; }
+    if(!r.data || !r.data.ok){ showMsg("gdMsg", "err", "তথ্য পাওয়া যায়নি — স্টুডেন্ট কোড/ট্র্যাকিং নম্বর ও অভিভাবকের মোবাইল নম্বর যাচাই করে আবার চেষ্টা করুন।"); return; }
     gdData = r.data; gdExamIdx = 0;
     renderGuardianPanel();
     loadGuardianNotices(instId);
