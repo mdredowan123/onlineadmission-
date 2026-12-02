@@ -296,6 +296,7 @@ table.ms-scale-t{font-size:12px}
       <a href="#/institutions" data-nav="institutions">প্রতিষ্ঠানসমূহ</a>
       <a href="#/register" data-nav="register">প্রতিষ্ঠান নিবন্ধন</a>
       <a href="#/track" data-nav="track">আবেদন ট্র্যাকিং</a>
+      <a href="#/guardian" data-nav="guardian">অভিভাবক প্যানেল</a>
       <a href="#/admission" data-nav="admission">শিক্ষার্থী ভর্তি</a>
       <a href="#/login" data-nav="login" id="navLogin">লগইন</a>
       <a href="#/admin" data-nav="admin" id="navAdmin" style="display:none">Super Admin</a>
@@ -328,6 +329,12 @@ table.ms-scale-t{font-size:12px}
     <div class="grid2">
       <div class="card stat"><div class="num" id="statApproved">…</div><div class="lbl">অনুমোদিত প্রতিষ্ঠান</div></div>
       <div class="card stat"><div class="num" id="statPlatform">…</div><div class="lbl">প্ল্যাটফর্ম</div></div>
+    </div>
+
+    <div class="card" style="margin-top:22px;border-left:5px solid var(--gold)">
+      <h3>👨‍👩‍👧 অভিভাবকদের জন্য</h3>
+      <p style="margin-top:6px">আপনার সন্তানের ফলাফল, হাজিরা, পড়ার অগ্রগতি, ফি/বকেয়া ও প্রতিষ্ঠানের নোটিশ — সব দেখুন এক জায়গায়। কোনো অ্যাকাউন্ট লাগবে না; শুধু প্রতিষ্ঠান বেছে নিয়ে সন্তানের স্টুডেন্ট কোড ও আপনার (অভিভাবকের) মোবাইল নম্বর দিলেই হবে।</p>
+      <p style="margin-top:10px"><a class="btn gold" href="#/guardian">অভিভাবক প্যানেলে যান</a></p>
     </div>
 
     <h2 class="ptitle" style="margin-top:28px">কীভাবে কাজ করে</h2>
@@ -423,6 +430,23 @@ table.ms-scale-t{font-size:12px}
     </form>
     <div class="msg" id="trackMsg"></div>
     <div id="trackResult"></div>
+  </section>
+
+  <!-- ============ GUARDIAN PANEL ============ -->
+  <section class="view" id="view-guardian">
+    <h2 class="ptitle">অভিভাবক প্যানেল</h2>
+    <p class="sub">আপনার সন্তানের প্রতিষ্ঠান বেছে নিয়ে স্টুডেন্ট কোড (আইডি) ও অভিভাবকের মোবাইল নম্বর দিন — ফলাফল, হাজিরা, পড়ার অগ্রগতি, ফি/বকেয়া ও প্রতিষ্ঠানের নোটিশ দেখতে পারবেন। মোবাইল নম্বরটি হতে হবে ভর্তি/ভর্তির পর প্রতিষ্ঠানে দেওয়া অভিভাবকের নম্বরটি।</p>
+    <div class="msg" id="gdMsg"></div>
+    <form class="card" id="gdForm" style="max-width:760px">
+      <div class="fgrid">
+        <div class="full"><label>প্রতিষ্ঠান <span class="req">*</span></label><select id="gdInstitution" required><option value="">লোড হচ্ছে…</option></select></div>
+        <div><label>স্টুডেন্ট কোড / আইডি <span class="req">*</span></label><input id="gdStudentCode" required placeholder="যেমন: 2026-001"></div>
+        <div><label>অভিভাবকের মোবাইল <span class="req">*</span></label><input id="gdMobile" required inputmode="tel" placeholder="01XXXXXXXXX"></div>
+      </div>
+      <p style="margin-top:14px"><button class="btn gold" type="submit" id="gdSubmit">তথ্য দেখুন</button></p>
+      <p style="color:var(--muted);font-size:13px;margin-top:8px">নিরাপত্তার জন্য তথ্য শুধু তখনই দেখানো হয়, যখন স্টুডেন্ট কোড ও মোবাইল নম্বর দুটোই প্রতিষ্ঠানের রেকর্ডের সঙ্গে মিলে যায়।</p>
+    </form>
+    <div id="gdResult" style="margin-top:16px"></div>
   </section>
 
   <!-- ============ STUDENT ADMISSION ============ -->
@@ -614,6 +638,7 @@ table.ms-scale-t{font-size:12px}
       <div class="toolbar" style="margin-top:0">
         <button class="btn" type="button" id="dashAllStudentsBtn">সকল শিক্ষার্থী</button>
         <button class="btn" type="button" id="dashTeachersBtn">সকল শিক্ষক</button>
+        <button class="btn" type="button" id="dashGdMsgBtn">অভিভাবকের বার্তা <span class="tag gold" id="dashGdMsgCount" style="display:none"></span></button>
         <span id="dashLogoWrap" style="display:none;align-items:center;gap:8px">
           <label style="margin:0" for="dashLogoFile">প্রতিষ্ঠানের লোগো:</label>
           <input type="file" id="dashLogoFile" accept="image/*" style="width:auto;max-width:230px">
@@ -658,6 +683,12 @@ table.ms-scale-t{font-size:12px}
           <div class="toolbar"><button class="btn small" type="submit" id="tchSaveBtn">সংরক্ষণ করুন</button><button class="btn small ghost" type="button" id="tchCancelBtn" style="display:none">বাতিল</button></div>
         </form>
         <div id="dashTeachList" style="margin-top:12px"><p class="loading">লোড হচ্ছে…</p></div>
+      </div>
+
+      <div id="dashGdMessages" style="display:none;margin-bottom:16px">
+        <h3 style="margin:6px 0 8px">অভিভাবকের বার্তা (মতামত / অভিযোগ)</h3>
+        <div class="msg" id="dashGdMsgMsg"></div>
+        <div id="dashGdMsgList"><p class="loading">লোড হচ্ছে…</p></div>
       </div>
 
       <div id="dashCertificate" class="print-area" style="display:none;margin-bottom:16px"></div>
@@ -1122,7 +1153,7 @@ async function setupDashEmptyWa(){
 let currentUser = null, currentProfile = null, myMemberships = [], activeInstitution = null;
 
 /* ===== Router ===== */
-const ROUTES = ["home","institutions","register","track","admission","login","admin","dashboard"];
+const ROUTES = ["home","institutions","register","track","guardian","admission","login","admin","dashboard"];
 function route(){
   let h = (location.hash || "#/").replace(/^#\//, "").split("?")[0];
   if(ROUTES.indexOf(h) < 0) h = "home";
@@ -1134,6 +1165,7 @@ function route(){
   if(h === "home") loadHome();
   if(h === "register") setupRegWaLine();
   if(h === "institutions") loadInstitutions();
+  if(h === "guardian") loadGuardianPanel();
   if(h === "admission") loadAdmissionForm();
   if(h === "admin") loadAdmin();
   if(h === "dashboard") loadDashboard();
@@ -2079,6 +2111,7 @@ function renderCwStudentDetail(){
     (s.photo_url ? '<img src="' + esc(s.photo_url) + '" alt="" style="width:92px;height:110px;object-fit:cover;border-radius:10px;border:1.5px solid var(--line);margin-top:8px" onerror="this.style.display=\'none\'">' : "") +
     '<div class="twrap" style="margin-top:8px"><table><tbody>' + rows.join("") + "</tbody></table></div>" +
     '<div id="cwStuProgress" style="margin-top:12px"></div>' +
+    '<div id="cwStuFees" style="margin-top:12px"></div>' +
     '<div class="toolbar"><button type="button" class="btn small" id="cwStuEditBtn">সম্পাদনা করুন</button>' +
     '<button type="button" class="btn small gold" id="cwStuIdBtn">আইডি কার্ড</button>' +
     '<button type="button" class="btn small red" id="cwStuDeactBtn">নিষ্ক্রিয় করুন</button>' +
@@ -2086,6 +2119,7 @@ function renderCwStudentDetail(){
     '<button type="button" class="btn small ghost" id="cwStuCloseBtn">বন্ধ করুন</button></div>' +
     brandFoot(activeInstitution ? activeInstitution.name_bn : "") + "</div>";
   loadCwStudentProgress(s);
+  loadCwStudentFees(s);
   $("#cwStuIdBtn").addEventListener("click", () => showCwIdCards([s]));
   $("#cwStuEditBtn").addEventListener("click", () => { cwEditing = true; renderCwStudentDetail(); });
   $("#cwStuCloseBtn").addEventListener("click", () => { cwExpandedId = null; cwEditing = false; renderCwStudents(); renderCwStudentDetail(); });
@@ -3157,7 +3191,7 @@ $("#instEditForm").addEventListener("submit", async e => {
   showMsg("instEditMsg", "ok", "প্রতিষ্ঠানের তথ্য সংরক্ষণ হয়েছে।");
 });
 function toggleDashPanel(id){
-  ["dashAllStudents", "dashTeachers", "dashCertificate"].forEach(x => {
+  ["dashAllStudents", "dashTeachers", "dashCertificate", "dashGdMessages"].forEach(x => {
     if(x !== id){ const el = $("#" + x); if(el) el.style.display = "none"; }
   });
   const el = $("#" + id); if(!el) return false;
@@ -3348,6 +3382,354 @@ function renderCertificate(){
     '<div class="toolbar noprint" style="justify-content:center"><button type="button" class="btn small" id="dashCertPrintBtn">সনদ প্রিন্ট / ডাউনলোড (PDF)</button></div>';
   const pb = $("#dashCertPrintBtn"); if(pb) pb.addEventListener("click", printCertificate);
 }
+
+/* ===== অভিভাবক প্যানেল (Part 15) =====
+   যাচাই: প্রতিষ্ঠান + স্টুডেন্ট কোড + অভিভাবকের মোবাইল (guardian_panel RPC)।
+   Part 15 SQL না চললে RPC পাওয়া যাবে না — তখন বন্ধুত্বপূর্ণ বার্তা দেখানো হয়। */
+let gdData = null, gdExamIdx = 0, gdInstLoaded = false;
+function gdAttStatusBn(st){ return st === "PRESENT" ? "উপস্থিত" : (st === "ABSENT" ? "অনুপস্থিত" : (st === "LATE" ? "দেরি" : "—")); }
+function gdRpcMissing(err){
+  const m = ((err && err.message) || "") + " " + (err && err.code ? err.code : "");
+  return m.indexOf("guardian_panel") >= 0 || m.indexOf("guardian_send_message") >= 0 || m.indexOf("PGRST202") >= 0 || m.indexOf("does not exist") >= 0;
+}
+async function loadGuardianPanel(){
+  const sel = $("#gdInstitution"); if(!sel) return;
+  if(gdInstLoaded && sel.options.length > 1) return;
+  const res = await sb.from("institutions").select("id,name_bn,name_en").in("status", ["APPROVED","REACTIVATED"]).order("name_bn");
+  if(res.error){ sel.innerHTML = '<option value="">তালিকা লোড হয়নি — আবার চেষ্টা করুন</option>'; return; }
+  sel.innerHTML = '<option value="">— প্রতিষ্ঠান বেছে নিন —</option>' + (res.data || []).map(i => '<option value="' + i.id + '">' + esc(i.name_bn) + "</option>").join("");
+  gdInstLoaded = true;
+}
+$("#gdForm").addEventListener("submit", async e => {
+  e.preventDefault(); hideMsg("gdMsg");
+  const btn = $("#gdSubmit"); btn.disabled = true; btn.textContent = "খুঁজছি…";
+  $("#gdResult").innerHTML = ""; gdData = null;
+  try{
+    const instId = $("#gdInstitution").value;
+    if(!instId){ showMsg("gdMsg", "err", "আগে প্রতিষ্ঠান বেছে নিন।"); return; }
+    const r = await sb.rpc("guardian_panel", {
+      p_institution_id: instId,
+      p_student_code: $("#gdStudentCode").value.trim(),
+      p_guardian_mobile: $("#gdMobile").value.trim()
+    });
+    if(r.error){
+      if(gdRpcMissing(r.error)) showMsg("gdMsg", "info", "এই সুবিধাটি শীঘ্রই চালু হচ্ছে — সেটআপ সম্পন্ন হলেই এখানে সন্তানের তথ্য দেখা যাবে।");
+      else showMsg("gdMsg", "err", friendlyError(r.error));
+      return;
+    }
+    if(!r.data || !r.data.ok){ showMsg("gdMsg", "err", "তথ্য পাওয়া যায়নি — স্টুডেন্ট কোড ও অভিভাবকের মোবাইল নম্বর যাচাই করে আবার চেষ্টা করুন।"); return; }
+    gdData = r.data; gdExamIdx = 0;
+    renderGuardianPanel();
+    loadGuardianNotices(instId);
+    showMsg("gdMsg", "ok", "তথ্য পাওয়া গেছে।");
+  }catch(err){ showMsg("gdMsg", "err", friendlyError(err)); }
+  finally{ btn.disabled = false; btn.textContent = "তথ্য দেখুন"; }
+});
+function renderGuardianPanel(){
+  const box = $("#gdResult"); if(!box || !gdData) return;
+  const d = gdData, s = d.student || {}, inst = d.institution || {};
+  const color = inst.primary_color || "var(--green-dark)";
+  let h = "";
+  /* (১) শিক্ষার্থীর হেডার কার্ড — ডুয়াল ব্র্যান্ডিং */
+  h += '<div class="card" style="border-top:5px solid ' + esc(color) + '"><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">' +
+    (inst.logo_url ? '<img src="' + esc(inst.logo_url) + '" alt="" style="width:58px;height:58px;object-fit:contain" onerror="this.style.display=\'none\'">' : "") +
+    '<div style="flex:1;min-width:200px"><div style="font-size:19px;font-weight:800;color:var(--green-dark)">' + esc(inst.name_bn || "প্রতিষ্ঠান") + "</div>" +
+    (inst.name_en ? '<div style="font-size:13px;color:var(--muted)">' + esc(inst.name_en) + "</div>" : "") + "</div></div>" +
+    '<div style="display:flex;gap:14px;align-items:center;margin-top:12px;flex-wrap:wrap">' +
+    (s.photo_url ? '<img src="' + esc(s.photo_url) + '" alt="" style="width:76px;height:92px;object-fit:cover;border-radius:10px;border:1.5px solid var(--line)" onerror="this.style.display=\'none\'">' : "") +
+    '<div><div style="font-size:18px;font-weight:700">' + esc(s.name_bn || "") + "</div>" +
+    '<div style="font-size:14px;color:var(--muted)">আইডি: <b>' + esc(s.student_code || "") + "</b>" +
+    (s.class_name ? " • শ্রেণি: " + esc(s.class_name) : "") +
+    (s.branch ? " • " + esc(branchBn(s.branch)) : "") + "</div>" +
+    (s.father_name ? '<div style="font-size:14px;color:var(--muted)">বাবার নাম: ' + esc(s.father_name) + "</div>" : "") +
+    (s.mother_name ? '<div style="font-size:14px;color:var(--muted)">মায়ের নাম: ' + esc(s.mother_name) + "</div>" : "") +
+    "</div></div>" + brandFoot(inst.name_bn || "") + "</div>";
+  /* (২) ফলাফল */
+  h += '<div class="card" style="margin-top:14px"><h3 style="margin-bottom:8px">📊 ফলাফল</h3><div id="gdResultBody"></div></div>';
+  /* (৩) হাজিরা */
+  const att = d.attendance || {}, am = att.month || {};
+  h += '<div class="card" style="margin-top:14px"><h3 style="margin-bottom:8px">🗓 হাজিরা</h3>' +
+    "<p>আজকের অবস্থা: " + (att.today ? '<span class="tag">' + esc(gdAttStatusBn(att.today)) + "</span>" : '<span style="color:var(--muted)">আজকের হাজিরা এখনো নেওয়া হয়নি</span>') + "</p>" +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' +
+    '<span class="tag">এই মাসে উপস্থিত: ' + (am.present || 0) + " দিন</span>" +
+    '<span class="tag gold">দেরি: ' + (am.late || 0) + " দিন</span>" +
+    '<span class="tag" style="background:#fdecec;color:var(--red)">অনুপস্থিত: ' + (am.absent || 0) + " দিন</span>" +
+    '<span class="tag">মোট দিন: ' + (am.total || 0) + "</span>" +
+    "</div></div>";
+  /* (৪) পড়ার অগ্রগতি */
+  const lp = d.lesson_progress || [];
+  h += '<div class="card" style="margin-top:14px"><h3 style="margin-bottom:8px">📚 পড়ার অগ্রগতি</h3>' +
+    (lp.length ? '<div class="twrap"><table><thead><tr><th>তারিখ</th><th>বিষয়</th><th>অবস্থা</th></tr></thead><tbody>' +
+      lp.map(x => "<tr><td>" + esc(x.progress_date ? new Date(x.progress_date).toLocaleDateString("bn-BD") : "") + "</td><td>" + esc(x.subject || "") + "</td><td>" +
+        (x.status === "GOOD" ? "ভালো হয়েছে" : (x.status === "NONE" ? "হয়নি" : (x.percent === null || x.percent === undefined ? "—" : x.percent + "%"))) + "</td></tr>").join("") +
+      "</tbody></table></div>" : '<p style="color:var(--muted)">এখনো কোনো পড়ার রেকর্ড নেই।</p>') + "</div>";
+  /* (৫) ফি ও বকেয়া */
+  const fees = d.fees || [];
+  const totalDue = fees.reduce((a, f) => a + Math.max(0, Number(f.amount || 0) - Number(f.paid || 0)), 0);
+  const feeChip = st => st === "PAID" ? '<span class="tag">পরিশোধিত</span>' : (st === "PARTIAL" ? '<span class="tag gold">আংশিক</span>' : '<span class="tag" style="background:#fdecec;color:var(--red)">বকেয়া</span>');
+  h += '<div class="card" style="margin-top:14px"><h3 style="margin-bottom:8px">💰 ফি ও বকেয়া</h3>' +
+    (fees.length ? '<div class="twrap"><table><thead><tr><th>শিরোনাম</th><th>মোট টাকা</th><th>জমা</th><th>বকেয়া</th><th>অবস্থা</th></tr></thead><tbody>' +
+      fees.map(f => { const due = Math.max(0, Number(f.amount || 0) - Number(f.paid || 0));
+        return "<tr><td>" + esc(f.title || "") + (f.note ? '<div style="color:var(--muted);font-size:12.5px">' + esc(f.note) + "</div>" : "") + "</td><td>৳" + fmtNum(f.amount) + "</td><td>৳" + fmtNum(f.paid) + "</td><td>৳" + fmtNum(due) + "</td><td>" + feeChip(f.status) + "</td></tr>"; }).join("") +
+      '</tbody></table></div><p style="margin-top:8px;font-size:15px">মোট বকেয়া: <b style="color:var(--red)">৳' + fmtNum(totalDue) + "</b></p>"
+      : '<p style="color:var(--muted)">কোনো ফি রেকর্ড নেই।</p>') + "</div>";
+  /* (৬) নোটিশ */
+  h += '<div class="card" style="margin-top:14px"><h3 style="margin-bottom:8px">📢 প্রতিষ্ঠানের নোটিশ</h3><div id="gdNotices"><p class="loading">লোড হচ্ছে…</p></div></div>';
+  /* (৭) মতামত / অভিযোগ */
+  h += '<div class="card" style="margin-top:14px"><h3 style="margin-bottom:8px">✉️ মতামত / অভিযোগ পাঠান</h3>' +
+    '<div class="msg" id="gdSendMsg"></div>' +
+    '<form id="gdSendForm"><div class="fgrid">' +
+    '<div><label>আপনার নাম <span class="req">*</span></label><input id="gdSenderName" required maxlength="100"></div>' +
+    '<div class="full"><label>বার্তা <span class="req">*</span></label><textarea id="gdSenderText" required maxlength="1000" rows="3"></textarea></div>' +
+    '</div><p style="margin-top:10px"><button class="btn" type="submit" id="gdSendBtn">বার্তা পাঠান</button></p></form></div>';
+  box.innerHTML = h;
+  renderGuardianResult();
+  $("#gdSendForm").addEventListener("submit", sendGuardianMessage);
+}
+function gdExamCompute(ex){
+  const per = {}; let total = 0, pts = 0, cnt = 0, hasF = false;
+  (ex.marks || []).forEach(m => {
+    const full = m.full_marks ? Number(m.full_marks) : 100;
+    const obt = Number(m.marks_obtained);
+    if(isNaN(obt)) return;
+    const pct = full > 0 ? (obt / full) * 100 : obt;
+    const gp = gradeOf(pct);
+    per[m.subject] = { obtained: obt, full: full, grade: gp.g, point: gp.p };
+    total += obt; pts += gp.p; cnt++;
+    if(gp.g === "F") hasF = true;
+  });
+  if(!cnt) return null;
+  const gpa = hasF ? 0 : Math.min(5, Math.round((pts / cnt) * 100) / 100);
+  return { per: per, total: total, avg: Math.round((total / cnt) * 100) / 100, gpa: gpa, grade: hasF ? "F" : letterFromGpa(gpa), pass: !hasF };
+}
+function renderGuardianResult(){
+  const body = $("#gdResultBody"); if(!body || !gdData) return;
+  const results = gdData.results || [];
+  if(!results.length){ body.innerHTML = '<p style="color:var(--muted)">এখনো কোনো পরীক্ষার ফলাফল প্রকাশ হয়নি।</p>'; return; }
+  if(gdExamIdx >= results.length) gdExamIdx = 0;
+  const ex = results[gdExamIdx];
+  const c = gdExamCompute(ex);
+  let h = "";
+  if(results.length > 1){
+    h += '<div class="toolbar" style="margin-top:0"><label style="margin:0">পরীক্ষা:</label><select id="gdExamSel" style="width:auto">' +
+      results.map((x, i) => '<option value="' + i + '"' + (i === gdExamIdx ? " selected" : "") + ">" + esc(x.exam_name || "পরীক্ষা") + "</option>").join("") + "</select></div>";
+  } else {
+    h += '<p style="font-weight:700;margin-bottom:6px">পরীক্ষা: ' + esc(ex.exam_name || "—") + "</p>";
+  }
+  if(!c){ h += '<p style="color:var(--muted)">এই পরীক্ষার নম্বর এখনো দেওয়া হয়নি।</p>'; }
+  else{
+    h += '<div class="twrap"><table><thead><tr><th>বিষয়</th><th>পূর্ণ নম্বর</th><th>প্রাপ্ত নম্বর</th><th>গ্রেড পয়েন্ট</th><th>গ্রেড</th></tr></thead><tbody>' +
+      Object.keys(c.per).map(sub => { const p = c.per[sub];
+        return "<tr" + (p.grade === "F" ? ' style="color:var(--red)"' : "") + "><td>" + esc(sub) + "</td><td>" + fmtNum(p.full) + "</td><td>" + fmtNum(p.obtained) + "</td><td>" + p.point.toFixed(2) + "</td><td><b>" + esc(p.grade) + "</b></td></tr>"; }).join("") +
+      "</tbody></table></div>" +
+      '<p style="margin-top:10px;font-size:15px">মোট নম্বর: <b>' + fmtNum(c.total) + "</b> • গড়: <b>" + fmtNum(c.avg) + "</b> • জিপিএ: <b>" + c.gpa.toFixed(2) + "</b> • লেটার গ্রেড: <b>" + esc(c.grade) + "</b> • ফলাফল: <b>" + (c.pass ? "পাস" : "ফেল") + "</b></p>" +
+      '<div class="toolbar"><button type="button" class="btn small gold" id="gdMsPrintBtn">মার্কশিট প্রিন্ট / ডাউনলোড</button></div>' +
+      '<div id="gdMarksheet" style="display:none"></div>';
+  }
+  body.innerHTML = h;
+  const sel = $("#gdExamSel");
+  if(sel) sel.addEventListener("change", () => { gdExamIdx = Number(sel.value) || 0; renderGuardianResult(); });
+  const pb = $("#gdMsPrintBtn");
+  if(pb) pb.addEventListener("click", openGuardianMarksheet);
+}
+/* অভিভাবকের মার্কশিট — ওয়ার্কস্পেসের মার্কশিটের একই .ms- ডিজাইন ও printOnly() পথ;
+   মেধা অবস্থান/শ্রেণির সর্বোচ্চ এখানে দেখানো হয় না (সেটি শ্রেণির তথ্য, অভিভাবক RPC দেয় না)। */
+function openGuardianMarksheet(){
+  if(!gdData) return;
+  const results = gdData.results || [];
+  const ex = results[Math.min(gdExamIdx, results.length - 1)]; if(!ex) return;
+  const c = gdExamCompute(ex); if(!c) return;
+  const s = gdData.student || {}, inst = gdData.institution || {};
+  const wrap = $("#gdMarksheet"); if(!wrap) return;
+  const subjRows = Object.keys(c.per).map(sub => { const p = c.per[sub];
+    return "<tr" + (p.grade === "F" ? ' class="fail"' : "") + "><td>" + esc(sub) + '</td><td class="c">' + fmtNum(p.full) + '</td><td class="c">' + fmtNum(p.obtained) + '</td><td class="c">' + p.point.toFixed(2) + '</td><td class="c"><b>' + esc(p.grade) + "</b></td></tr>"; }).join("");
+  let addr = [inst.address, inst.upazila, inst.district].filter(Boolean).join(", ");
+  if(inst.division) addr += (addr ? " — " : "") + inst.division + (String(inst.division).indexOf("বিভাগ") < 0 ? " বিভাগ" : "");
+  const cell = (lb, vl, wide) => '<div class="ms-cell' + (wide ? " wide" : "") + '"><div class="lb">' + lb + '</div><div class="vl">' + esc(vl == null ? "" : vl) + "</div></div>";
+  let info = cell("শিক্ষার্থীর নাম", s.name_bn, true) + cell("আইডি", s.student_code);
+  if(s.class_name) info += cell("শ্রেণি", s.class_name);
+  if(s.branch) info += cell("শাখা", branchBn(s.branch));
+  if(s.father_name) info += cell("পিতার নাম", s.father_name);
+  if(s.mother_name) info += cell("মাতার নাম", s.mother_name);
+  const sumItem = (lb, vl) => '<div class="ms-sum"><div class="lb">' + lb + '</div><div class="vl">' + esc(vl) + "</div></div>";
+  const scaleRows = [["80–100", "A+", "5.00"], ["70–79", "A", "4.00"], ["60–69", "A-", "3.50"], ["50–59", "B", "3.00"], ["40–49", "C", "2.00"], ["33–39", "D", "1.00"], ["0–32", "F", "0.00"]].map(x => "<tr><td>" + x[0] + "</td><td>" + x[1] + "</td><td>" + x[2] + "</td></tr>").join("");
+  wrap.innerHTML =
+    '<div class="ms-sheet"><div class="ms-frame"><div class="ms-inner">' +
+    '<div class="ms-head">' +
+    (inst.logo_url ? '<div class="ms-logo"><img src="' + esc(inst.logo_url) + '" alt="" onerror="this.parentNode.style.display=\'none\'"></div>' : "") +
+    '<div class="ms-hmain"><div class="ms-iname">' + esc(inst.name_bn || "প্রতিষ্ঠান") + "</div>" +
+    (inst.name_en ? '<div class="ms-inameen">' + esc(inst.name_en) + "</div>" : "") +
+    (addr ? '<div class="ms-iaddr">' + esc(addr) + "</div>" : "") + "</div>" +
+    '<div class="ms-exambox"><div class="lb">পরীক্ষা</div><div class="vl">' + esc(ex.exam_name || "—") + '</div><div class="lb" style="margin-top:3px">শ্রেণি: ' + esc(s.class_name || "—") + "</div></div>" +
+    "</div>" +
+    '<div class="ms-title"><div class="ms-tname">মার্কশিট</div>' +
+    '<div class="ms-orn"><span class="ln"></span><span class="dm"></span><span class="ln"></span></div>' +
+    '<div class="ms-tsub">MARKSHEET</div></div>' +
+    '<div class="ms-info">' + info + "</div>" +
+    '<table class="ms-table"><thead><tr><th>বিষয়</th><th class="c">পূর্ণ নম্বর</th><th class="c">প্রাপ্ত নম্বর</th><th class="c">গ্রেড পয়েন্ট</th><th class="c">লেটার গ্রেড</th></tr></thead><tbody>' + subjRows + "</tbody></table>" +
+    '<div class="ms-mid"><div class="ms-scale"><div class="t">গ্রেডিং স্কেল (বাংলাদেশ)</div><table class="ms-scale-t"><thead><tr><th>নম্বর (%)</th><th>গ্রেড</th><th>পয়েন্ট</th></tr></thead><tbody>' + scaleRows + "</tbody></table></div>" +
+    '<div class="ms-summary">' +
+    sumItem("মোট নম্বর", fmtNum(c.total)) + sumItem("গড় নম্বর", fmtNum(c.avg)) + sumItem("জিপিএ (GPA)", c.gpa.toFixed(2)) +
+    sumItem("লেটার গ্রেড", c.grade) + sumItem("ফলাফল", c.pass ? "পাস" : "ফেল") +
+    "</div></div>" +
+    '<div class="ms-sigrow"><div class="ms-sigbox"><div class="ms-sigline">শ্রেণি শিক্ষকের স্বাক্ষর</div></div>' +
+    '<div class="ms-sigbox"><div class="ms-seal">প্রতিষ্ঠানের<br>সিল</div></div>' +
+    '<div class="ms-sigbox"><div class="ms-sigline">প্রধান শিক্ষক / প্রিন্সিপালের স্বাক্ষর</div></div></div>' +
+    '<div class="ms-foot">Powered by ONLINE ADMISSION • CREATED BY REDOWAN</div>' +
+    "</div></div></div>";
+  wrap.style.display = "block";
+  printOnly(wrap.querySelector(".ms-sheet") || wrap, "portrait");
+}
+async function loadGuardianNotices(instId){
+  const box = $("#gdNotices"); if(!box) return;
+  const r = await sb.rpc("list_institution_notices", { p_institution_id: instId });
+  if(!document.body.contains(box)) return;
+  if(r.error || !r.data || !r.data.length){ box.innerHTML = '<p style="color:var(--muted)">এখনো কোনো নোটিশ নেই।</p>'; return; }
+  box.innerHTML = r.data.map(n =>
+    '<div style="border-bottom:1px dashed var(--line);padding:7px 0"><b>' + esc(n.title) + '</b> <span style="color:var(--muted);font-size:12.5px">' + esc(n.notice_date ? new Date(n.notice_date).toLocaleDateString("bn-BD") : "") + "</span>" +
+    (n.body ? '<p style="font-size:14px;margin-top:2px">' + esc(n.body) + "</p>" : "") + "</div>").join("");
+}
+async function sendGuardianMessage(e){
+  e.preventDefault(); hideMsg("gdSendMsg");
+  if(!gdData || !gdData.institution) return;
+  const btn = $("#gdSendBtn"); btn.disabled = true; btn.textContent = "পাঠানো হচ্ছে…";
+  try{
+    const r = await sb.rpc("guardian_send_message", {
+      p_institution_id: gdData.institution.id,
+      p_student_code: $("#gdStudentCode").value.trim(),
+      p_guardian_mobile: $("#gdMobile").value.trim(),
+      p_guardian_name: $("#gdSenderName").value.trim(),
+      p_message: $("#gdSenderText").value.trim()
+    });
+    if(r.error){
+      if(gdRpcMissing(r.error)) showMsg("gdSendMsg", "info", "এই সুবিধাটি শীঘ্রই চালু হচ্ছে।");
+      else showMsg("gdSendMsg", "err", friendlyError(r.error));
+      return;
+    }
+    if(!r.data || !r.data.ok){ showMsg("gdSendMsg", "err", "বার্তা পাঠানো যায়নি — তথ্য যাচাই করে আবার চেষ্টা করুন।"); return; }
+    $("#gdSenderText").value = "";
+    showMsg("gdSendMsg", "ok", "আপনার বার্তা প্রতিষ্ঠানের কাছে পাঠানো হয়েছে। ধন্যবাদ।");
+  }catch(err){ showMsg("gdSendMsg", "err", friendlyError(err)); }
+  finally{ btn.disabled = false; btn.textContent = "বার্তা পাঠান"; }
+}
+
+/* ===== শিক্ষার্থীর ফি ও বকেয়া — ওয়ার্কস্পেস বিস্তারিত অংশে (Part 15) ===== */
+let cwFeesCache = [];
+async function loadCwStudentFees(s){
+  const box = $("#cwStuFees");
+  if(!box || !activeInstitution) return;
+  const r = await sb.from("fees").select("*").eq("institution_id", activeInstitution.id).eq("student_id", s.id).order("created_at", { ascending: false });
+  if(r.error){ box.innerHTML = '<h4 style="margin:0 0 4px">ফি ও বকেয়া</h4><p style="color:var(--muted);font-size:13.5px">ফি সুবিধা চালু করতে Part 15 SQL চালান (Supabase → SQL Editor) — তারপর এখানে ফি যোগ করা যাবে।</p>'; return; }
+  cwFeesCache = r.data || [];
+  renderCwStudentFees(s);
+}
+function renderCwStudentFees(s){
+  const box = $("#cwStuFees"); if(!box) return;
+  const totalDue = cwFeesCache.reduce((a, f) => a + Math.max(0, Number(f.amount || 0) - Number(f.paid || 0)), 0);
+  const chip = f => {
+    const st = Number(f.paid) >= Number(f.amount) ? "PAID" : (Number(f.paid) > 0 ? "PARTIAL" : "DUE");
+    return st === "PAID" ? '<span class="tag">পরিশোধিত</span>' : (st === "PARTIAL" ? '<span class="tag gold">আংশিক</span>' : '<span class="tag" style="background:#fdecec;color:var(--red)">বকেয়া</span>');
+  };
+  box.innerHTML = '<h4 style="margin:0 0 6px">ফি ও বকেয়া</h4>' +
+    (cwFeesCache.length ? '<div class="twrap"><table><thead><tr><th>শিরোনাম</th><th>মোট টাকা</th><th>জমা</th><th>বকেয়া</th><th>অবস্থা</th><th>পদক্ষেপ</th></tr></thead><tbody>' +
+      cwFeesCache.map(f => { const due = Math.max(0, Number(f.amount || 0) - Number(f.paid || 0));
+        return "<tr><td>" + esc(f.title) + (f.note ? '<div style="color:var(--muted);font-size:12.5px">' + esc(f.note) + "</div>" : "") + "</td><td>৳" + fmtNum(f.amount) + "</td><td>৳" + fmtNum(f.paid) + "</td><td>৳" + fmtNum(due) + "</td><td>" + chip(f) + '</td><td style="white-space:nowrap"><button type="button" class="btn small ghost" data-feeedit="' + f.id + '">জমা বদলান</button> <button type="button" class="btn small red" data-feedel="' + f.id + '">মুছুন</button></td></tr>'; }).join("") +
+      '</tbody></table></div><p style="margin-top:6px;font-size:14px">মোট বকেয়া: <b style="color:var(--red)">৳' + fmtNum(totalDue) + "</b></p>"
+      : '<p style="color:var(--muted);font-size:13.5px">এখনো কোনো ফি রেকর্ড নেই।</p>') +
+    '<form id="cwFeeForm" style="margin-top:10px"><div class="fgrid">' +
+    '<div><label>ফির শিরোনাম <span class="req">*</span></label><input id="cwFeeTitle" required placeholder="যেমন: জানুয়ারি মাসের বেতন"></div>' +
+    '<div><label>মোট টাকা <span class="req">*</span></label><input id="cwFeeAmount" required type="number" min="0" step="any"></div>' +
+    '<div><label>জমা টাকা</label><input id="cwFeePaid" type="number" min="0" step="any" value="0"></div>' +
+    '<div><label>নোট (ঐচ্ছিক)</label><input id="cwFeeNote"></div>' +
+    '</div><p style="margin-top:8px"><button class="btn small gold" type="submit">ফি যোগ করুন</button></p></form>';
+  $$("#cwStuFees button[data-feeedit]").forEach(b => b.addEventListener("click", async () => {
+    const f = cwFeesCache.find(x => x.id === b.getAttribute("data-feeedit")); if(!f) return;
+    const v = prompt("“" + f.title + "” — মোট জমার পরিমাণ লিখুন (৳):", String(f.paid === null || f.paid === undefined ? 0 : f.paid));
+    if(v === null) return;
+    const paid = Number(v);
+    if(isNaN(paid) || paid < 0){ showMsg("cwMsg", "err", "সঠিক টাকার পরিমাণ লিখুন।"); return; }
+    const r = await sb.from("fees").update({ paid: paid, updated_at: new Date().toISOString() }).eq("id", f.id).eq("institution_id", activeInstitution.id);
+    if(r.error) return showMsg("cwMsg", "err", friendlyError(r.error));
+    showMsg("cwMsg", "ok", "জমার পরিমাণ হালনাগাদ হয়েছে।");
+    loadCwStudentFees(s);
+  }));
+  $$("#cwStuFees button[data-feedel]").forEach(b => b.addEventListener("click", async () => {
+    const f = cwFeesCache.find(x => x.id === b.getAttribute("data-feedel")); if(!f) return;
+    if(!confirm("“" + f.title + "” ফি রেকর্ডটি মুছে ফেলবেন?")) return;
+    const r = await sb.from("fees").delete().eq("id", f.id).eq("institution_id", activeInstitution.id);
+    if(r.error) return showMsg("cwMsg", "err", friendlyError(r.error));
+    showMsg("cwMsg", "ok", "ফি রেকর্ড মুছে ফেলা হয়েছে।");
+    loadCwStudentFees(s);
+  }));
+  $("#cwFeeForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const title = $("#cwFeeTitle").value.trim();
+    const amount = Number($("#cwFeeAmount").value), paid = Number($("#cwFeePaid").value || 0);
+    if(!title || isNaN(amount) || amount < 0 || isNaN(paid) || paid < 0){ showMsg("cwMsg", "err", "শিরোনাম ও সঠিক টাকার পরিমাণ দিন।"); return; }
+    const r = await sb.from("fees").insert({
+      institution_id: activeInstitution.id, student_id: s.id,
+      title: title, amount: amount, paid: paid,
+      note: $("#cwFeeNote").value.trim() || null,
+      recorded_by: currentUser ? currentUser.id : null
+    });
+    if(r.error) return showMsg("cwMsg", "err", friendlyError(r.error));
+    showMsg("cwMsg", "ok", "ফি যোগ করা হয়েছে।");
+    loadCwStudentFees(s);
+  });
+}
+
+/* ===== অভিভাবকের বার্তা ইনবক্স — ড্যাশবোর্ডে (Part 15) ===== */
+let gdMsgCache = [], gdMsgStudents = {};
+function gdMsgStatusBn(st){ return st === "NEW" ? "নতুন" : (st === "READ" ? "পঠিত" : "সমাধান হয়েছে"); }
+function updateGdMsgBadge(){
+  const badge = $("#dashGdMsgCount"); if(!badge) return;
+  const n = gdMsgCache.filter(m => m.status === "NEW").length;
+  badge.textContent = n ? (n + "টি নতুন") : "";
+  badge.style.display = n ? "" : "none";
+}
+async function loadGuardianMessages(){
+  if(!activeInstitution) return;
+  hideMsg("dashGdMsgMsg");
+  const r = await sb.from("guardian_messages").select("*").eq("institution_id", activeInstitution.id).order("created_at", { ascending: false }).limit(200);
+  if(r.error){
+    $("#dashGdMsgList").innerHTML = "";
+    showMsg("dashGdMsgMsg", "info", "অভিভাবকের বার্তা চালু করতে Part 15 SQL চালান (Supabase → SQL Editor) — তারপর অভিভাবকদের বার্তা এখানে দেখা যাবে।");
+    return;
+  }
+  gdMsgCache = r.data || [];
+  const ids = [...new Set(gdMsgCache.map(m => m.student_id).filter(Boolean))];
+  gdMsgStudents = {};
+  if(ids.length){
+    const sr = await sb.from("students").select("id,name_bn,student_code").eq("institution_id", activeInstitution.id).in("id", ids);
+    if(!sr.error) (sr.data || []).forEach(x => { gdMsgStudents[x.id] = x; });
+  }
+  renderGuardianMessages();
+  updateGdMsgBadge();
+}
+function renderGuardianMessages(){
+  const box = $("#dashGdMsgList"); if(!box) return;
+  if(!gdMsgCache.length){ box.innerHTML = '<p class="loading">এখনো কোনো অভিভাবকের বার্তা আসেনি।</p>'; return; }
+  box.innerHTML = gdMsgCache.map(m => {
+    const st = m.student_id ? gdMsgStudents[m.student_id] : null;
+    return '<div class="card" style="margin-bottom:10px">' +
+      '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>' + esc(m.guardian_name || "অভিভাবক") + "</b>" +
+      '<span class="' + (m.status === "NEW" ? "pill gold" : "pill") + '">' + gdMsgStatusBn(m.status) + "</span></div>" +
+      '<div style="font-size:13px;color:var(--muted);margin-top:2px">মোবাইল: ' + esc(m.guardian_mobile || "—") +
+      (st ? " • শিক্ষার্থী: " + esc(st.name_bn) + " (" + esc(st.student_code) + ")" : "") +
+      " • " + esc(m.created_at ? new Date(m.created_at).toLocaleDateString("bn-BD") : "") + "</div>" +
+      '<p style="margin-top:6px;font-size:14.5px">' + esc(m.message || "") + "</p>" +
+      '<div class="toolbar" style="margin-top:8px">' +
+      (m.status === "NEW" ? '<button type="button" class="btn small" data-gdmact="READ" data-id="' + m.id + '">পঠিত করুন</button> ' : "") +
+      (m.status !== "RESOLVED" ? '<button type="button" class="btn small gold" data-gdmact="RESOLVED" data-id="' + m.id + '">সমাধান হয়েছে</button>' : '<button type="button" class="btn small ghost" data-gdmact="READ" data-id="' + m.id + '">আবার খুলুন</button>') +
+      "</div></div>";
+  }).join("");
+  $$("#dashGdMsgList button[data-gdmact]").forEach(b => b.addEventListener("click", async () => {
+    const r = await sb.from("guardian_messages").update({ status: b.getAttribute("data-gdmact") }).eq("id", b.getAttribute("data-id")).eq("institution_id", activeInstitution.id);
+    if(r.error) return showMsg("dashGdMsgMsg", "err", friendlyError(r.error));
+    loadGuardianMessages();
+  }));
+}
+$("#dashGdMsgBtn").addEventListener("click", async () => { if(toggleDashPanel("dashGdMessages")) await loadGuardianMessages(); });
 
 /* ===== Init ===== */
 (async function init(){
