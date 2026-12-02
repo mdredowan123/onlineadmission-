@@ -224,7 +224,7 @@ table.ms-scale-t{font-size:12px}
 .ms-foot{margin-top:16px;text-align:center;color:#a07d14;font-weight:700;font-size:12.5px}
 @media(max-width:640px){.ms-inner{padding:16px 12px 12px}.ms-head{flex-direction:column}.ms-info{grid-template-columns:1fr 1fr}.ms-mid{flex-direction:column}.ms-scale{width:auto}.ms-iname{font-size:24px}.ms-tname{font-size:28px}}
 @media print{.ms-sheet{width:100%;max-width:none;box-shadow:none;break-inside:avoid;page-break-inside:avoid}}
-@media print and (orientation:portrait){.ms-sheet{zoom:.85}}
+@media print and (orientation:portrait){.ms-sheet{zoom:.82}}
 /* ===== স্বীকৃতি সনদ (certificate — premium design) ===== */
 @page certLandscape{size:A4 landscape;margin:7mm}
 .cert-sheet{page:certLandscape;max-width:1000px;margin:0 auto;background:#fdfbf2;border:9px solid var(--green-dark);padding:5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -273,8 +273,8 @@ table.ms-scale-t{font-size:12px}
 .cert-sigorg{font-size:13px;color:var(--muted)}
 .cert-foot{margin-top:20px;text-align:center;color:#a07d14;font-weight:700;font-size:13px;letter-spacing:.3px}
 @media(max-width:640px){.cert-frame3{padding:22px 14px 16px}.cert-title{font-size:38px}.cert-name{font-size:26px}.cert-brand{font-size:21px}.cert-logobox{position:static;margin:0 auto 10px;width:fit-content}.cert-regbox{position:static;margin:0 auto 10px;width:fit-content}.cert-bottom{justify-content:center}}
-@media print{.cert-sheet{width:100%;max-width:1000px;aspect-ratio:297/210;break-inside:avoid;page-break-inside:avoid}}
-@media print and (orientation:portrait){.cert-sheet{zoom:.60}}
+@media print{.cert-sheet{width:100%;max-width:1000px;aspect-ratio:297/210;break-inside:avoid;page-break-inside:avoid}.cert-frame3{padding-top:22px;padding-bottom:14px}}
+@media print and (orientation:portrait){.cert-sheet{zoom:.52}}
 @media print and (orientation:landscape){.cert-sheet{zoom:.92}}
 @media print{.admit{break-inside:avoid;page-break-inside:avoid}.idc-card{break-inside:avoid;page-break-inside:avoid}}
 .branchbtns{display:flex;gap:10px;flex-wrap:wrap}
@@ -2897,6 +2897,13 @@ function printOnly(el, mode){
   if(clone.style && clone.style.display === "none") clone.style.display = "block";
   clone.querySelectorAll(".noprint").forEach(n => n.remove());
   content.appendChild(clone);
+  /* সাময়িক @page: প্রিন্টের সময় কাগজের সাইজ/দিক ঠিক করে দেয়; exitPrint()-এ সরিয়ে ফেলা হয়,
+     তাই সাধারণ ব্রাউজিং বা পরের ভিন্ন মোডের প্রিন্টে এটি থাকে না। */
+  const oldPs = document.getElementById("prPageStyle"); if(oldPs) oldPs.remove();
+  const ps = document.createElement("style");
+  ps.id = "prPageStyle";
+  ps.textContent = "@page{size:A4 " + (mode === "landscape" ? "landscape" : "portrait") + ";margin:6mm}";
+  document.head.appendChild(ps);
   document.body.classList.add("printing-now");
   window.scrollTo(0, 0);
   setTimeout(() => {
@@ -2909,6 +2916,7 @@ function printOnly(el, mode){
 }
 function exitPrint(){
   document.body.classList.remove("printing-now");
+  const ps = document.getElementById("prPageStyle"); if(ps) ps.remove();
   const content = $("#printRootContent"); if(content) content.innerHTML = "";
 }
 const _printBackBtn = $("#printBackBtn"); if(_printBackBtn) _printBackBtn.addEventListener("click", exitPrint);
