@@ -174,6 +174,31 @@ body.printing-now #printRoot{display:block!important}
 .idc-sign .sigline{width:124px;border-top:1.5px solid #44584f;padding-top:4px;font-size:11px;color:#5b6f66;font-weight:600}
 .idc-seal{width:56px;height:56px;border:2px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#96771f;font-size:13.5px;font-weight:800;flex:none}
 .idc-foot{text-align:center;font-size:11px;font-weight:800;color:#96771f;letter-spacing:.3px;margin-top:13px}
+/* আইডি কার্ডের প্রিন্ট-কমপ্যাক্ট রূপ: শুধু প্রিন্ট ক্লোনে (printOnly) এই ক্লাস বসে — পর্দার ডিজাইন বদলায় না।
+   স্বাভাবিক কার্ড ৩৪০×৭৬০–৮৮৮px; কমপ্যাক্টে উচ্চতা ~৫৮০–৬৯৫px হয়, তারপর মাপা zoom-এ আসল ID সাইজে (≤৫৬×৮৮mm) ছাপা হয়। */
+.idc-card.idc-compact .idc-in{padding:14px 18px 10px}
+.idc-card.idc-compact .idc-bismillah{font-size:15px;line-height:1.45}
+.idc-card.idc-compact .idc-crest{margin-top:7px}
+.idc-card.idc-compact .idc-logo{width:56px;height:56px}
+.idc-card.idc-compact .idc-star{width:20px;height:20px}
+.idc-card.idc-compact .idc-iname{font-size:17.5px;margin-top:8px}
+.idc-card.idc-compact .idc-ename{font-size:10px;margin-top:2px}
+.idc-card.idc-compact .idc-ribbon{margin-top:8px;font-size:12.5px;padding:6px 22px}
+.idc-card.idc-compact .idc-photo{width:100px;height:122px;margin-top:11px}
+.idc-card.idc-compact .idc-sname{font-size:19px;margin-top:9px}
+.idc-card.idc-compact .idc-div{margin:5px auto 7px}
+.idc-card.idc-compact .idc-row{padding:2.5px 0;font-size:12.5px}
+.idc-card.idc-compact .idc-signrow{margin-top:11px}
+.idc-card.idc-compact .idc-seal{width:44px;height:44px;font-size:12px}
+.idc-card.idc-compact .idc-foot{margin-top:7px;font-size:10.5px}
+/* আইডি কার্ড প্রিন্ট (mode "idcard"): A4 পোর্ট্রেটে আসল সাইজের টালি — ৩ কলাম × ৩ সারি = পৃষ্ঠায় সর্বোচ্চ ৯টি কার্ড (৫৬×৮৬mm ঘর, ৩mm ফাঁক)।
+   সারির উচ্চতা ৮৬mm রাখা হয়েছে যাতে পুরো টালি (৩×৮৬ + ২×৩ = ২৬৪mm) প্রিন্ট পাইপলাইনের বাড়তি মার্জিন খাওয়ার পরেও
+   এক A4 পৃষ্ঠায় ধরে (পরীক্ষায় ৮৮mm সারিতে তৃতীয় সারি পরের পৃষ্ঠায় চলে যাচ্ছিল)। কার্ডে পেজ-ভরাট zoom নেই;
+   আসল সাইজের zoom printOnly JS-এ মেপে ইনলাইনে বসানো হয়। */
+@media print{
+  body.printing-now #printRootContent.pr-idcard .idc-grid{display:grid;grid-template-columns:repeat(3,56mm);grid-auto-rows:86mm;gap:3mm;justify-content:start;align-content:start;margin:0}
+  body.printing-now #printRootContent.pr-idcard .idc-card{max-width:none;box-shadow:none;justify-self:center;align-self:start}
+}
 /* ===== মার্কশিট (premium design) ===== */
 @page msPortrait{size:A4 portrait;margin:9mm}
 .ms-sheet{page:msPortrait;max-width:840px;margin:0 auto;background:#fdfbf2;border:8px solid var(--green-dark);padding:4px;box-shadow:0 4px 22px rgba(8,76,55,.13);-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -225,6 +250,18 @@ table.ms-scale-t{font-size:12px}
 @media(max-width:640px){.ms-inner{padding:16px 12px 12px}.ms-head{flex-direction:column}.ms-info{grid-template-columns:1fr 1fr}.ms-mid{flex-direction:column}.ms-scale{width:auto}.ms-iname{font-size:24px}.ms-tname{font-size:28px}}
 @media print{.ms-sheet{width:100%;max-width:none;box-shadow:none;break-inside:avoid;page-break-inside:avoid}}
 @media print and (orientation:portrait){.ms-sheet{zoom:.82}}
+/* মার্কশিটের কমপ্যাক্ট ধাপ: বিষয় বেশি হলে (>৮) শুধু প্রিন্ট ক্লোনে এই ক্লাস বসে (printOnly) — পর্দার ডিজাইন বদলায় না।
+   এর সঙ্গে মাপা shrink-to-fit zoom মিলে মার্কশিট সবসময় ঠিক এক পৃষ্ঠায় থাকে। */
+.ms-sheet.ms-compact .ms-inner{padding:16px 20px 12px}
+.ms-sheet.ms-compact .ms-title{margin-top:8px}
+.ms-sheet.ms-compact .ms-info{margin-top:10px}
+.ms-sheet.ms-compact table.ms-table{margin-top:10px;font-size:13px}
+.ms-sheet.ms-compact .ms-table th{padding:5px 8px}
+.ms-sheet.ms-compact .ms-table td{padding:4px 8px}
+.ms-sheet.ms-compact .ms-mid{margin-top:10px}
+.ms-sheet.ms-compact .ms-sigrow{margin-top:18px}
+.ms-sheet.ms-compact .ms-sigline{margin-top:24px}
+.ms-sheet.ms-compact .ms-foot{margin-top:10px}
 /* ===== স্বীকৃতি সনদ (certificate — premium design) ===== */
 @page certLandscape{size:A4 landscape;margin:7mm}
 .cert-sheet{page:certLandscape;max-width:1000px;margin:0 auto;background:#fdfbf2;border:9px solid var(--green-dark);padding:5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -2750,7 +2787,7 @@ function showCwIdCards(list){
     '<button type="button" class="btn small ghost" id="cwIdCloseBtn">বন্ধ করুন</button></div>' +
     '<div class="idc-grid">' + list.map(idCardHtml).join("") + "</div>";
   box.style.display = "block";
-  $("#cwIdPrintBtn").addEventListener("click", () => printOnly(box.querySelector(".idc-grid") || box, "portrait"));
+  $("#cwIdPrintBtn").addEventListener("click", () => printOnly(box.querySelector(".idc-grid") || box, "idcard"));
   $("#cwIdCloseBtn").addEventListener("click", () => { box.style.display = "none"; box.innerHTML = ""; });
   box.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -3573,11 +3610,48 @@ function openCwMarksheet(studentId){
 /* ===== প্রিন্ট ভিউ: printOnly(el) — el-এর ক্লোন #printRoot-এ বসিয়ে body.printing-now দিয়ে বাকি পুরো পেজ লুকানো হয়।
    Android-এর প্রিন্ট রেন্ডারিং দেরিতে (async) হয় বলে এখানে কোনো টাইমআউট/afterprint-এ অবস্থা বদলানো হয় না —
    প্রিন্ট ভিউ থেকে বের হওয়া যায় শুধু "← ফিরে যান" বোতামে (exitPrint) চাপ দিয়ে। ===== */
+/* মার্কশিটের মাপা shrink-to-fit: ক্লোনকে A4 পোর্ট্রেটের ছাপার-যোগ্য প্রস্থে (নামযুক্ত @page msPortrait-এর
+   ৯mm মার্জিন ধরে সবচেয়ে সতর্ক হিসাব: ২১০−২×৯ = ১৯২mm) সাজিয়ে আসল উচ্চতা মাপা হয়, তারপর
+   zoom = min(০.৮২, ছাপার-যোগ্য উচ্চতা ÷ মাপা উচ্চতা) — ফলে বিষয় যতই হোক, মার্কশিট সবসময় ঠিক এক পৃষ্ঠায় থাকে।
+   বিষয় >৮ হলে আগে ms-compact ধাপ; তাতেও zoom ০.৪৫-এর নিচে নামলে compact যোগ করে আবার মাপা হয় (মেঝে ০.৪৫)। */
+function fitMarksheetToPage(content, sheet){
+  content.classList.add("pr-ms");
+  content.style.width = "192mm";
+  if(sheet.querySelectorAll(".ms-table tbody tr").length > 8) sheet.classList.add("ms-compact");
+  /* ছাপার-যোগ্য উচ্চতা ইচ্ছে করে সতর্ক ধরা হয়েছে (২৯৭ − ৩৬ = ২৬১mm): নামযুক্ত @page-এর মার্জিনের সঙ্গে
+     প্রিন্ট পাইপলাইনের নিজস্ব মার্জিন যোগ হয়ে কার্যকর জায়গা কমে যায় — পরীক্ষায় দেখা গেছে zoom ০.৮০-তেও
+     ফুটার পরের পৃষ্ঠায় চলে যায়, ০.৭৮-এ থাকে না। এই বাড়তি হেডরুমেই এক-পৃষ্ঠা নিশ্চিত হয়। */
+  const printableH = (297 - 36) * 96 / 25.4;
+  let z = Math.min(0.82, (printableH / sheet.offsetHeight) * 0.99);
+  if(z < 0.45 && !sheet.classList.contains("ms-compact")){
+    sheet.classList.add("ms-compact");
+    z = Math.min(0.82, (printableH / sheet.offsetHeight) * 0.99);
+  }
+  sheet.style.zoom = Math.max(z, 0.45);
+}
+/* আইডি কার্ডের আসল-সাইজ ফিট: প্রতিটি কার্ডে প্রিন্ট-কমপ্যাক্ট ক্লাস বসিয়ে সবচেয়ে লম্বা কার্ডের উচ্চতা মাপা হয়,
+   তারপর একই zoom সবার গায়ে: zoom = min(৫৬mm ÷ কার্ডের প্রস্থ, ৮৬mm ÷ সর্বোচ্চ উচ্চতা) — কার্ড কখনো ৫৬×৮৬mm ঘর ছাড়ায় না,
+   পেজ-ভরাট বড় হয় না। টালির গ্রিড (৩×৩) প্রিন্ট CSS-এ (.pr-idcard)। */
+function fitIdCardsToPage(content, clone){
+  content.classList.add("pr-idcard");
+  const cards = clone.classList && clone.classList.contains("idc-card") ? [clone] : Array.prototype.slice.call(clone.querySelectorAll(".idc-card"));
+  if(!cards.length) return;
+  cards.forEach(c => c.classList.add("idc-compact"));
+  const PXMM = 96 / 25.4;
+  const w = cards[0].offsetWidth || 340;
+  let maxH = 0;
+  cards.forEach(c => { if(c.offsetHeight > maxH) maxH = c.offsetHeight; });
+  if(!maxH) return;
+  const z = Math.max(Math.min(56 * PXMM / w, 86 * PXMM / maxH), 0.30);
+  cards.forEach(c => { c.style.zoom = z; });
+}
 function printOnly(el, mode){
   if(!el) return;
   const content = $("#printRootContent");
   if(!content){ window.print(); return; }
   content.innerHTML = "";
+  content.className = "";
+  content.style.width = "";
   const clone = el.cloneNode(true);
   clone.removeAttribute("id");
   if(clone.style && clone.style.display === "none") clone.style.display = "block";
@@ -3592,9 +3666,15 @@ function printOnly(el, mode){
   document.head.appendChild(ps);
   document.body.classList.add("printing-now");
   window.scrollTo(0, 0);
+  if(mode === "idcard") fitIdCardsToPage(content, clone);
+  else if(mode !== "landscape"){
+    const sheet = clone.classList && clone.classList.contains("ms-sheet") ? clone : clone.querySelector(".ms-sheet");
+    if(sheet) fitMarksheetToPage(content, sheet);
+  }
   setTimeout(() => {
+    const bridgeMode = mode === "landscape" ? "landscape" : "portrait";
     if(window.AndroidPrint && typeof window.AndroidPrint.print === "function"){
-      try{ window.AndroidPrint.print(mode || "portrait"); }
+      try{ window.AndroidPrint.print(bridgeMode); }
       catch(e){ try{ window.AndroidPrint.print(); }catch(e2){ window.print(); } }
     }
     else window.print();
@@ -3603,7 +3683,8 @@ function printOnly(el, mode){
 function exitPrint(){
   document.body.classList.remove("printing-now");
   const ps = document.getElementById("prPageStyle"); if(ps) ps.remove();
-  const content = $("#printRootContent"); if(content) content.innerHTML = "";
+  const content = $("#printRootContent");
+  if(content){ content.innerHTML = ""; content.className = ""; content.style.width = ""; }
 }
 const _printBackBtn = $("#printBackBtn"); if(_printBackBtn) _printBackBtn.addEventListener("click", exitPrint);
 function cwPrint(el, mode){ printOnly(el, mode); }
