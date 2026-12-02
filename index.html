@@ -31,6 +31,14 @@ main{max-width:1120px;margin:0 auto;padding:22px 16px 40px;min-height:62vh}
 .badge.gold{background:var(--gold);color:#2c2100}
 .hero .cta{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
 .creator-badge{display:inline-block;margin-top:20px;padding:9px 22px;border:2px solid var(--gold);border-radius:999px;background:rgba(0,0,0,.28);color:#ffe98a;font-weight:800;font-size:16px;letter-spacing:3px;position:relative;z-index:1;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.inst-banner{background:linear-gradient(135deg,var(--green-dark),var(--green) 60%,#0f8663);color:#fff;border-radius:20px;padding:26px 28px;position:relative;overflow:hidden;display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:14px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.inst-banner:after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(201,162,39,.25)}
+.inst-banner img{width:84px;height:84px;object-fit:contain;background:#fff;border-radius:16px;padding:6px;position:relative;z-index:1;flex:none}
+.inst-logo-ph{width:84px;height:84px;border-radius:16px;background:linear-gradient(135deg,var(--gold),#e8cd6b);color:#3a2c00;font-weight:800;font-size:30px;align-items:center;justify-content:center;position:relative;z-index:1;flex:none}
+.inst-banner-name{font-size:30px;font-weight:800;line-height:1.3}
+.inst-banner-en{font-size:16px;color:#ffe98a;margin-top:2px}
+.inst-banner-meta{margin-top:6px;color:#dff5ea;font-size:14px}
+@media(max-width:640px){.inst-banner{padding:20px}.inst-banner-name{font-size:23px}.inst-banner img,.inst-logo-ph{width:64px;height:64px}}
 .btn{display:inline-block;border:none;cursor:pointer;border-radius:10px;padding:11px 20px;font-size:15px;font-weight:700;font-family:inherit;background:var(--green);color:#fff}
 .btn:hover{background:var(--green-dark)}
 .btn.gold{background:var(--gold);color:#2c2100}.btn.gold:hover{background:#dcb63e}
@@ -403,12 +411,28 @@ footer{background:var(--green-dark);color:#cfe8dc;margin-top:10px}
       <p>আপনার অ্যাকাউন্ট এখনো কোনো অনুমোদিত প্রতিষ্ঠানের সদস্য নয়। প্রতিষ্ঠান অনুমোদনের পর Owner/Admin আপনাকে যুক্ত করলে এখানে ড্যাশবোর্ড দেখা যাবে।</p>
     </div>
     <div id="dashBody" style="display:none">
+      <div id="dashInstBanner" class="inst-banner" style="display:none">
+        <img id="dashInstLogo" alt="" style="display:none">
+        <span id="dashInstLogoPh" class="inst-logo-ph" style="display:none">OA</span>
+        <div style="position:relative;z-index:1;min-width:0">
+          <div id="dashInstName" class="inst-banner-name"></div>
+          <div id="dashInstNameEn" class="inst-banner-en"></div>
+          <div id="dashInstMeta" class="inst-banner-meta"></div>
+        </div>
+      </div>
+      <div class="card" id="dashCertStrip" style="display:none;margin-bottom:14px;border-left:5px solid var(--gold);align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div style="font-size:15.5px">স্বীকৃতি নম্বর: <b id="dashCertNo" style="color:var(--green-dark)">—</b>
+          <div style="font-size:13px;color:var(--muted);margin-top:2px">এই প্ল্যাটফর্ম থেকে প্রাপ্ত আপনার প্রতিষ্ঠানের স্বীকৃতি পত্র — যেকোনো সময় এখান থেকে ডাউনলোড করতে পারবেন।</div>
+        </div>
+        <button class="btn gold" type="button" id="dashCertStripBtn">স্বীকৃতি পত্র (সনদ) দেখুন / ডাউনলোড</button>
+      </div>
       <div class="card" style="margin-bottom:14px">
         <h3 style="margin-bottom:8px">শাখা বেছে নিন</h3>
         <div class="branchbtns">
           <button class="btn gold" type="button" id="dashBranchAll">সব</button>
           <button class="btn ghost" type="button" id="dashBranchBoys">বালক শাখা</button>
           <button class="btn ghost" type="button" id="dashBranchGirls">বালিকা শাখা</button>
+          <button class="btn ghost" type="button" id="dashBranchBoth">বালক-বালিকা উভয়</button>
         </div>
         <p id="dashBranchHint" style="display:none;color:var(--muted);font-size:13px;margin-top:8px">শাখা নির্ধারণ করা হয়নি এমন শ্রেণি শুধু “সব” বেছে নিলে দেখা যাবে। শ্রেণি যোগ/সম্পাদনার সময় শাখা ঠিক করে দিলে তা নিজ নিজ শাখায় দেখা যাবে।</p>
       </div>
@@ -416,7 +440,6 @@ footer{background:var(--green-dark);color:#cfe8dc;margin-top:10px}
       <div class="toolbar" style="margin-top:0">
         <button class="btn" type="button" id="dashAllStudentsBtn">সকল শিক্ষার্থী</button>
         <button class="btn" type="button" id="dashTeachersBtn">সকল শিক্ষক</button>
-        <button class="btn gold" type="button" id="dashCertBtn">আমার সনদ</button>
         <span id="dashLogoWrap" style="display:none;align-items:center;gap:8px">
           <label style="margin:0" for="dashLogoFile">প্রতিষ্ঠানের লোগো:</label>
           <input type="file" id="dashLogoFile" accept="image/*" style="width:auto;max-width:230px">
@@ -503,6 +526,7 @@ footer{background:var(--green-dark);color:#cfe8dc;margin-top:10px}
           <option value="">সাধারণ (কোনো শাখা নয়)</option>
           <option value="BOYS">বালক শাখা</option>
           <option value="GIRLS">বালিকা শাখা</option>
+          <option value="BOTH">বালক-বালিকা উভয় শাখা</option>
         </select>
         <button class="btn small" type="submit" id="classFormBtn">শ্রেণি যোগ করুন</button>
         <button class="btn small ghost" type="button" id="classFormCancel" style="display:none">বাতিল</button>
@@ -795,7 +819,7 @@ function instCard(i){
     '<p style="margin-top:10px"><a class="btn small" href="?admit=' + i.id + '#/admission">ভর্তি ফর্ম</a></p>' +
     brandFoot(i.name_bn) + "</article>";
 }
-function branchBn(b){ return b === "BOYS" ? "বালক শাখা" : (b === "GIRLS" ? "বালিকা শাখা" : ""); }
+function branchBn(b){ return b === "BOYS" ? "বালক শাখা" : (b === "GIRLS" ? "বালিকা শাখা" : (b === "BOTH" ? "বালক-বালিকা উভয় শাখা" : "")); }
 /* সরাসরি ছবি আপলোড: ফাইল → সর্বোচ্চ ৪৮০px, JPEG data URL (ডাটাবেসে সংরক্ষণের জন্য হালকা) */
 function compressImageToDataUrl(file, cb){
   if(!file){ cb(null); return; }
@@ -1431,8 +1455,28 @@ async function renderDashboard(){
   if(cwInstId && cwInstId !== inst.id) closeClassWorkspace(true);
   const mm = myMemberships.find(x => x.institution_id === inst.id);
   $("#myRole").textContent = "ভূমিকা: " + (mm ? mm.role : "—");
+  /* প্রতিষ্ঠানের নাম ব্যানার + স্বীকৃতি স্ট্রিপ */
+  const bnEl = $("#dashInstBanner");
+  if(bnEl){
+    bnEl.style.display = "flex";
+    if(inst.primary_color) bnEl.style.background = inst.primary_color; else bnEl.style.background = "";
+    const lg = $("#dashInstLogo"), ph = $("#dashInstLogoPh");
+    if(inst.logo_url){
+      lg.src = inst.logo_url; lg.style.display = "block"; ph.style.display = "none";
+      lg.onerror = () => { lg.style.display = "none"; ph.style.display = "flex"; };
+    } else { lg.style.display = "none"; ph.style.display = "flex"; }
+    $("#dashInstName").textContent = inst.name_bn || "";
+    const enEl = $("#dashInstNameEn");
+    enEl.textContent = inst.name_en || ""; enEl.style.display = inst.name_en ? "" : "none";
+    $("#dashInstMeta").textContent = [inst.type, inst.upazila, inst.district].filter(Boolean).join(" • ");
+    const strip = $("#dashCertStrip");
+    if(strip){
+      strip.style.display = "flex";
+      $("#dashCertNo").textContent = inst.registration_no ? inst.registration_no : "এখনো তৈরি হয়নি";
+    }
+  }
   /* শাখা ফিল্টার বোতামের অবস্থা */
-  [["#dashBranchAll", ""], ["#dashBranchBoys", "BOYS"], ["#dashBranchGirls", "GIRLS"]].forEach(pair => {
+  [["#dashBranchAll", ""], ["#dashBranchBoys", "BOYS"], ["#dashBranchGirls", "GIRLS"], ["#dashBranchBoth", "BOTH"]].forEach(pair => {
     const b = $(pair[0]); if(b) b.className = "btn " + (dashBranch === pair[1] ? "gold" : "ghost");
   });
   const bhint = $("#dashBranchHint"); if(bhint) bhint.style.display = dashBranch ? "block" : "none";
@@ -1463,14 +1507,16 @@ async function renderDashboard(){
     : '<tr><td colspan="6">কোনো ভর্তি আবেদন নেই।</td></tr>';
   $$("#dashAppsTable button[data-dact]").forEach(b => b.addEventListener("click", () => dashAppAction(b.getAttribute("data-dact"), b.getAttribute("data-id"), apps.data || [])));
 
-  const studs = await sb.from("students").select("*").eq("institution_id", inst.id).order("created_at", { ascending: false }).limit(50);
-  $("#dashStudentsTable").innerHTML = (!studs.error && studs.data && studs.data.length) ? studs.data.map(s =>
-    "<tr><td><b>" + esc(s.student_code) + "</b></td><td>" + esc(s.name_bn) + "</td><td>" + esc(s.guardian_mobile || "—") + "</td><td>" + (s.is_active ? "সক্রিয়" : "নিষ্ক্রিয়") + "</td></tr>").join("")
-    : '<tr><td colspan="4">এখনো কোনো শিক্ষার্থী নেই।</td></tr>';
-
   const cls = await sb.from("classes").select("*").eq("institution_id", inst.id).order("sort_order");
   const allCls = (!cls.error && cls.data) ? cls.data : [];
   const visCls = dashBranch ? allCls.filter(c => c.branch === dashBranch) : allCls;
+  const clsBranchOf = {}; allCls.forEach(c => { clsBranchOf[c.id] = c.branch; });
+
+  const studs = await sb.from("students").select("*").eq("institution_id", inst.id).order("created_at", { ascending: false }).limit(50);
+  const visStuds = (!studs.error && studs.data) ? studs.data.filter(s => !dashBranch || clsBranchOf[s.class_id] === dashBranch) : [];
+  $("#dashStudentsTable").innerHTML = visStuds.length ? visStuds.map(s =>
+    "<tr><td><b>" + esc(s.student_code) + "</b></td><td>" + esc(s.name_bn) + "</td><td>" + esc(s.guardian_mobile || "—") + "</td><td>" + (s.is_active ? "সক্রিয়" : "নিষ্ক্রিয়") + "</td></tr>").join("")
+    : '<tr><td colspan="4">' + (dashBranch ? "এই শাখায় কোনো শিক্ষার্থী নেই।" : "এখনো কোনো শিক্ষার্থী নেই।") + "</td></tr>";
   $("#classList").innerHTML = visCls.length ? visCls.map(c =>
     '<div class="card" data-cwopen="' + c.id + '" data-cwname="' + esc(c.name) + '" data-cwbranch="' + esc(c.branch || "") + '" style="cursor:pointer" title="এই শ্রেণির ওয়ার্কস্পেস খুলুন"><h3>' + esc(c.name) + "</h3>" +
     (c.branch ? '<p style="margin-top:4px"><span class="tag gold">' + esc(branchBn(c.branch)) + "</span></p>" : "") +
@@ -1489,7 +1535,7 @@ async function renderDashboard(){
     f.scrollIntoView({ behavior: "smooth", block: "center" });
   }));
 
-  fillAttClasses(allCls);
+  fillAttClasses(visCls);
   if(attInstId !== inst.id){
     attInstId = inst.id; attRows = [];
     $("#attTable").innerHTML = '<tr><td colspan="3">তারিখ ও শ্রেণি বেছে লোড করুন।</td></tr>';
@@ -2662,6 +2708,7 @@ function setDashBranch(b){ dashBranch = b; renderDashboard(); }
 $("#dashBranchAll").addEventListener("click", () => setDashBranch(""));
 $("#dashBranchBoys").addEventListener("click", () => setDashBranch("BOYS"));
 $("#dashBranchGirls").addEventListener("click", () => setDashBranch("GIRLS"));
+$("#dashBranchBoth").addEventListener("click", () => setDashBranch("BOTH"));
 $("#dashAdmLinkCopy").addEventListener("click", async () => {
   const t = $("#dashAdmLink").textContent;
   try{ await navigator.clipboard.writeText(t); showMsg("dashToolsMsg", "ok", "ভর্তি লিংক কপি হয়েছে।"); }
@@ -2696,7 +2743,11 @@ function toggleDashPanel(id){
 }
 $("#dashAllStudentsBtn").addEventListener("click", async () => { if(toggleDashPanel("dashAllStudents")) await loadAllStudents(); });
 $("#dashTeachersBtn").addEventListener("click", async () => { if(toggleDashPanel("dashTeachers")) await loadTeachers(); });
-$("#dashCertBtn").addEventListener("click", () => { if(toggleDashPanel("dashCertificate")) renderCertificate(); });
+$("#dashCertStripBtn").addEventListener("click", () => {
+  const box = $("#dashCertificate");
+  if(box && box.style.display === "none"){ if(toggleDashPanel("dashCertificate")) renderCertificate(); }
+  if(box) box.scrollIntoView({ behavior: "smooth", block: "start" });
+});
 
 /* ----- সকল শিক্ষার্থী ----- */
 let allStudentsCache = [], allStudentsClasses = {};
