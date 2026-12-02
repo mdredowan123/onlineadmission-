@@ -3625,13 +3625,16 @@ async function generateCwResult(){
     .in("student_id", cwStudents.map(s => s.id)).order("created_at");
   if(m.error) return showMsg("cwResMsg", "err", friendlyError(m.error));
   let mrows = (m.data || []).filter(r => r.obtained !== null && r.obtained !== undefined);
-  if(!mrows.length) return showMsg("cwResMsg", "info", "এই পরীক্ষার জন্য এখনো কোনো নম্বর দেওয়া হয়নি। আগে “নম্বর” ট্যাবে গিয়ে নম্বর দিন, তারপর রেজাল্ট তৈরি করুন।");
   if(!cwSubjectsLoaded) await loadCwSubjects();
   /* বন্ধ (inactive) করে রাখা বিষয়ের নম্বর রেজাল্টে ধরা হবে না */
   const inactiveNames = cwSubjects.filter(s => s.id && s.is_active === false).map(s => s.name);
   if(inactiveNames.length) mrows = mrows.filter(r => inactiveNames.indexOf(r.subject) < 0);
-  if(!mrows.length) return showMsg("cwResMsg", "info", "এই পরীক্ষার জন্য সক্রিয় বিষয়ে এখনো কোনো নম্বর দেওয়া হয়নি।");
+  /* শ্রেণির সক্রিয় বিষয় (subjects টেবিল): কোনো শিক্ষার্থীরই নম্বর না থাকলেও বিষয়টি
+     তালিকায় থাকবে — ওই বিষয়ে নম্বরহীন শিক্ষার্থী অনুপস্থিত (✗/F) হিসেবে গণ্য হবে */
+  const activeTableSubjects = cwSubjects.filter(s => s.id && s.is_active !== false).map(s => s.name);
+  if(!mrows.length && !activeTableSubjects.length) return showMsg("cwResMsg", "info", "এই পরীক্ষার জন্য এখনো কোনো নম্বর দেওয়া হয়নি। আগে “নম্বর” ট্যাবে গিয়ে নম্বর দিন, তারপর রেজাল্ট তৈরি করুন।");
   const subjects = [];
+  activeTableSubjects.forEach(n => { if(subjects.indexOf(n) < 0) subjects.push(n); });
   mrows.forEach(r => { if(subjects.indexOf(r.subject) < 0) subjects.push(r.subject); });
   /* বিষয়ের কলামের ক্রম: সংরক্ষিত বিষয়-তালিকার (subjects টেবিল) ক্রম অনুযায়ী; না থাকলে আগের আচরণ */
   if(cwSubjects.length){
@@ -4352,13 +4355,14 @@ function renderPublicResult(){
     h += '<div style="padding:16px">' +
       '<div class="twrap"><table><thead><tr><th>বিষয়</th><th>পূর্ণ নম্বর</th><th>প্রাপ্ত নম্বর</th><th>গ্রেড পয়েন্ট</th><th>গ্রেড</th></tr></thead><tbody>' +
       Object.keys(c.per).map(sub => { const p = c.per[sub];
+        if(p.absent) return '<tr style="color:var(--red)"><td>' + esc(sub) + "</td><td>" + fmtNum(p.full) + '</td><td><span class="absx" title="অনুপস্থিত">✗</span></td><td>0.00</td><td><b>F</b> <span style="font-size:12px">(অনুপস্থিত)</span></td></tr>';
         return "<tr" + (p.grade === "F" ? ' style="color:var(--red)"' : "") + "><td>" + esc(sub) + "</td><td>" + fmtNum(p.full) + "</td><td>" + fmtNum(p.obtained) + "</td><td>" + p.point.toFixed(2) + "</td><td><b>" + esc(p.grade) + "</b></td></tr>"; }).join("") +
       "</tbody></table></div>" +
       '<div style="display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;margin-top:14px;background:#f4faf6;border:1.5px solid var(--line);border-radius:12px;padding:12px 16px">' +
       "<span>মোট নম্বর: <b>" + fmtNum(c.total) + "</b></span>" +
       "<span>গড়: <b>" + fmtNum(c.avg) + "</b></span>" +
       "<span>লেটার গ্রেড: <b>" + esc(c.grade) + "</b></span>" +
-      "<span>ফলাফল: <b>" + (c.pass ? "পাস" : "ফেল") + "</b></span>" +
+      "<span>ফলাফল: <b>" + (c.pass ? "পাস" : (c.hasAbsent ? "ফেল (অনুপস্থিত)" : "ফেল")) + "</b></span>" +
       (d.position ? "<span>মেধা অবস্থান: <b>" + d.position + "</b>" + (d.result_student_count ? " (" + d.result_student_count + " জনের মধ্যে)" : "") + "</span>" : "") +
       '<span style="margin-left:auto;text-align:center"><span style="font-size:22px;font-weight:800;color:var(--green-dark)">' + c.gpa.toFixed(2) + '</span><br><span style="font-size:12px;color:var(--muted)">জিপিএ (GPA)</span></span></div>' +
       '<div class="toolbar"><button type="button" class="btn small gold" id="prMsPrintBtn">🖨 মার্কশিট প্রিন্ট / ডাউনলোড</button></div>' +
@@ -4377,6 +4381,7 @@ function openPublicMarksheet(){
   const c = gdExamCompute({ marks: d.marks || [] }); if(!c) return;
   const wrap = $("#prMarksheet"); if(!wrap) return;
   const subjRows = Object.keys(c.per).map(sub => { const p = c.per[sub];
+    if(p.absent) return '<tr class="abs"><td>' + esc(sub) + '</td><td class="c">' + fmtNum(p.full) + '</td><td class="c"><span class="ms-abs">✗</span></td><td class="c">—</td><td class="c"><span class="ms-abs-t">✗ অনুপস্থিত</span></td></tr>';
     return "<tr" + (p.grade === "F" ? ' class="fail"' : "") + "><td>" + esc(sub) + '</td><td class="c">' + fmtNum(p.full) + '</td><td class="c">' + fmtNum(p.obtained) + '</td><td class="c">' + p.point.toFixed(2) + '</td><td class="c"><b>' + esc(p.grade) + "</b></td></tr>"; }).join("");
   let addr = [inst.address, inst.upazila, inst.district].filter(Boolean).join(", ");
   if(inst.division) addr += (addr ? " — " : "") + inst.division + (String(inst.division).indexOf("বিভাগ") < 0 ? " বিভাগ" : "");
@@ -4408,7 +4413,7 @@ function openPublicMarksheet(){
     '<div class="ms-mid">' +
     '<div class="ms-summary">' +
     sumItem("মোট নম্বর", fmtNum(c.total)) + sumItem("গড় নম্বর", fmtNum(c.avg)) + sumItem("জিপিএ (GPA)", c.gpa.toFixed(2)) +
-    sumItem("লেটার গ্রেড", c.grade) + sumItem("ফলাফল", c.pass ? "পাস" : "ফেল") +
+    sumItem("লেটার গ্রেড", c.grade) + sumItem("ফলাফল", c.pass ? "পাস" : (c.hasAbsent ? "ফেল (অনুপস্থিত)" : "ফেল")) +
     (d.position ? sumItem("মেধা অবস্থান", String(d.position) + (d.result_student_count ? " / " + d.result_student_count : "")) : "") +
     "</div></div>" +
     '<div class="ms-sigrow"><div class="ms-sigbox"><div class="ms-sigline">শ্রেণি শিক্ষকের স্বাক্ষর</div></div>' +
@@ -4523,9 +4528,16 @@ function renderGuardianPanel(){
   $("#gdSendForm").addEventListener("submit", sendGuardianMessage);
 }
 function gdExamCompute(ex){
-  const per = {}; let total = 0, pts = 0, cnt = 0, hasF = false;
+  const per = {}; let total = 0, pts = 0, cnt = 0, hasF = false, absentCount = 0;
   (ex.marks || []).forEach(m => {
     const full = m.full_marks ? Number(m.full_marks) : 100;
+    /* অনুপস্থিত বিষয় (Part 20 RPC absent=true / marks_obtained=null): ✗, গ্রেড F, পয়েন্ট 0 —
+       সামগ্রিক ফলাফল ফেল। পুরনো RPC এমন সারি পাঠায় না, তাই সেক্ষেত্রে আচরণ আগের মতোই। */
+    if(m.absent === true || m.marks_obtained === null || m.marks_obtained === undefined){
+      per[m.subject] = { absent: true, obtained: null, full: full, grade: "F", point: 0 };
+      cnt++; absentCount++; hasF = true;
+      return;
+    }
     const obt = Number(m.marks_obtained);
     if(isNaN(obt)) return;
     const pct = full > 0 ? (obt / full) * 100 : obt;
@@ -4536,7 +4548,7 @@ function gdExamCompute(ex){
   });
   if(!cnt) return null;
   const gpa = hasF ? 0 : Math.min(5, Math.round((pts / cnt) * 100) / 100);
-  return { per: per, total: total, avg: Math.round((total / cnt) * 100) / 100, gpa: gpa, grade: hasF ? "F" : letterFromGpa(gpa), pass: !hasF };
+  return { per: per, total: total, avg: Math.round((total / cnt) * 100) / 100, gpa: gpa, grade: hasF ? "F" : letterFromGpa(gpa), pass: !hasF, absentCount: absentCount, hasAbsent: absentCount > 0 };
 }
 function renderGuardianResult(){
   const body = $("#gdResultBody"); if(!body || !gdData) return;
@@ -4556,9 +4568,10 @@ function renderGuardianResult(){
   else{
     h += '<div class="twrap"><table><thead><tr><th>বিষয়</th><th>পূর্ণ নম্বর</th><th>প্রাপ্ত নম্বর</th><th>গ্রেড পয়েন্ট</th><th>গ্রেড</th></tr></thead><tbody>' +
       Object.keys(c.per).map(sub => { const p = c.per[sub];
+        if(p.absent) return '<tr style="color:var(--red)"><td>' + esc(sub) + "</td><td>" + fmtNum(p.full) + '</td><td><span class="absx" title="অনুপস্থিত">✗</span></td><td>0.00</td><td><b>F</b> <span style="font-size:12px">(অনুপস্থিত)</span></td></tr>';
         return "<tr" + (p.grade === "F" ? ' style="color:var(--red)"' : "") + "><td>" + esc(sub) + "</td><td>" + fmtNum(p.full) + "</td><td>" + fmtNum(p.obtained) + "</td><td>" + p.point.toFixed(2) + "</td><td><b>" + esc(p.grade) + "</b></td></tr>"; }).join("") +
       "</tbody></table></div>" +
-      '<div class="g-ressum"><span>মোট নম্বর: <b>' + fmtNum(c.total) + '</b></span><span>গড়: <b>' + fmtNum(c.avg) + '</b></span><span>লেটার গ্রেড: <b>' + esc(c.grade) + '</b></span><span>ফলাফল: <b>' + (c.pass ? "পাস" : "ফেল") + '</b></span><span class="g-gpa"><span class="v">' + c.gpa.toFixed(2) + '</span><br><span class="l">জিপিএ (GPA)</span></span></div>' +
+      '<div class="g-ressum"><span>মোট নম্বর: <b>' + fmtNum(c.total) + '</b></span><span>গড়: <b>' + fmtNum(c.avg) + '</b></span><span>লেটার গ্রেড: <b>' + esc(c.grade) + '</b></span><span>ফলাফল: <b>' + (c.pass ? "পাস" : (c.hasAbsent ? "ফেল (অনুপস্থিত)" : "ফেল")) + '</b></span><span class="g-gpa"><span class="v">' + c.gpa.toFixed(2) + '</span><br><span class="l">জিপিএ (GPA)</span></span></div>' +
       '<div class="toolbar"><button type="button" class="btn small gold g-printbtn" id="gdMsPrintBtn">🖨 মার্কশিট প্রিন্ট / ডাউনলোড</button></div>' +
       '<div id="gdMarksheet" style="display:none"></div>';
   }
@@ -4578,6 +4591,7 @@ function openGuardianMarksheet(){
   const s = gdData.student || {}, inst = gdData.institution || {};
   const wrap = $("#gdMarksheet"); if(!wrap) return;
   const subjRows = Object.keys(c.per).map(sub => { const p = c.per[sub];
+    if(p.absent) return '<tr class="abs"><td>' + esc(sub) + '</td><td class="c">' + fmtNum(p.full) + '</td><td class="c"><span class="ms-abs">✗</span></td><td class="c">—</td><td class="c"><span class="ms-abs-t">✗ অনুপস্থিত</span></td></tr>';
     return "<tr" + (p.grade === "F" ? ' class="fail"' : "") + "><td>" + esc(sub) + '</td><td class="c">' + fmtNum(p.full) + '</td><td class="c">' + fmtNum(p.obtained) + '</td><td class="c">' + p.point.toFixed(2) + '</td><td class="c"><b>' + esc(p.grade) + "</b></td></tr>"; }).join("");
   let addr = [inst.address, inst.upazila, inst.district].filter(Boolean).join(", ");
   if(inst.division) addr += (addr ? " — " : "") + inst.division + (String(inst.division).indexOf("বিভাগ") < 0 ? " বিভাগ" : "");
@@ -4609,7 +4623,7 @@ function openGuardianMarksheet(){
     '<div class="ms-mid">' +
     '<div class="ms-summary">' +
     sumItem("মোট নম্বর", fmtNum(c.total)) + sumItem("গড় নম্বর", fmtNum(c.avg)) + sumItem("জিপিএ (GPA)", c.gpa.toFixed(2)) +
-    sumItem("লেটার গ্রেড", c.grade) + sumItem("ফলাফল", c.pass ? "পাস" : "ফেল") +
+    sumItem("লেটার গ্রেড", c.grade) + sumItem("ফলাফল", c.pass ? "পাস" : (c.hasAbsent ? "ফেল (অনুপস্থিত)" : "ফেল")) +
     "</div></div>" +
     '<div class="ms-sigrow"><div class="ms-sigbox"><div class="ms-sigline">শ্রেণি শিক্ষকের স্বাক্ষর</div></div>' +
     '<div class="ms-sigbox"><div class="ms-seal">প্রতিষ্ঠানের<br>সিল</div></div>' +
