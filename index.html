@@ -641,17 +641,16 @@ table.ms-scale-mini-t{font-size:8.5px;width:100%}
   <!-- ============ PUBLIC RESULT (Part 18) ============ -->
   <section class="view" id="view-result">
     <h2 class="ptitle">প্রকাশিত রেজাল্ট</h2>
-    <p class="sub">প্রতিষ্ঠান যে পরীক্ষার রেজাল্ট প্রকাশ করেছে, শুধু সেগুলোই এখানে দেখা যাবে। শিক্ষার্থীর কোড ও অভিভাবকের মোবাইল নম্বর দিলেই ওই শিক্ষার্থীর নিজের ফলাফল ও মার্কশিট পাওয়া যাবে — অন্য কারো তথ্য দেখা যাবে না।</p>
+    <p class="sub">প্রতিষ্ঠান যে পরীক্ষার রেজাল্ট প্রকাশ করেছে, শুধু সেগুলোই এখানে দেখা যাবে। প্রতিষ্ঠান ও পরীক্ষা বেছে শিক্ষার্থীর কোড (আইডি কার্ডের নম্বর) দিলেই ওই শিক্ষার্থীর নিজের ফলাফল ও মার্কশিট পাওয়া যাবে।</p>
     <div class="msg" id="prMsg"></div>
     <form class="card" id="prForm" style="max-width:760px">
       <div class="fgrid">
         <div class="full"><label>প্রতিষ্ঠান <span class="req">*</span></label><select id="prInstitution" required><option value="">লোড হচ্ছে…</option></select></div>
         <div class="full"><label>পরীক্ষা (প্রকাশিত) <span class="req">*</span></label><select id="prExam" required><option value="">আগে প্রতিষ্ঠান বেছে নিন</option></select></div>
         <div><label>শিক্ষার্থীর কোড <span class="req">*</span></label><input id="prStudentCode" required placeholder="প্রতিষ্ঠানের দেওয়া শিক্ষার্থী আইডি/কোড"></div>
-        <div><label>অভিভাবকের মোবাইল <span class="req">*</span></label><input id="prMobile" required inputmode="tel" placeholder="01XXXXXXXXX"></div>
       </div>
       <p style="margin-top:16px"><button class="btn gold" type="submit" id="prSubmit">ফলাফল দেখুন</button></p>
-      <p style="color:var(--muted);font-size:13px;margin-top:8px">🔒 কোড ও মোবাইল ঠিকমতো মিললেই কেবল ওই শিক্ষার্থীর নিজের ফলাফল দেখানো হবে।</p>
+      <p style="color:var(--muted);font-size:13px;margin-top:8px">🔒 এখানে শুধু ওই শিক্ষার্থীর নিজের ফলাফলই দেখানো হয় — অন্য কারো নম্বর বা বিস্তারিত তথ্য দেখা যায় না।</p>
     </form>
     <div id="prResult" style="margin-top:16px"></div>
     <div id="prMarksheet" style="display:none"></div>
@@ -682,19 +681,29 @@ table.ms-scale-mini-t{font-size:8.5px;width:100%}
       <div class="fgrid">
         <div class="full" id="admInstWrap"><label>প্রতিষ্ঠান বেছে নিন <span class="req">*</span></label>
           <select name="institution_id" id="admInstitution"><option value="">লোড হচ্ছে…</option></select></div>
+        <div id="admYearWrap" style="display:none"><label>সেশন / শিক্ষাবর্ষ</label><select id="admYearSel"><option value="">লোড হচ্ছে…</option></select></div>
         <div><label>শিক্ষার্থীর নাম (বাংলা) <span class="req">*</span></label><input name="applicant_name_bn" required></div>
         <div><label>শিক্ষার্থীর নাম (English)</label><input name="applicant_name_en"></div>
         <div id="admBranchWrap"><label>শাখা <span class="req">*</span></label><select id="admBranchSel"><option value="">— শাখা বেছে নিন —</option><option value="BOYS">বালক শাখা</option><option value="GIRLS">বালিকা শাখা</option><option value="BOTH">বালক-বালিকা উভয় শাখা</option></select></div>
         <div id="admClassTextWrap"><label>ভর্তি ইচ্ছুক শ্রেণি <span class="req">*</span></label><input name="class_name" id="admClassText" placeholder="যেমন: ৬ষ্ঠ / হিফজ বিভাগ"></div>
         <div id="admClassSelWrap" style="display:none"><label>ভর্তি ইচ্ছুক শ্রেণি <span class="req">*</span></label><select id="admClassSel"><option value="">লোড হচ্ছে…</option></select></div>
+        <div id="admSectionWrap" style="display:none"><label>সেকশন</label><select id="admSectionSel"><option value="">— সেকশন বেছে নিন —</option></select></div>
+        <div><label>শিক্ষার্থীর ধরন <span class="req">*</span></label><select id="admTypeSel" required><option value="">— ধরন বেছে নিন —</option><option value="RESIDENTIAL">আবাসিক</option><option value="NON_RESIDENTIAL">অনাবাসিক</option><option value="DAY_CARE">ডে-কেয়ার</option></select></div>
         <div><label>জন্ম তারিখ</label><input name="date_of_birth" type="date"></div>
         <div><label>লিঙ্গ</label><select name="gender"><option value="">নির্বাচন করুন</option><option>ছেলে</option><option>মেয়ে</option><option>অন্যান্য</option></select></div>
         <div><label>শিক্ষার্থীর ছবি (সরাসরি আপলোড)</label><input type="file" id="admPhotoFile" accept="image/*"><img id="admPhotoPrev" alt="" style="display:none;width:70px;height:84px;object-fit:cover;border-radius:8px;margin-top:6px;border:1.5px solid var(--line)"></div>
         <div><label>বাবার নাম</label><input name="father_name"></div>
         <div><label>মায়ের নাম</label><input name="mother_name"></div>
+        <div><label>অভিভাবকের নাম <span class="req">*</span></label><input name="guardian_name" required></div>
         <div><label>অভিভাবকের মোবাইল <span class="req">*</span></label><input name="guardian_mobile" required inputmode="tel" placeholder="01XXXXXXXXX"></div>
+        <div><label>অভিভাবকের সম্পর্ক</label><select name="guardian_relation"><option value="">নির্বাচন করুন</option><option>পিতা</option><option>মাতা</option><option>অন্যান্য</option></select></div>
+        <div><label>অভিভাবকের এনআইডি নম্বর (থাকলে)</label><input name="guardian_nid" inputmode="numeric" autocomplete="off"></div>
         <div><label>আগের প্রতিষ্ঠান (থাকলে)</label><input name="previous_institution"></div>
-        <div class="full"><label>ঠিকানা</label><input name="address"></div>
+        <div><label>পূর্ববর্তী ক্লাস (থাকলে)</label><input name="previous_class"></div>
+        <div><label>গ্রাম <span class="req">*</span></label><input name="village" required></div>
+        <div><label>ডাকঘর</label><input name="post_office"></div>
+        <div><label>থানা <span class="req">*</span></label><input name="thana" required></div>
+        <div><label>জেলা <span class="req">*</span></label><input name="district" required></div>
       </div>
       <div id="admFeeBox" style="display:none;margin-top:16px;border:1.5px solid var(--gold);background:var(--gold-soft);border-radius:10px;padding:14px">
         <h3 style="margin-bottom:6px">💰 আবেদন ফি</h3>
@@ -1670,6 +1679,7 @@ async function initAdmitLock(){
    কোনো শ্রেণিতেই শাখা বসানো না থাকলে (পুরনো ডেটা) সব শ্রেণি দেখানো হয়। */
 function renderAdmClassOptions(){
   const csel = $("#admClassSel"); if(!csel) return;
+  if(typeof admResetSections === "function") admResetSections(); /* শ্রেণির তালিকা বদলালে আগের সেকশন বাছাই বাতিল (Part 24) */
   const bsel = $("#admBranchSel");
   const branch = bsel ? bsel.value : "";
   if(!admLockClasses.length){
@@ -1685,8 +1695,70 @@ function renderAdmClassOptions(){
   csel.innerHTML = '<option value="">— শ্রেণি বেছে নিন —</option>' + list.map(c =>
     '<option value="' + c.id + '" data-name="' + esc(c.name) + '">' + esc(c.name) + (c.branch ? " (" + esc(branchBn(c.branch)) + ")" : "") + "</option>").join("");
 }
+/* ===== Part 24: সেশন / সেকশন বাছাই + শিক্ষার্থীর ধরন =====
+   RPC তিনটি (list_admission_years / list_admission_classes-এর 2-আর্গুমেন্ট
+   সংস্করণ / list_admission_sections) না থাকলে সংশ্লিষ্ট ঘর লুকিয়ে থাকে
+   এবং ফরম আগের আচরণেই চলে (স্বয়ংক্রিয় বছর, সেকশন ছাড়া)। */
+let admYears = [], admSections = [];
+function studentTypeBn(t){ return t === "RESIDENTIAL" ? "আবাসিক" : (t === "NON_RESIDENTIAL" ? "অনাবাসিক" : (t === "DAY_CARE" ? "ডে-কেয়ার" : "")); }
+function admResetSections(){
+  admSections = [];
+  const w = $("#admSectionWrap"), s = $("#admSectionSel");
+  if(s) s.innerHTML = '<option value="">— সেকশন বেছে নিন —</option>';
+  if(w) w.style.display = "none";
+}
+async function admLoadSections(classId){
+  admResetSections();
+  if(!classId) return;
+  const res = await sb.rpc("list_admission_sections", { p_class_id: classId });
+  if(res.error || !res.data || !res.data.length) return;
+  admSections = res.data;
+  const sel = $("#admSectionSel"), w = $("#admSectionWrap");
+  if(sel) sel.innerHTML = '<option value="">— সেকশন বেছে নিন —</option>' + admSections.map(s => '<option value="' + s.id + '">' + esc(s.name) + "</option>").join("");
+  if(w) w.style.display = "";
+}
+function admWireClassSel(){
+  const csel = $("#admClassSel");
+  if(csel && !csel.dataset.wired24){ csel.dataset.wired24 = "1"; csel.addEventListener("change", () => admLoadSections(csel.value || null)); }
+}
+/* প্রতিষ্ঠানের শিক্ষাবর্ষ লোড — চলমান বছর আগে থেকে বাছাই থাকে।
+   RPC না থাকলে/খালি হলে ঘরটি লুকিয়ে null ফেরত (স্বয়ংক্রিয় বছর)। */
+async function admLoadYears(instId){
+  admYears = [];
+  const w = $("#admYearWrap"), sel = $("#admYearSel");
+  const res = await sb.rpc("list_admission_years", { p_institution_id: instId });
+  if(res.error || !res.data || !res.data.length){ if(w) w.style.display = "none"; return null; }
+  admYears = res.data;
+  if(sel){
+    sel.innerHTML = admYears.map(y => '<option value="' + y.id + '"' + (y.is_current ? " selected" : "") + ">" + esc(y.name) + (y.is_current ? " (চলমান)" : "") + "</option>").join("");
+    if(!sel.dataset.wired){
+      sel.dataset.wired = "1";
+      sel.addEventListener("change", async () => {
+        const iid = admitLock ? admitLock.id : (($("#admInstitution") || {}).value || "");
+        if(iid) await admLoadClassesCascade(iid, sel.value || null);
+      });
+    }
+  }
+  if(w) w.style.display = "";
+  const cur = admYears.find(y => y.is_current) || admYears[0];
+  return cur ? cur.id : null;
+}
+/* বছরের শ্রেণি লোড — 2-আর্গুমেন্ট RPC ব্যর্থ হলে পুরনো 1-আর্গুমেন্ট কলে ফিরে যায় */
+async function admLoadClassesCascade(instId, yearId){
+  let cres = await sb.rpc("list_admission_classes", { p_institution_id: instId, p_academic_year_id: yearId || null });
+  if(cres.error) cres = await sb.rpc("list_admission_classes", { p_institution_id: instId });
+  admLockClasses = (!cres.error && cres.data) ? cres.data : [];
+  renderAdmClassOptions();
+  /* সাধারণ মোডে শ্রেণির তালিকা পাওয়া গেলে select, না হলে আগের মতো লেখার ঘর */
+  if(!admitLock){
+    const tw = $("#admClassTextWrap"), sw = $("#admClassSelWrap");
+    if(admLockClasses.length){ if(tw) tw.style.display = "none"; if(sw) sw.style.display = ""; }
+    else { if(tw) tw.style.display = ""; if(sw) sw.style.display = "none"; }
+  }
+}
 async function loadAdmissionForm(){
   wirePhotoInput("admPhotoFile", "admPhotoPrev", d => { admPhotoData = d; });
+  admWireClassSel();
   const form = $("#admForm"), note = $("#admGenericNote"), lockHead = $("#admLockHead"), noticesBox = $("#admNotices");
   if(admitLockError){
     if(form) form.style.display = "none";
@@ -1721,8 +1793,8 @@ async function loadAdmissionForm(){
   const tw = $("#admClassTextWrap"); if(tw) tw.style.display = "none";
   const sw = $("#admClassSelWrap"); if(sw) sw.style.display = "";
   const csel = $("#admClassSel");
-  const cres = await sb.rpc("list_admission_classes", { p_institution_id: inst.id });
-  admLockClasses = (!cres.error && cres.data) ? cres.data : [];
+  const admYearId = await admLoadYears(inst.id);
+  await admLoadClassesCascade(inst.id, admYearId);
   /* সব শ্রেণি একই শাখার হলে শাখা আগে থেকেই বেছে দেওয়া হয় */
   const bsel = $("#admBranchSel");
   if(bsel){
@@ -1750,12 +1822,16 @@ if(admInstSelEl && !admInstSelEl.dataset.feewired){
   admInstSelEl.addEventListener("change", async () => {
     admFee = null; renderAdmFeeBox();
     const id = admInstSelEl.value;
-    if(!id) return;
+    if(!id){ admYears = []; const yw = $("#admYearWrap"); if(yw) yw.style.display = "none"; admResetSections(); return; }
     const res = await sb.rpc("get_admission_institution", { p_id: id });
     const row = (!res.error && res.data) ? (Array.isArray(res.data) ? res.data[0] : res.data) : null;
     if(row && admInstSelEl.value === id){ admFee = admFeeOf(row); renderAdmFeeBox(); }
+    /* Part 24: সেশন → সেই সেশনের শ্রেণি → সেকশন (RPC না থাকলে ঘরগুলো লুকিয়ে থাকে) */
+    const yid = await admLoadYears(id);
+    if(admInstSelEl.value === id) await admLoadClassesCascade(id, yid);
   });
 }
+admWireClassSel();
 $("#admForm").addEventListener("submit", async e => {
   e.preventDefault(); hideMsg("admMsg");
   const btn = $("#admSubmit"); btn.disabled = true; btn.textContent = "জমা হচ্ছে…";
@@ -1785,6 +1861,18 @@ $("#admForm").addEventListener("submit", async e => {
       feeSender = (($("#admFeeSender") || {}).value || "").trim();
       if(!feeTrx || !feeSender || (admFee.numbers.length && !feeVia)){ showMsg("admMsg", "err", "এই প্রতিষ্ঠানে আবেদন ফি চালু আছে — আগে ফি পাঠিয়ে কোন নম্বরে পাঠিয়েছেন তা বেছে নিন এবং TrxID ও যে মোবাইল নম্বর থেকে টাকা পাঠিয়েছেন তা লিখুন।"); return; }
     }
+    /* Part 24: শিক্ষার্থীর ধরন / অভিভাবকের তথ্য / ঠিকানার অংশ / সেকশন / সেশন */
+    const typeSel = $("#admTypeSel");
+    const studentType = typeSel ? typeSel.value : "";
+    if(!studentType){ showMsg("admMsg", "err", "শিক্ষার্থীর ধরন বেছে নিন (আবাসিক / অনাবাসিক / ডে-কেয়ার)।"); return; }
+    const nidClean = (d.guardian_nid || "").replace(/\D/g, "").slice(0, 17);
+    const addrParts = [d.village, d.post_office, d.thana, d.district].filter(Boolean);
+    const composedAddress = addrParts.length ? addrParts.join(", ") : null;
+    const secWrap = $("#admSectionWrap"), secSel = $("#admSectionSel");
+    const sectionId = (secWrap && secSel && secWrap.style.display !== "none") ? (secSel.value || null) : null;
+    const sectionName = (sectionId && secSel.selectedIndex > 0) ? secSel.options[secSel.selectedIndex].textContent : null;
+    const yearSel = $("#admYearSel");
+    const chosenYearId = (admYears.length && yearSel) ? (yearSel.value || null) : null;
     const trackingId = "ST-" + new Date().getFullYear() + "-" + rand6();
     const admPhotoSaved = admPhotoData ? await storePhoto(admPhotoData, "applicants") : null;
     const row = {
@@ -1800,23 +1888,38 @@ $("#admForm").addEventListener("submit", async e => {
       father_name: d.father_name || null,
       mother_name: d.mother_name || null,
       guardian_mobile: d.guardian_mobile,
-      address: d.address || null,
+      address: composedAddress,
       previous_institution: d.previous_institution || null,
+      student_type: studentType,
+      guardian_name: d.guardian_name || null,
+      guardian_nid: nidClean || null,
+      guardian_relation: d.guardian_relation || null,
+      village: d.village || null,
+      post_office: d.post_office || null,
+      thana: d.thana || null,
+      district: d.district || null,
+      previous_class: d.previous_class || null,
+      section_id: sectionId,
+      section_name: sectionName,
+      academic_year_id: chosenYearId,
       form_data: { class_name: className },
       status: "SUBMITTED"
     };
     if(admFee){ row.fee_trxid = feeTrx; row.fee_sender_mobile = feeSender; row.fee_paid_via = feeVia || null; row.fee_amount = admFee.amount; }
     let res = await sb.from("admission_applications").insert(row);
-    let branchDropped = false, feeDropped = false;
-    /* Part 12/22 SQL না চললে সংশ্লিষ্ট কলাম থাকে না — তখন সেসব ছাড়াই আবার জমা */
-    for(let attempt = 0; attempt < 2 && res.error; attempt++){
+    let branchDropped = false, feeDropped = false, p24Dropped = false;
+    const P24_KEYS = ["student_type", "guardian_name", "guardian_nid", "guardian_relation", "village", "post_office", "thana", "district", "previous_class", "section_id", "section_name", "academic_year_id"];
+    /* Part 12/22/24 SQL না চললে সংশ্লিষ্ট কলাম থাকে না — তখন সেসব ছাড়াই আবার জমা */
+    for(let attempt = 0; attempt < 3 && res.error; attempt++){
       const emsg = String(res.error.message || "");
       const rowRetry = Object.assign({}, row);
       if(branchDropped) delete rowRetry.branch;
       if(feeDropped){ delete rowRetry.fee_trxid; delete rowRetry.fee_sender_mobile; delete rowRetry.fee_paid_via; delete rowRetry.fee_amount; }
+      if(p24Dropped) P24_KEYS.forEach(k => delete rowRetry[k]);
       let stripped = false;
       if(!branchDropped && ("branch" in rowRetry) && emsg.indexOf("branch") >= 0){ delete rowRetry.branch; branchDropped = true; stripped = true; }
       if(!feeDropped && ("fee_trxid" in rowRetry) && emsg.indexOf("fee_") >= 0){ delete rowRetry.fee_trxid; delete rowRetry.fee_sender_mobile; delete rowRetry.fee_paid_via; delete rowRetry.fee_amount; feeDropped = true; stripped = true; }
+      if(!p24Dropped && P24_KEYS.some(k => (k in rowRetry) && emsg.indexOf(k) >= 0)){ P24_KEYS.forEach(k => delete rowRetry[k]); p24Dropped = true; stripped = true; }
       if(!stripped) break;
       res = await sb.from("admission_applications").insert(rowRetry);
     }
@@ -1825,7 +1928,7 @@ $("#admForm").addEventListener("submit", async e => {
     $("#admTrackingId").textContent = trackingId;
     $("#admSuccess").style.display = "block";
     e.target.style.display = "none";
-    showMsg("admMsg", "ok", "ভর্তি আবেদন সফলভাবে জমা হয়েছে।" + (branchDropped ? " (নোট: শাখা তথ্য সংরক্ষিত হয়নি।)" : "") + (feeDropped ? " (নোট: ফি-এর তথ্য সংরক্ষিত হয়নি।)" : ""));
+    showMsg("admMsg", "ok", "ভর্তি আবেদন সফলভাবে জমা হয়েছে।" + (branchDropped ? " (নোট: শাখা তথ্য সংরক্ষিত হয়নি।)" : "") + (feeDropped ? " (নোট: ফি-এর তথ্য সংরক্ষিত হয়নি।)" : "") + (p24Dropped ? " (নোট: অতিরিক্ত তথ্য সংরক্ষিত হয়নি।)" : ""));
     window.scrollTo(0, 0);
   }catch(err){ showMsg("admMsg", "err", friendlyError(err)); }
   finally{ btn.disabled = false; btn.textContent = "ভর্তি আবেদন জমা দিন"; }
@@ -2320,14 +2423,25 @@ async function renderDashboard(){
   const allCls = (!cls.error && cls.data) ? cls.data : [];
   dashClassesCache = allCls;
   $("#dClasses").textContent = String(allCls.filter(c => classInSelectedYear(c)).length);
+  /* Part 25: শিক্ষার্থী ও ভর্তি আবেদনের প্রধান সংখ্যাও নির্বাচিত
+     শিক্ষাবর্ষেরই হবে (ওপরে countOf সব বছরের মোট বসিয়েছিল) */
+  if(dashYearTableOk && dashYears.length && dashYearId){
+    const sc = await sb.from("students").select("id", { count: "exact", head: true }).eq("institution_id", inst.id).eq("academic_year_id", dashYearId);
+    if(!sc.error) $("#dStudents").textContent = String(sc.count == null ? 0 : sc.count);
+    const ac = await sb.from("admission_applications").select("id", { count: "exact", head: true }).eq("institution_id", inst.id).eq("academic_year_id", dashYearId);
+    if(!ac.error) $("#dApps").textContent = String(ac.count == null ? 0 : ac.count);
+  }
   const visCls = allCls.filter(c => classInSelectedYear(c) && (!dashBranch || c.branch === dashBranch));
   dashAttRO = !dashIsCurrentSelected();
   const cf = $("#classForm"); if(cf) cf.style.display = dashIsCurrentSelected() ? "" : "none";
-  const clsBranchOf = {}; allCls.forEach(c => { clsBranchOf[c.id] = c.branch; });
+  /* Part 25: শাখা-ম্যাপ শুধু নির্বাচিত শিক্ষাবর্ষের শ্রেণি দিয়ে —
+     অন্য বছরের একই নামের শ্রেণি দিয়ে শাখা মেলানো হবে না */
+  const yrClsForBranch = allCls.filter(c => classInSelectedYear(c));
+  const clsBranchOf = {}; yrClsForBranch.forEach(c => { clsBranchOf[c.id] = c.branch; });
 
   /* আবেদনের শাখা: নিজে সংরক্ষিত branch; না থাকলে (পুরনো আবেদন) শ্রেণি থেকে —
      আগে class_id, তারপর শ্রেণির নামের হুবহু মিল। কোনোটাই না মিললে শুধু “সব”-এ দেখা যাবে। */
-  const clsNameBranch = {}; allCls.forEach(c => { if(!(c.name in clsNameBranch)) clsNameBranch[c.name] = c.branch; });
+  const clsNameBranch = {}; yrClsForBranch.forEach(c => { if(!(c.name in clsNameBranch)) clsNameBranch[c.name] = c.branch; });
   const appBranchOf = a => {
     if(a.branch) return a.branch;
     if(a.class_id && clsBranchOf[a.class_id]) return clsBranchOf[a.class_id];
@@ -2337,7 +2451,10 @@ async function renderDashboard(){
   };
   const apps = await sb.from("admission_applications").select("*").eq("institution_id", inst.id).order("created_at", { ascending: false }).limit(50);
   const allApps = (!apps.error && apps.data) ? apps.data : [];
-  const visApps = dashBranch ? allApps.filter(a => appBranchOf(a) === dashBranch) : allApps;
+  /* Part 25: আবেদনের তালিকাও শুধু নির্বাচিত শিক্ষাবর্ষের */
+  const yrApps = (dashYearTableOk && dashYears.length && dashYearId) ? allApps.filter(a => a.academic_year_id === dashYearId) : allApps;
+  const visApps = dashBranch ? yrApps.filter(a => appBranchOf(a) === dashBranch) : yrApps;
+  const appsEmptyText = !allApps.length ? "কোনো ভর্তি আবেদন নেই।" : (!yrApps.length ? "এই শিক্ষাবর্ষে কোনো ভর্তি আবেদন নেই।" : "এই শাখায় কোনো ভর্তি আবেদন নেই।");
   $("#dashAppsTable").innerHTML = visApps.length ? visApps.map(a => { const ab = appBranchOf(a);
     /* আবেদন ফি-এর অবস্থা (Part 22): TrxID থাকলে বিস্তারিত, শুধু fee_amount থাকলে সতর্কতা */
     const feeHtml = a.fee_trxid
@@ -2345,21 +2462,34 @@ async function renderDashboard(){
       : ((a.fee_amount !== null && a.fee_amount !== undefined)
           ? '<div style="font-size:12.5px;margin-top:3px;color:var(--red)">⚠️ ফি চালু ছিল (৳' + fmtNum(a.fee_amount) + ") কিন্তু TrxID জমা হয়নি</div>"
           : "");
+    /* Part 24: আবেদনের অতিরিক্ত তথ্য (যেসব আছে শুধু সেগুলোই) */
+    const yrName = a.academic_year_id ? ((dashYears.find(y => y.id === a.academic_year_id) || {}).name || "") : "";
+    const detParts = [];
+    if(a.student_type) detParts.push("ধরন: " + studentTypeBn(a.student_type));
+    if(yrName) detParts.push("সেশন: " + yrName);
+    if(a.section_name) detParts.push("সেকশন: " + a.section_name);
+    if(a.guardian_name) detParts.push("অভিভাবক: " + a.guardian_name + (a.guardian_relation ? " (" + a.guardian_relation + ")" : ""));
+    if(a.guardian_nid) detParts.push("এনআইডি: " + a.guardian_nid);
+    const aAddr = [a.village, a.post_office, a.thana, a.district].filter(Boolean).join(", ");
+    if(aAddr) detParts.push("ঠিকানা: " + aAddr);
+    if(a.previous_class) detParts.push("পূর্ববর্তী ক্লাস: " + a.previous_class);
+    const detHtml = detParts.length ? '<div style="font-size:12.5px;color:var(--muted);margin-top:3px">' + detParts.map(x => esc(x)).join(" • ") + "</div>" : "";
     return (
-    "<tr><td><b>" + esc(a.tracking_id) + "</b></td><td>" + esc(a.applicant_name_bn) + feeHtml + "</td><td>" + esc((a.form_data && a.form_data.class_name) || "—") + (ab ? ' <span class="tag gold">' + esc(branchBn(ab)) + "</span>" : "") + "</td><td>" + esc(a.guardian_mobile) + "</td>" +
+    "<tr><td><b>" + esc(a.tracking_id) + "</b></td><td>" + esc(a.applicant_name_bn) + feeHtml + detHtml + "</td><td>" + esc((a.form_data && a.form_data.class_name) || "—") + (ab ? ' <span class="tag gold">' + esc(branchBn(ab)) + "</span>" : "") + "</td><td>" + esc(a.guardian_mobile) + "</td>" +
     '<td><span class="' + pillClass(a.status) + '">' + esc(statusBn(a.status)) + "</span></td>" +
     "<td style='white-space:nowrap'>" +
       (a.status === "SUBMITTED" || a.status === "UNDER_REVIEW" ? '<button class="btn small" data-dact="accept" data-id="' + a.id + '">গ্রহণ</button> <button class="btn small red" data-dact="reject" data-id="' + a.id + '">বাতিল</button> ' : "") +
       (a.status === "ACCEPTED" ? '<button class="btn small gold" data-dact="enroll" data-id="' + a.id + '">ভর্তি সম্পন্ন করুন</button>' : "") +
     "</td></tr>"); }).join("")
-    : '<tr><td colspan="6">' + (allApps.length && dashBranch ? "এই শাখায় কোনো ভর্তি আবেদন নেই।" : "কোনো ভর্তি আবেদন নেই।") + "</td></tr>";
+    : '<tr><td colspan="6">' + appsEmptyText + "</td></tr>";
   $$("#dashAppsTable button[data-dact]").forEach(b => b.addEventListener("click", () => dashAppAction(b.getAttribute("data-dact"), b.getAttribute("data-id"), apps.data || [])));
 
-  const studs = await sb.from("students").select("*").eq("institution_id", inst.id).order("created_at", { ascending: false }).limit(50);
-  const yrClsIds = new Set(allCls.filter(c => classInSelectedYear(c)).map(c => c.id));
-  const visStuds = (!studs.error && studs.data) ? studs.data.filter(s =>
-    (s.class_id ? yrClsIds.has(s.class_id) : dashIsCurrentSelected()) &&
-    (!dashBranch || clsBranchOf[s.class_id] === dashBranch)) : [];
+  /* Part 25: সাম্প্রতিক শিক্ষার্থীর তালিকা শিক্ষার্থীর নিজের
+     শিক্ষাবর্ষ দিয়ে ছাঁকা হবে — সীমা (৫০) প্রয়োগ ফিল্টারের পরে */
+  const studs = await sb.from("students").select("*").eq("institution_id", inst.id).order("created_at", { ascending: false });
+  let studRows = (!studs.error && studs.data) ? studs.data : [];
+  if(dashYearTableOk && dashYears.length && dashYearId) studRows = studRows.filter(s => s.academic_year_id === dashYearId);
+  const visStuds = studRows.filter(s => !dashBranch || clsBranchOf[s.class_id] === dashBranch).slice(0, 50);
   $("#dashStudentsTable").innerHTML = visStuds.length ? visStuds.map(s =>
     "<tr><td><b>" + esc(s.student_code) + "</b></td><td>" + esc(s.name_bn) + "</td><td>" + esc(s.guardian_mobile || "—") + "</td><td>" + (s.is_active ? "সক্রিয়" : "নিষ্ক্রিয়") + "</td></tr>").join("")
     : '<tr><td colspan="4">' + (dashBranch ? "এই শাখায় কোনো শিক্ষার্থী নেই।" : "এখনো কোনো শিক্ষার্থী নেই।") + "</td></tr>";
@@ -2401,11 +2531,13 @@ function dashIsCurrentSelected(){
   const cur = dashCurrentYear(), sel = dashSelectedYear();
   return !!(cur && sel && cur.id === sel.id);
 }
-/* শ্রেণির কার্যকর বছর: নিজের বছর থাকলে তাই, না থাকলে (পুরনো ডেটা) চলমান বছর */
+/* শ্রেণির নিজস্ব শিক্ষাবর্ষ (Part 25): বছর বসানো না থাকলে null —
+   বছরবিহীন শ্রেণি কোনো নির্বাচিত বছরেরই নয় (আগে চলমান বছর ধরে
+   নেওয়া হতো, ফলে পুরনো ডেটা চলমান বছরে গুলিয়ে যেত)। Part 25
+   SQL সব সারিকে নিজ নিজ বছরে বসিয়ে দেয়। */
 function classYearKey(c){
   if(!c) return null;
-  if(c.academic_year_id) return c.academic_year_id;
-  const cur = dashCurrentYear(); return cur ? cur.id : null;
+  return c.academic_year_id || null;
 }
 function classInSelectedYear(c){
   if(!dashYearTableOk || !dashYears.length || !dashYearId) return true;
@@ -2472,43 +2604,21 @@ async function createNewYear(){
   if(!label) return showMsg("nyMsg", "err", "নতুন শিক্ষাবর্ষের নাম লিখুন।");
   if(dashYears.some(y => y.name === label)) return showMsg("nyMsg", "err", "“" + label + "” নামে শিক্ষাবর্ষ ইতিমধ্যে আছে।");
   const prev = dashCurrentYear();
-  const prevClasses = prev ? dashClassesCache.filter(c => classYearKey(c) === prev.id) : [];
   showMsg("nyMsg", "info", "নতুন শিক্ষাবর্ষ তৈরি হচ্ছে…");
   const ins = await sb.from("academic_years").insert({ institution_id: activeInstitution.id, name: label, is_current: true }).select("id").single();
   if(ins.error) return showMsg("nyMsg", "err", friendlyError(ins.error));
   const newYearId = ins.data.id;
   await sb.from("academic_years").update({ is_current: false }).eq("institution_id", activeInstitution.id).neq("id", newYearId);
-  /* আগের চলমান বছরের শ্রেণি + শাখা (সেকশন) + বিষয় কপি — শিক্ষার্থী নয় */
-  let copiedCls = 0, copiedSub = 0;
-  for(const c of prevClasses){
-    const payload = { institution_id: activeInstitution.id, name: c.name, branch: c.branch || null, sort_order: c.sort_order || 0, academic_year_id: newYearId };
-    let nc = await sb.from("classes").insert(payload).select("id").single();
-    if(nc.error && String(nc.error.message || "").indexOf("branch") >= 0){
-      delete payload.branch;
-      nc = await sb.from("classes").insert(payload).select("id").single();
-    }
-    if(nc.error && String(nc.error.message || "").indexOf("academic_year_id") >= 0){
-      delete payload.academic_year_id;
-      nc = await sb.from("classes").insert(payload).select("id").single();
-    }
-    if(nc.error) return showMsg("nyMsg", "err", "শ্রেণি কপি করতে সমস্যা: " + friendlyError(nc.error));
-    copiedCls++;
-    const secs = await sb.from("sections").select("name").eq("institution_id", activeInstitution.id).eq("class_id", c.id);
-    if(!secs.error) for(const s of (secs.data || [])){
-      await sb.from("sections").insert({ institution_id: activeInstitution.id, class_id: nc.data.id, name: s.name });
-    }
-    const subs = await sb.from("subjects").select("name, full_marks, sort_order, is_active").eq("institution_id", activeInstitution.id).eq("class_id", c.id);
-    if(!subs.error) for(const s of (subs.data || [])){
-      const r2 = await sb.from("subjects").insert({ institution_id: activeInstitution.id, class_id: nc.data.id, name: s.name, full_marks: s.full_marks, sort_order: s.sort_order || 0, is_active: s.is_active !== false });
-      if(!r2.error) copiedSub++;
-    }
-  }
+  /* Part 25: নতুন শিক্ষাবর্ষ একদম খালি শুরু হয় — আগের বছরের
+     শ্রেণি/সেকশন/বিষয় কিছুই কপি হয় না। প্রতিষ্ঠান এই বছরের
+     শ্রেণি নিজে যোগ করবে; শিক্ষার্থী প্রমোশন আগের মতোই আলাদা,
+     ইচ্ছাকৃত ধাপ (নিচে)। */
   dashYearsInstId = null; /* বছর তালিকা আবার লোড হবে */
   dashYearId = newYearId;
   promoSrcYearId = prev ? prev.id : null;
   await renderDashboard();
   fillPromoSelects();
-  showMsg("nyMsg", "ok", "নতুন শিক্ষাবর্ষ “" + label + "” তৈরি হয়েছে — এটিই এখন চলমান। " + copiedCls + "টি শ্রেণি ও " + copiedSub + "টি বিষয় কপি হয়েছে। এখন নিচের প্রমোশন ধাপে শিক্ষার্থীদের নতুন শ্রেণিতে তুলে দিন।");
+  showMsg("nyMsg", "ok", "নতুন শিক্ষাবর্ষ “" + label + "” তৈরি হয়েছে — এটিই এখন চলমান। এই শিক্ষাবর্ষ একদম খালি: আগের বছরের কোনো শ্রেণি কপি হয়নি। এখন এই বছরের শ্রেণিগুলো যোগ করুন — তারপর চাইলে নিচের প্রমোশন ধাপে আগের বছরের শিক্ষার্থীদের নতুন শ্রেণিতে তুলে দিন।");
 }
 $("#nyCreateBtn").addEventListener("click", createNewYear);
 
@@ -2569,10 +2679,8 @@ $("#promoNewTgtBtn").addEventListener("click", async () => {
     delete payload.branch;
     r = await sb.from("classes").insert(payload).select("id").single();
   }
-  if(r.error && String(r.error.message || "").indexOf("academic_year_id") >= 0){
-    delete payload.academic_year_id;
-    r = await sb.from("classes").insert(payload).select("id").single();
-  }
+  /* Part 25: academic_year_id মুছে পুনঃচেষ্টা আর নয় — বছর ছাড়া
+     শ্রেণি তৈরি হলে তা সব বছরে গুলিয়ে যায়; ত্রুটিই দেখানো হবে। */
   if(r.error) return showMsg("promoMsg", "err", friendlyError(r.error));
   $("#promoNewTgtName").value = "";
   await refreshDashClasses();
@@ -2597,11 +2705,9 @@ $("#promoApplyBtn").addEventListener("click", async () => {
   if(!confirm("প্রমোশন নিশ্চিত করবেন?\nউত্তীর্ণ: " + groups.PROMOTE.length + " জন • একই শ্রেণিতে থাকবে: " + groups.REPEAT.length + " জন • প্রাক্তন/সমাপ্ত: " + groups.ALUMNI.length + " জন")) return;
   const upd = async (ids, payload) => {
     if(!ids.length) return null;
-    let r = await sb.from("students").update(payload).eq("institution_id", activeInstitution.id).in("id", ids);
-    if(r.error && String(r.error.message || "").indexOf("academic_year_id") >= 0){
-      const p2 = Object.assign({}, payload); delete p2.academic_year_id;
-      r = await sb.from("students").update(p2).eq("institution_id", activeInstitution.id).in("id", ids);
-    }
+    /* Part 25: academic_year_id বাদ দিয়ে পুনঃচেষ্টা নয় — শিক্ষার্থীকে
+       বছর ছাড়া রাখা যাবে না; ত্রুটি হলে তা-ই জানানো হবে। */
+    const r = await sb.from("students").update(payload).eq("institution_id", activeInstitution.id).in("id", ids);
     return r.error;
   };
   let err = await upd(groups.PROMOTE, { class_id: tgtId, academic_year_id: cur.id });
@@ -2858,7 +2964,9 @@ function renderCwStudents(){
 const CW_STUDENT_FIELDS = [
   ["student_code", "আইডি / রোল"], ["name_bn", "নাম (বাংলা)"], ["name_en", "নাম (English)"],
   ["father_name", "বাবার নাম"], ["mother_name", "মায়ের নাম"], ["guardian_mobile", "অভিভাবকের মোবাইল"],
-  ["date_of_birth", "জন্ম তারিখ"], ["gender", "লিঙ্গ"], ["section_id", "শাখা"], ["address", "ঠিকানা"],
+  ["guardian_name", "অভিভাবকের নাম"], ["guardian_relation", "অভিভাবকের সম্পর্ক"], ["guardian_nid", "অভিভাবকের এনআইডি"],
+  ["date_of_birth", "জন্ম তারিখ"], ["gender", "লিঙ্গ"], ["student_type", "শিক্ষার্থীর ধরন"], ["section_id", "শাখা"], ["address", "ঠিকানা"],
+  ["previous_class", "পূর্ববর্তী ক্লাস"],
   ["photo_url", "ছবির লিংক"], ["is_active", "অবস্থা"], ["created_at", "যোগ করার তারিখ"]
 ];
 function renderCwStudentDetail(){
@@ -2870,6 +2978,8 @@ function renderCwStudentDetail(){
   CW_STUDENT_FIELDS.forEach(f => {
     let v = s[f[0]];
     if(f[0] === "photo_url") return; /* ছবি নিচে আলাদাভাবে ছবি আকারে দেখানো হয় */
+    if(f[0] === "student_type") v = v ? studentTypeBn(v) : null; /* Part 24: কোড → বাংলা লেবেল */
+    if(f[0] === "address") v = [s.village, s.post_office, s.thana, s.district].filter(Boolean).join(", ") || v; /* Part 24: অংশ থাকলে অংশগুলো, নাহলে পুরনো একক ঠিকানা */
     if(f[0] === "section_id") v = v ? (cwSectionName(v) || v) : null;
     if(f[0] === "is_active") v = v ? "সক্রিয়" : "নিষ্ক্রিয়";
     if(f[0] === "created_at" && v) v = new Date(v).toLocaleDateString("bn-BD");
@@ -3013,26 +3123,49 @@ function renderCwStudentEdit(s){
     '<div><label>বাবার নাম</label><input id="cwEdFather" value="' + esc(s.father_name || "") + '"></div>' +
     '<div><label>মায়ের নাম</label><input id="cwEdMother" value="' + esc(s.mother_name || "") + '"></div>' +
     '<div><label>অভিভাবকের মোবাইল</label><input id="cwEdMobile" inputmode="tel" value="' + esc(s.guardian_mobile || "") + '"></div>' +
+    '<div><label>অভিভাবকের নাম</label><input id="cwEdGuardianName" value="' + esc(s.guardian_name || "") + '"></div>' +
+    '<div><label>অভিভাবকের সম্পর্ক</label><select id="cwEdRelation"><option value="">নির্বাচন করুন</option>' + ["পিতা", "মাতা", "অন্যান্য"].map(g => "<option" + (s.guardian_relation === g ? " selected" : "") + ">" + g + "</option>").join("") + "</select></div>" +
+    '<div><label>অভিভাবকের এনআইডি</label><input id="cwEdNid" inputmode="numeric" value="' + esc(s.guardian_nid || "") + '"></div>' +
+    '<div><label>শিক্ষার্থীর ধরন</label><select id="cwEdType"><option value="">নির্বাচন করুন</option>' + [["RESIDENTIAL", "আবাসিক"], ["NON_RESIDENTIAL", "অনাবাসিক"], ["DAY_CARE", "ডে-কেয়ার"]].map(g => '<option value="' + g[0] + '"' + (s.student_type === g[0] ? " selected" : "") + ">" + g[1] + "</option>").join("") + "</select></div>" +
     '<div><label>জন্ম তারিখ</label><input id="cwEdDob" type="date" value="' + esc(s.date_of_birth || "") + '"></div>' +
     '<div><label>লিঙ্গ</label><select id="cwEdGender"><option value="">নির্বাচন করুন</option>' + ["ছেলে", "মেয়ে", "অন্যান্য"].map(g => "<option" + (s.gender === g ? " selected" : "") + ">" + g + "</option>").join("") + "</select></div>" +
     '<div><label>ছবি (সরাসরি আপলোড)</label><input type="file" id="cwEdPhotoFile" accept="image/*"><img id="cwEdPhotoPrev" alt="" src="' + esc(s.photo_url || "") + '" style="' + (s.photo_url ? "" : "display:none;") + 'width:60px;height:72px;object-fit:cover;border-radius:8px;margin-top:6px;border:1.5px solid var(--line)"></div>' +
     '<div class="full"><label>ঠিকানা</label><input id="cwEdAddress" value="' + esc(s.address || "") + '"></div>' +
+    '<div><label>গ্রাম</label><input id="cwEdVillage" value="' + esc(s.village || "") + '"></div>' +
+    '<div><label>ডাকঘর</label><input id="cwEdPost" value="' + esc(s.post_office || "") + '"></div>' +
+    '<div><label>থানা</label><input id="cwEdThana" value="' + esc(s.thana || "") + '"></div>' +
+    '<div><label>জেলা</label><input id="cwEdDistrict" value="' + esc(s.district || "") + '"></div>' +
+    '<div><label>পূর্ববর্তী ক্লাস</label><input id="cwEdPrevClass" value="' + esc(s.previous_class || "") + '"></div>' +
     '</div><div class="toolbar"><button class="btn" type="submit">সংরক্ষণ করুন</button><button class="btn ghost" type="button" id="cwEdCancel">বাতিল</button></div></form>';
   wirePhotoInput("cwEdPhotoFile", "cwEdPhotoPrev", d => { cwEdPhotoData = d; });
   $("#cwEdCancel").addEventListener("click", () => { cwEditing = false; renderCwStudentDetail(); });
   $("#cwEditForm").addEventListener("submit", async e => {
     e.preventDefault();
     if(cwReadOnly) return showMsg("cwMsg", "err", "পুরনো শিক্ষাবর্ষে শিক্ষার্থীর তথ্য বদলানো যাবে না।");
+    /* Part 24: ঠিকানার অংশ থাকলে address সেখান থেকে সাজানো হয়, নাহলে আগের একক ঠিকানার ঘর */
+    const edParts = [$("#cwEdVillage").value.trim(), $("#cwEdPost").value.trim(), $("#cwEdThana").value.trim(), $("#cwEdDistrict").value.trim()];
     const upd = nullifyEmpty({
       student_code: $("#cwEdCode").value.trim(), name_bn: $("#cwEdNameBn").value.trim(),
       name_en: $("#cwEdNameEn").value.trim(), section_id: $("#cwEdSection").value,
       father_name: $("#cwEdFather").value.trim(), mother_name: $("#cwEdMother").value.trim(),
       guardian_mobile: $("#cwEdMobile").value.trim(), date_of_birth: $("#cwEdDob").value,
-      gender: $("#cwEdGender").value, address: $("#cwEdAddress").value.trim(),
+      gender: $("#cwEdGender").value,
+      address: edParts.some(x => x) ? edParts.filter(Boolean).join(", ") : $("#cwEdAddress").value.trim(),
+      guardian_name: $("#cwEdGuardianName").value.trim(),
+      guardian_relation: $("#cwEdRelation").value,
+      guardian_nid: $("#cwEdNid").value.replace(/\D/g, "").slice(0, 17),
+      student_type: $("#cwEdType").value,
+      village: edParts[0], post_office: edParts[1], thana: edParts[2], district: edParts[3],
+      previous_class: $("#cwEdPrevClass").value.trim(),
       photo_url: cwEdPhotoData ? await storePhoto(cwEdPhotoData, "students") : null
     });
     if(!upd.student_code || !upd.name_bn) return showMsg("cwMsg", "err", "আইডি/রোল ও নাম (বাংলা) আবশ্যক।");
-    const r = await sb.from("students").update(upd).eq("id", s.id).eq("institution_id", activeInstitution.id);
+    let r = await sb.from("students").update(upd).eq("id", s.id).eq("institution_id", activeInstitution.id);
+    if(r.error && /student_type|guardian_name|guardian_nid|guardian_relation|village|post_office|thana|district|previous_class/.test(String(r.error.message || ""))){
+      /* Part 24 SQL না চললে students-এ কলাম থাকে না — সেগুলো ছাড়াই আবার চেষ্টা */
+      ["student_type", "guardian_name", "guardian_nid", "guardian_relation", "village", "post_office", "thana", "district", "previous_class"].forEach(k => delete upd[k]);
+      r = await sb.from("students").update(upd).eq("id", s.id).eq("institution_id", activeInstitution.id);
+    }
     if(r.error) return showMsg("cwMsg", "err", friendlyError(r.error));
     cwEditing = false;
     showMsg("cwMsg", "ok", "তথ্য হালনাগাদ হয়েছে।");
@@ -3330,12 +3463,13 @@ async function loadCwExams(){
   const r = await sb.from("exams").select("*").eq("institution_id", activeInstitution.id).order("created_at", { ascending: false });
   if(r.error){ showMsg("cwMarksMsg", "err", friendlyError(r.error)); return; }
   const all = r.data || [];
-  const scoped = all.filter(e => !e.class_id || e.class_id === cwClassId);
-  cwExams = scoped.length ? scoped : all;
+  /* Part 25: কঠোরভাবে শুধু এই শ্রেণির পরীক্ষা — অন্য শ্রেণি/বছরের
+     পরীক্ষা এখানে আসবে না; এই শ্রেণির পরীক্ষা না থাকলে খালিই থাকবে। */
+  cwExams = all.filter(e => e.class_id === cwClassId);
   cwExamsLoaded = true;
   fillCwExamSelects();
   $("#cwExamFormWrap").style.display = cwExams.length ? "none" : "block";
-  if(!cwExams.length) showMsg("cwMarksMsg", "info", "এই প্রতিষ্ঠানের জন্য এখনো কোনো পরীক্ষা নেই — নিচে নতুন পরীক্ষা যোগ করুন।");
+  if(!cwExams.length) showMsg("cwMarksMsg", "info", "এই শ্রেণির জন্য এখনো কোনো পরীক্ষা নেই — নিচে নতুন পরীক্ষা যোগ করুন।");
 }
 function fillCwExamSelects(){
   const opts = cwExams.length ? cwExams.map(e => '<option value="' + e.id + '">' + esc(e.name) + "</option>").join("") : '<option value="">কোনো পরীক্ষা নেই</option>';
@@ -3356,10 +3490,9 @@ $("#cwExamAddBtn").addEventListener("click", async () => {
   if(!activeInstitution || !cwClassId) return;
   const name = $("#cwExamName").value.trim();
   if(!name) return showMsg("cwMarksMsg", "err", "পরীক্ষার নাম লিখুন।");
-  let yearId = null;
-  const y = await sb.from("academic_years").select("id, is_current").eq("institution_id", activeInstitution.id).order("created_at");
-  if(!y.error && y.data && y.data.length){ const cur = y.data.find(x => x.is_current); yearId = (cur || y.data[0]).id; }
-  const r = await sb.from("exams").insert({ institution_id: activeInstitution.id, name: name, class_id: cwClassId, academic_year_id: yearId }).select("id").single();
+  /* Part 25: নতুন পরীক্ষার বছর হবে খোলা শ্রেণির নিজের বছরই
+     (cwClassYearId) — চলমান বছর আলাদা করে খোঁজা নয়। */
+  const r = await sb.from("exams").insert({ institution_id: activeInstitution.id, name: name, class_id: cwClassId, academic_year_id: cwClassYearId || null }).select("id").single();
   if(r.error) return showMsg("cwMarksMsg", "err", friendlyError(r.error));
   $("#cwExamName").value = "";
   cwExamsLoaded = false;
@@ -4089,14 +4222,37 @@ async function dashAppAction(act, id, apps){
     if(r.error) return showMsg("dashMsg", "err", friendlyError(r.error));
   }
   if(act === "enroll"){
-    const code = "STD-" + new Date().getFullYear() + "-" + rand6().slice(0, 5);
     const clsRow = dashClassesCache.find(c => c.id === a.class_id);
-    const ins = await sb.from("students").insert({
+    /* Part 25: আবেদনের শ্রেণি (না থাকলে আবেদনটি নিজে) অন্য
+       শিক্ষাবর্ষের হলে এই ড্যাশবোর্ড থেকে ভর্তি করা যাবে না —
+       নিঃশব্দে পুরনো বছরের শ্রেণিতে ভর্তি হওয়া আটকানো হলো। */
+    const enrollYearId = (clsRow && clsRow.academic_year_id) || a.academic_year_id || null;
+    if(dashYearTableOk && dashYears.length && enrollYearId){
+      const selY = dashSelectedYear();
+      if(selY && enrollYearId !== selY.id){
+        const yObj = dashYears.find(y => y.id === enrollYearId);
+        return showMsg("dashMsg", "err", "এই আবেদনের শ্রেণি " + (yObj ? "“" + yObj.name + "”" : "অন্য একটি") + " শিক্ষাবর্ষের — বর্তমানে নির্বাচিত শিক্ষাবর্ষ (" + selY.name + ") থেকে ভর্তি করা যাবে না। আগে ওপরের শিক্ষাবর্ষ তালিকা থেকে ওই বছরটি বেছে নিন, তারপর ভর্তি সম্পন্ন করুন।");
+      }
+    }
+    const code = "STD-" + new Date().getFullYear() + "-" + rand6().slice(0, 5);
+    /* Part 24: আবেদনের অতিরিক্ত তথ্য শিক্ষার্থীর রেকর্ডে 1:1 কপি */
+    const stuRow = {
       institution_id: activeInstitution.id, student_code: code, name_bn: a.applicant_name_bn, name_en: a.applicant_name_en,
       photo_url: a.photo_url, date_of_birth: a.date_of_birth, gender: a.gender, father_name: a.father_name,
       mother_name: a.mother_name, guardian_mobile: a.guardian_mobile, address: a.address, class_id: a.class_id, is_active: true,
-      academic_year_id: clsRow ? (clsRow.academic_year_id || null) : null
-    }).select("id").single();
+      section_id: a.section_id || null,
+      academic_year_id: a.academic_year_id || (clsRow ? (clsRow.academic_year_id || null) : null),
+      student_type: a.student_type || null, guardian_name: a.guardian_name || null,
+      guardian_nid: a.guardian_nid || null, guardian_relation: a.guardian_relation || null,
+      village: a.village || null, post_office: a.post_office || null,
+      thana: a.thana || null, district: a.district || null, previous_class: a.previous_class || null
+    };
+    let ins = await sb.from("students").insert(stuRow).select("id").single();
+    if(ins.error && /student_type|guardian_name|guardian_nid|guardian_relation|village|post_office|thana|district|previous_class/.test(String(ins.error.message || ""))){
+      /* Part 24 SQL না চললে students-এ কলাম থাকে না — সেগুলো ছাড়াই আবার চেষ্টা */
+      ["student_type", "guardian_name", "guardian_nid", "guardian_relation", "village", "post_office", "thana", "district", "previous_class"].forEach(k => delete stuRow[k]);
+      ins = await sb.from("students").insert(stuRow).select("id").single();
+    }
     if(ins.error) return showMsg("dashMsg", "err", friendlyError(ins.error));
     const upd = await sb.from("admission_applications").update({ status: "ENROLLED", enrolled_student_id: ins.data.id }).eq("id", id);
     if(upd.error) return showMsg("dashMsg", "err", friendlyError(upd.error));
@@ -4126,10 +4282,8 @@ $("#classForm").addEventListener("submit", async e => {
       delete newCls.branch;
       r = await sb.from("classes").insert(newCls);
     }
-    if(r.error && String(r.error.message || "").indexOf("academic_year_id") >= 0){
-      delete newCls.academic_year_id;
-      r = await sb.from("classes").insert(newCls);
-    }
+    /* Part 25: academic_year_id মুছে পুনঃচেষ্টা আর নয় — নতুন শ্রেণি
+       অবশ্যই চলমান শিক্ষাবর্ষের হবে; ত্রুটি হলে তা-ই দেখানো হবে। */
     if(r.error) return showMsg("dashMsg", "err", friendlyError(r.error));
   }
   e.target.reset(); renderDashboard();
@@ -4435,12 +4589,15 @@ function renderCertificate(){
 /* ===== অভিভাবক প্যানেল (Part 15) =====
    যাচাই: প্রতিষ্ঠান + স্টুডেন্ট কোড + অভিভাবকের মোবাইল (guardian_panel RPC)।
    Part 15 SQL না চললে RPC পাওয়া যাবে না — তখন বন্ধুত্বপূর্ণ বার্তা দেখানো হয়। */
-/* ===== পাবলিক রেজাল্ট (Part 18) =====
+/* ===== পাবলিক রেজাল্ট (Part 18; Part 26-এ কোড-ভিত্তিক) =====
    প্রতিষ্ঠান পরীক্ষার রেজাল্ট প্রকাশ করলেই (exams.is_published) এখানে
-   শিক্ষার্থীর কোড + অভিভাবকের মোবাইল যাচাই করে শুধু ওই শিক্ষার্থীর
-   নিজের ফলাফল দেখা যায়। সব তথ্য আসে security definer RPC থেকে —
-   অন্য কারো নম্বর/তথ্য কখনো আসে না; মেধা অবস্থান সার্ভারেই হিসাব হয়।
-   Part 18 SQL না চললে RPC পাওয়া যাবে না — তখন বন্ধুসুলভ বার্তা। */
+   শুধু শিক্ষার্থীর কোড (আইডি) দিয়েই ওই শিক্ষার্থীর নিজের ফলাফল
+   দেখা যায় — অভিভাবকের মোবাইল আর লাগে না (Part 26 সিদ্ধান্ত)।
+   সব তথ্য আসে security definer RPC থেকে — অন্য কারো নম্বর/তথ্য
+   কখনো আসে না; মেধা অবস্থান সার্ভারেই হিসাব হয়।
+   Part 26 SQL না চললে পুরনো RPC মোবাইল মেলানো চাইবে, ফলে ফলাফল
+   পাওয়া যাবে না — তখন বন্ধুসুলভ বার্তা দেখানো হয় (মোবাইলের
+   ঘর আবার যোগ করা হয় না)। */
 let prInstLoaded = false, prData = null;
 function prRpcMissing(err){
   const m = ((err && err.message) || "") + " " + (err && err.code ? err.code : "");
@@ -4468,7 +4625,7 @@ async function loadPrExams(){
   }
   const rows = r.data || [];
   if(!rows.length){ examSel.innerHTML = '<option value="">এই প্রতিষ্ঠান এখনো কোনো রেজাল্ট প্রকাশ করেনি</option>'; return; }
-  examSel.innerHTML = rows.map(e => '<option value="' + e.exam_id + '">' + esc(e.exam_name) + (e.class_name ? " — " + esc(e.class_name) : "") + (e.academic_year ? " (" + esc(e.academic_year) + ")" : "") + "</option>").join("");
+  examSel.innerHTML = rows.map(e => '<option value="' + e.exam_id + '">' + esc(e.exam_name) + (e.class_name ? " — " + esc(e.class_name) : "") + (e.academic_year ? " (শিক্ষাবর্ষ: " + esc(e.academic_year) + ")" : "") + "</option>").join("");
 }
 $("#prInstitution").addEventListener("change", loadPrExams);
 $("#prForm").addEventListener("submit", async e => {
@@ -4480,14 +4637,15 @@ $("#prForm").addEventListener("submit", async e => {
     const examId = $("#prExam").value;
     if(!instId){ showMsg("prMsg", "err", "আগে প্রতিষ্ঠান বেছে নিন।"); return; }
     if(!examId){ showMsg("prMsg", "err", "আগে প্রকাশিত একটি পরীক্ষা বেছে নিন।"); return; }
+    /* Part 26: শুধু প্রতিষ্ঠান + পরীক্ষা + শিক্ষার্থীর কোড —
+       মোবাইল পাঠানো হয় না (RPC-র p_mobile ঐচ্ছিক ও উপেক্ষিত)। */
     const r = await sb.rpc("get_published_result", {
       p_institution_id: instId,
       p_exam_id: examId,
-      p_student_code: $("#prStudentCode").value.trim(),
-      p_mobile: $("#prMobile").value.trim()
+      p_student_code: $("#prStudentCode").value.trim()
     });
     if(r.error){
-      if(prRpcMissing(r.error)) showMsg("prMsg", "info", "এই সুবিধাটি এখনো চালু হয়নি — সেটআপ সম্পন্ন হলেই এখানে প্রকাশিত রেজাল্ট দেখা যাবে।");
+      if(prRpcMissing(r.error)) showMsg("prMsg", "info", "এই মুহূর্তে ফলাফল দেখা যাচ্ছে না — কিছুক্ষণ পরে আবার চেষ্টা করুন, অথবা প্রতিষ্ঠানের সঙ্গে যোগাযোগ করুন।");
       else showMsg("prMsg", "err", friendlyError(r.error));
       return;
     }
@@ -4495,7 +4653,7 @@ $("#prForm").addEventListener("submit", async e => {
       const reason = r.data && r.data.reason;
       if(reason === "not_published") showMsg("prMsg", "err", "এই পরীক্ষার রেজাল্ট এখনো প্রকাশ করা হয়নি।");
       else if(reason === "no_marks") showMsg("prMsg", "err", "এই পরীক্ষায় এই শিক্ষার্থীর কোনো নম্বর পাওয়া যায়নি।");
-      else showMsg("prMsg", "err", "ফলাফল পাওয়া যায়নি — শিক্ষার্থীর কোড ও অভিভাবকের মোবাইল নম্বর যাচাই করে আবার চেষ্টা করুন।");
+      else showMsg("prMsg", "err", "ফলাফল পাওয়া যায়নি — শিক্ষার্থীর কোডটি যাচাই করে আবার চেষ্টা করুন। তবু না পেলে কিছুক্ষণ পরে আবার চেষ্টা করুন অথবা প্রতিষ্ঠানের সঙ্গে যোগাযোগ করুন।");
       return;
     }
     prData = r.data;
