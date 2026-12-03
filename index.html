@@ -629,11 +629,10 @@ table.ms-scale-mini-t{font-size:8.5px;width:100%}
     <form class="card g-access" id="gdForm">
       <div class="fgrid">
         <div class="full"><label>প্রতিষ্ঠান <span class="req">*</span></label><div class="g-field"><span class="g-ic">🏛</span><select id="gdInstitution" required><option value="">লোড হচ্ছে…</option></select></div></div>
-        <div><label>স্টুডেন্ট কোড / ভর্তি ট্র্যাকিং নম্বর <span class="req">*</span></label><div class="g-field"><span class="g-ic">🆔</span><input id="gdStudentCode" required placeholder="যেমন: ST-2026-123456 অথবা স্টুডেন্ট কোড"></div></div>
-        <div><label>অভিভাবকের মোবাইল <span class="req">*</span></label><div class="g-field"><span class="g-ic">📱</span><input id="gdMobile" required inputmode="tel" placeholder="01XXXXXXXXX"></div></div>
+        <div class="full"><label>স্টুডেন্ট কোড / ভর্তি ট্র্যাকিং নম্বর <span class="req">*</span></label><div class="g-field"><span class="g-ic">🆔</span><input id="gdStudentCode" required placeholder="যেমন: ST-2026-123456 অথবা স্টুডেন্ট কোড"></div></div>
       </div>
       <p style="margin-top:16px"><button class="btn g-submit" type="submit" id="gdSubmit">তথ্য দেখুন</button></p>
-      <p class="g-privacy">🔒 আপনার সন্তানের তথ্য শুধু আপনিই দেখতে পারবেন</p>
+      <p class="g-privacy">🔒 শুধু স্টুডেন্ট কোড / ট্র্যাকিং নম্বর দিয়েই তথ্য দেখা যাবে — কোডটি অন্যের সঙ্গে শেয়ার করবেন না</p>
     </form>
     <div id="gdResult" style="margin-top:16px"></div>
   </section>
@@ -4587,7 +4586,8 @@ function renderCertificate(){
 }
 
 /* ===== অভিভাবক প্যানেল (Part 15) =====
-   যাচাই: প্রতিষ্ঠান + স্টুডেন্ট কোড + অভিভাবকের মোবাইল (guardian_panel RPC)।
+   যাচাই: প্রতিষ্ঠান + স্টুডেন্ট কোড/ট্র্যাকিং নম্বর শুধু (guardian_panel RPC;
+   Part 27 সিদ্ধান্ত — অভিভাবকের মোবাইল আর লাগে না)।
    Part 15 SQL না চললে RPC পাওয়া যাবে না — তখন বন্ধুত্বপূর্ণ বার্তা দেখানো হয়। */
 /* ===== পাবলিক রেজাল্ট (Part 18; Part 26-এ কোড-ভিত্তিক) =====
    প্রতিষ্ঠান পরীক্ষার রেজাল্ট প্রকাশ করলেই (exams.is_published) এখানে
@@ -4776,15 +4776,14 @@ $("#gdForm").addEventListener("submit", async e => {
     if(!instId){ showMsg("gdMsg", "err", "আগে প্রতিষ্ঠান বেছে নিন।"); return; }
     const r = await sb.rpc("guardian_panel", {
       p_institution_id: instId,
-      p_student_code: $("#gdStudentCode").value.trim(),
-      p_guardian_mobile: $("#gdMobile").value.trim()
+      p_student_code: $("#gdStudentCode").value.trim()
     });
     if(r.error){
       if(gdRpcMissing(r.error)) showMsg("gdMsg", "info", "এই সুবিধাটি শীঘ্রই চালু হচ্ছে — সেটআপ সম্পন্ন হলেই এখানে সন্তানের তথ্য দেখা যাবে।");
       else showMsg("gdMsg", "err", friendlyError(r.error));
       return;
     }
-    if(!r.data || !r.data.ok){ showMsg("gdMsg", "err", "তথ্য পাওয়া যায়নি — স্টুডেন্ট কোড/ট্র্যাকিং নম্বর ও অভিভাবকের মোবাইল নম্বর যাচাই করে আবার চেষ্টা করুন।"); return; }
+    if(!r.data || !r.data.ok){ showMsg("gdMsg", "err", "তথ্য পাওয়া যায়নি — স্টুডেন্ট কোড/ট্র্যাকিং নম্বর যাচাই করে আবার চেষ্টা করুন।"); return; }
     gdData = r.data; gdExamIdx = 0;
     renderGuardianPanel();
     loadGuardianNotices(instId);
@@ -4979,7 +4978,6 @@ async function sendGuardianMessage(e){
     const r = await sb.rpc("guardian_send_message", {
       p_institution_id: gdData.institution.id,
       p_student_code: $("#gdStudentCode").value.trim(),
-      p_guardian_mobile: $("#gdMobile").value.trim(),
       p_guardian_name: $("#gdSenderName").value.trim(),
       p_message: $("#gdSenderText").value.trim()
     });
