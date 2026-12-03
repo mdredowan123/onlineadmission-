@@ -696,6 +696,16 @@ table.ms-scale-mini-t{font-size:8.5px;width:100%}
         <div><label>আগের প্রতিষ্ঠান (থাকলে)</label><input name="previous_institution"></div>
         <div class="full"><label>ঠিকানা</label><input name="address"></div>
       </div>
+      <div id="admFeeBox" style="display:none;margin-top:16px;border:1.5px solid var(--gold);background:var(--gold-soft);border-radius:10px;padding:14px">
+        <h3 style="margin-bottom:6px">💰 আবেদন ফি</h3>
+        <p id="admFeeInfo" style="font-size:14.5px"></p>
+        <p style="font-size:13.5px;color:var(--muted);margin-top:4px">আগে উপরের যেকোনো একটি নম্বরে ফি পাঠান, তারপর কোন নম্বরে পাঠিয়েছেন তা বেছে নিয়ে পেমেন্টের TrxID ও যে মোবাইল নম্বর থেকে টাকা পাঠিয়েছেন তা নিচে লিখুন। প্রতিষ্ঠান TrxID যাচাই করে আবেদন গ্রহণ করবে।</p>
+        <div class="fgrid" style="margin-top:10px">
+          <div class="full"><label>আপনি কোন নম্বরে/মাধ্যমে পাঠিয়েছেন? <span class="req">*</span></label><select id="admFeeVia"></select></div>
+          <div><label>TrxID (ট্রান্স্যাকশন আইডি) <span class="req">*</span></label><input id="admFeeTrx" autocomplete="off" placeholder="যেমন: 9HX7K2ABCD"></div>
+          <div><label>যে মোবাইল নম্বর থেকে টাকা পাঠিয়েছেন <span class="req">*</span></label><input id="admFeeSender" inputmode="tel" placeholder="01XXXXXXXXX"></div>
+        </div>
+      </div>
       <p style="margin-top:16px"><button class="btn gold" type="submit" id="admSubmit">ভর্তি আবেদন জমা দিন</button></p>
     </form>
   </section>
@@ -842,6 +852,19 @@ table.ms-scale-mini-t{font-size:8.5px;width:100%}
           </div>
           <div><label>লোগো</label>
             <p style="color:var(--muted);font-size:13px;margin:2px 0 0">লোগো বদলাতে নিচের টুলবারে থাকা “প্রতিষ্ঠানের লোগো” আপলোড অপশনটি ব্যবহার করুন — ওটাই লোগো বদলানোর একমাত্র জায়গা।</p>
+          </div>
+          <div class="full" style="border-top:1px dashed var(--line);padding-top:12px;margin-top:2px">
+            <h4 style="margin-bottom:6px">আবেদন ফি (ভর্তি আবেদনের জন্য)</h4>
+            <label style="display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer"><input type="checkbox" id="ieFeeEnabled" style="width:auto;height:auto"> আবেদন ফি চালু করুন</label>
+            <div class="fgrid" style="margin-top:10px">
+              <div><label>ফি-এর পরিমাণ (টাকা)</label><input id="ieFeeAmount" type="number" min="0" step="1" value="50" inputmode="numeric"></div>
+            </div>
+            <div style="margin-top:10px">
+              <label>টাকা পাঠানোর নম্বরসমূহ (একাধিক দেওয়া যাবে)</label>
+              <div id="ieFeeNumbers"></div>
+              <p style="margin-top:8px"><button class="btn small ghost" type="button" id="ieFeeAddNum">＋ আরেকটা নম্বর যোগ করুন</button></p>
+            </div>
+            <p style="color:var(--muted);font-size:13px;margin:6px 0 0">চালু থাকলে ভর্তি ফরমে ফি-এর তথ্য ও এই নম্বরগুলো দেখা যাবে এবং আবেদনকারীকে আগে যেকোনো একটিতে ফি পাঠিয়ে TrxID জমা দিতে হবে। TrxID যাচাই প্রতিষ্ঠান নিজে করবে।</p>
           </div>
         </div>
         <div class="msg" id="instEditMsg"></div>
@@ -1347,6 +1370,23 @@ function wirePhotoInput(inputId, prevId, setter){
     });
   });
 }
+/* ছবি সংরক্ষণ (Part 21): data URL পেলে Supabase Storage-এর 'photos' bucket-এ
+   আপলোড করে public URL ফেরত দেয় — ডাটাবেসে শুধু লিংক থাকে, ছবি থাকে Storage-এ।
+   কোনো কারণে ব্যর্থ হলে (bucket নেই/নেটওয়ার্ক সমস্যা) আগের data URL-ই ফেরত দেয়,
+   কখনো throw করে না — ফলে এই SQL না চললেও সংরক্ষণ আগের মতোই কাজ করে।
+   মানটি ইতিমধ্যে URL হলে (সম্পাদনায় অপরিবর্তিত ছবি) যেমন আছে তেমনই ফেরত দেয়। */
+async function storePhoto(dataUrl, folder){
+  try{
+    if(!dataUrl || typeof dataUrl !== "string") return dataUrl || null;
+    if(dataUrl.indexOf("data:") !== 0) return dataUrl;
+    const blob = await (await fetch(dataUrl)).blob();
+    const path = (folder || "misc") + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 10) + ".jpg";
+    const up = await sb.storage.from("photos").upload(path, blob, { contentType: "image/jpeg", upsert: false });
+    if(up.error) return dataUrl;
+    const pub = sb.storage.from("photos").getPublicUrl(path);
+    return (pub && pub.data && pub.data.publicUrl) ? pub.data.publicUrl : dataUrl;
+  }catch(e){ return (typeof dataUrl === "string" && dataUrl.indexOf("data:") === 0) ? dataUrl : null; }
+}
 /* প্রিমিয়াম অ্যাডমিট কার্ড (পাবলিক আবেদন/ট্র্যাকিংয়ের জন্য যৌথ রেন্ডারার) */
 function renderAdmitCardHtml(o){
   const headBg = o.color ? ' style="background:' + esc(o.color) + '"' : "";
@@ -1579,7 +1619,9 @@ $("#trackStudentForm").addEventListener("submit", async e => {
   const crow = (!card.error && card.data) ? (Array.isArray(card.data) ? card.data[0] : card.data) : null;
   const wrap = $("#trackAdmitWrap");
   if(crow && wrap){
-    wrap.innerHTML = '<div class="print-area">' + renderAdmitCardHtml({
+    /* আবেদন ফি জমা থাকলে এক লাইনে দেখাও (Part 22) */
+    const feeLine = crow.fee_trxid ? '<p style="margin-bottom:10px"><b>আবেদন ফি:</b> জমা হয়েছে (' + (crow.fee_paid_via ? esc(crow.fee_paid_via) + ", " : "") + 'TrxID: ' + esc(crow.fee_trxid) + ((crow.fee_amount !== null && crow.fee_amount !== undefined) ? ", ৳" + fmtNum(crow.fee_amount) : "") + ")</p>" : "";
+    wrap.innerHTML = feeLine + '<div class="print-area">' + renderAdmitCardHtml({
       instName: crow.institution_name_bn, logoUrl: crow.institution_logo_url, color: crow.institution_primary_color,
       studentName: crow.applicant_name_bn, classLabel: crow.class_label, branchLabel: crow.branch ? branchBn(crow.branch) : "", trackingId: crow.tracking_id, photoUrl: crow.photo_url
     }) + '</div><div class="toolbar noprint" style="justify-content:center"><button type="button" class="btn gold small" id="trackAdmitPrintBtn">🎫 অ্যাডমিট কার্ড ডাউনলোড / প্রিন্ট</button></div>';
@@ -1590,6 +1632,30 @@ $("#trackStudentForm").addEventListener("submit", async e => {
 /* ===== Student admission ===== */
 let admInstLoaded = false;
 let admitLock = null, admitLockError = false, admitLockReady = false, admPhotoData = null, admLastApplication = null, admLockClasses = [];
+let admFee = null; /* বেছে নেওয়া প্রতিষ্ঠানের আবেদন ফি-সেটিংস (Part 22) — বন্ধ/না থাকলে null */
+/* RPC-র ফি-ক্ষেত্র থেকে ফি-অবস্থা — ক্ষেত্র না থাকলে (Part 22-এর আগের RPC) ফি বন্ধ ধরা হয় */
+function admFeeOf(instRow){
+  if(!instRow || !instRow.admission_fee_enabled) return null;
+  const amt = parseInt(instRow.admission_fee_amount, 10);
+  const nums = Array.isArray(instRow.admission_fee_numbers)
+    ? instRow.admission_fee_numbers.filter(e => e && e.number).map(e => ({ method: e.method || "অন্যান্য", number: String(e.number) }))
+    : [];
+  return { amount: (isNaN(amt) || amt < 0) ? 50 : amt, numbers: nums };
+}
+function renderAdmFeeBox(){
+  const box = $("#admFeeBox"), info = $("#admFeeInfo"), via = $("#admFeeVia");
+  if(!box) return;
+  if(admFee){
+    if(info) info.innerHTML = "আবেদন ফি: <b>৳" + fmtNum(admFee.amount) + "</b>" +
+      (admFee.numbers.length ? "<br>যেকোনো একটিতে পাঠান — " + admFee.numbers.map(e => "<b>" + esc(e.method) + "</b>: <b>" + esc(e.number) + "</b>").join(" • ") : "");
+    if(via) via.innerHTML = admFee.numbers.map(e => '<option value="' + esc(e.method + ": " + e.number) + '">' + esc(e.method + " — " + e.number) + "</option>").join("");
+    box.style.display = "block";
+  } else {
+    box.style.display = "none";
+    const t = $("#admFeeTrx"), s = $("#admFeeSender");
+    if(t) t.value = ""; if(s) s.value = "";
+  }
+}
 /* ?admit=<institution_id> থাকলে ওই প্রতিষ্ঠানের লকড ভর্তি মোড চালু হয় (Part 9 RPC) */
 async function initAdmitLock(){
   let q = null;
@@ -1641,6 +1707,7 @@ async function loadAdmissionForm(){
   if(form) form.style.display = "";
   if(admitLockReady) return;
   const inst = admitLock;
+  admFee = admFeeOf(inst); renderAdmFeeBox();
   if(lockHead){
     lockHead.innerHTML = '<div class="admit" style="max-width:none"><div class="admit-head"' + (inst.primary_color ? ' style="background:' + esc(inst.primary_color) + '"' : "") + ">" +
       (inst.logo_url ? '<img src="' + esc(inst.logo_url) + '" alt="" style="width:58px;height:58px;object-fit:contain;border-radius:10px;background:#fff;padding:3px;margin-bottom:6px" onerror="this.style.display=\'none\'">' : "") +
@@ -1676,6 +1743,19 @@ async function loadAdmissionForm(){
   admInstLoaded = true;
   admitLockReady = true;
 }
+/* সাধারণ মোডে প্রতিষ্ঠান বদলালে ফি-তথ্য RPC থেকে এনে ফি-বাক্স হালনাগাদ (Part 22) */
+const admInstSelEl = $("#admInstitution");
+if(admInstSelEl && !admInstSelEl.dataset.feewired){
+  admInstSelEl.dataset.feewired = "1";
+  admInstSelEl.addEventListener("change", async () => {
+    admFee = null; renderAdmFeeBox();
+    const id = admInstSelEl.value;
+    if(!id) return;
+    const res = await sb.rpc("get_admission_institution", { p_id: id });
+    const row = (!res.error && res.data) ? (Array.isArray(res.data) ? res.data[0] : res.data) : null;
+    if(row && admInstSelEl.value === id){ admFee = admFeeOf(row); renderAdmFeeBox(); }
+  });
+}
 $("#admForm").addEventListener("submit", async e => {
   e.preventDefault(); hideMsg("admMsg");
   const btn = $("#admSubmit"); btn.disabled = true; btn.textContent = "জমা হচ্ছে…";
@@ -1697,7 +1777,16 @@ $("#admForm").addEventListener("submit", async e => {
     }
     if(!branchVal){ showMsg("admMsg", "err", "ভর্তি ইচ্ছুক শাখা বেছে নিন।"); return; }
     if(!institutionId){ showMsg("admMsg", "err", "প্রতিষ্ঠানের ভর্তি লিংক দিয়ে ফরমটি খুলুন।"); return; }
+    /* আবেদন ফি চালু থাকলে কোন নম্বরে পাঠিয়েছে + TrxID + প্রেরকের নম্বর আবশ্যক (Part 22) */
+    let feeTrx = "", feeSender = "", feeVia = "";
+    if(admFee){
+      feeVia = (($("#admFeeVia") || {}).value || "").trim();
+      feeTrx = (($("#admFeeTrx") || {}).value || "").trim();
+      feeSender = (($("#admFeeSender") || {}).value || "").trim();
+      if(!feeTrx || !feeSender || (admFee.numbers.length && !feeVia)){ showMsg("admMsg", "err", "এই প্রতিষ্ঠানে আবেদন ফি চালু আছে — আগে ফি পাঠিয়ে কোন নম্বরে পাঠিয়েছেন তা বেছে নিন এবং TrxID ও যে মোবাইল নম্বর থেকে টাকা পাঠিয়েছেন তা লিখুন।"); return; }
+    }
     const trackingId = "ST-" + new Date().getFullYear() + "-" + rand6();
+    const admPhotoSaved = admPhotoData ? await storePhoto(admPhotoData, "applicants") : null;
     const row = {
       tracking_id: trackingId,
       institution_id: institutionId,
@@ -1705,7 +1794,7 @@ $("#admForm").addEventListener("submit", async e => {
       branch: branchVal || null,
       applicant_name_bn: d.applicant_name_bn,
       applicant_name_en: d.applicant_name_en || null,
-      photo_url: admPhotoData || null,
+      photo_url: admPhotoSaved,
       date_of_birth: d.date_of_birth || null,
       gender: d.gender || null,
       father_name: d.father_name || null,
@@ -1716,20 +1805,27 @@ $("#admForm").addEventListener("submit", async e => {
       form_data: { class_name: className },
       status: "SUBMITTED"
     };
+    if(admFee){ row.fee_trxid = feeTrx; row.fee_sender_mobile = feeSender; row.fee_paid_via = feeVia || null; row.fee_amount = admFee.amount; }
     let res = await sb.from("admission_applications").insert(row);
-    let branchDropped = false;
-    if(res.error && String(res.error.message || "").indexOf("branch") >= 0){
-      /* Part 12 SQL না চললে branch কলাম থাকে না — তখন শাখা ছাড়াই জমা */
-      const rowNoBranch = Object.assign({}, row); delete rowNoBranch.branch;
-      res = await sb.from("admission_applications").insert(rowNoBranch);
-      if(!res.error) branchDropped = true;
+    let branchDropped = false, feeDropped = false;
+    /* Part 12/22 SQL না চললে সংশ্লিষ্ট কলাম থাকে না — তখন সেসব ছাড়াই আবার জমা */
+    for(let attempt = 0; attempt < 2 && res.error; attempt++){
+      const emsg = String(res.error.message || "");
+      const rowRetry = Object.assign({}, row);
+      if(branchDropped) delete rowRetry.branch;
+      if(feeDropped){ delete rowRetry.fee_trxid; delete rowRetry.fee_sender_mobile; delete rowRetry.fee_paid_via; delete rowRetry.fee_amount; }
+      let stripped = false;
+      if(!branchDropped && ("branch" in rowRetry) && emsg.indexOf("branch") >= 0){ delete rowRetry.branch; branchDropped = true; stripped = true; }
+      if(!feeDropped && ("fee_trxid" in rowRetry) && emsg.indexOf("fee_") >= 0){ delete rowRetry.fee_trxid; delete rowRetry.fee_sender_mobile; delete rowRetry.fee_paid_via; delete rowRetry.fee_amount; feeDropped = true; stripped = true; }
+      if(!stripped) break;
+      res = await sb.from("admission_applications").insert(rowRetry);
     }
     if(res.error){ showMsg("admMsg", "err", friendlyError(res.error)); return; }
-    admLastApplication = { trackingId: trackingId, name: d.applicant_name_bn, className: className, branch: branchDropped ? null : (branchVal || null), photoUrl: admPhotoData, inst: admitLock };
+    admLastApplication = { trackingId: trackingId, name: d.applicant_name_bn, className: className, branch: branchDropped ? null : (branchVal || null), photoUrl: admPhotoSaved, inst: admitLock };
     $("#admTrackingId").textContent = trackingId;
     $("#admSuccess").style.display = "block";
     e.target.style.display = "none";
-    showMsg("admMsg", "ok", "ভর্তি আবেদন সফলভাবে জমা হয়েছে।" + (branchDropped ? " (নোট: শাখা তথ্য সংরক্ষিত হয়নি।)" : ""));
+    showMsg("admMsg", "ok", "ভর্তি আবেদন সফলভাবে জমা হয়েছে।" + (branchDropped ? " (নোট: শাখা তথ্য সংরক্ষিত হয়নি।)" : "") + (feeDropped ? " (নোট: ফি-এর তথ্য সংরক্ষিত হয়নি।)" : ""));
     window.scrollTo(0, 0);
   }catch(err){ showMsg("admMsg", "err", friendlyError(err)); }
   finally{ btn.disabled = false; btn.textContent = "ভর্তি আবেদন জমা দিন"; }
@@ -2114,6 +2210,30 @@ function ieSelectWithValue(sel, options, value){
   sel.innerHTML = html;
   sel.value = value || "";
 }
+/* আবেদন ফি: টাকা পাঠানোর নম্বরের তালিকা সম্পাদনা (Part 22) */
+const IE_FEE_METHODS = ["বিকাশ", "নগদ", "রকেট", "উপায়", "ব্যাংক", "অন্যান্য"];
+function ieFeeAddRow(method, number){
+  const wrap = $("#ieFeeNumbers"); if(!wrap) return;
+  const row = document.createElement("div");
+  row.className = "ie-fee-row";
+  row.style.cssText = "display:flex;gap:8px;align-items:center;margin-top:6px";
+  row.innerHTML = '<select class="ie-fee-method" style="width:auto;flex:none">' +
+    IE_FEE_METHODS.map(m => '<option value="' + esc(m) + '"' + (m === method ? " selected" : "") + ">" + esc(m) + "</option>").join("") + "</select>" +
+    '<input class="ie-fee-number" inputmode="tel" placeholder="নম্বর / অ্যাকাউন্ট নম্বর" value="' + esc(number || "") + '" style="flex:1;min-width:0">' +
+    '<button class="btn small red" type="button" style="flex:none">মুছুন</button>';
+  row.querySelector("button").addEventListener("click", () => row.remove());
+  wrap.appendChild(row);
+}
+function ieFeeCollect(){
+  const out = [];
+  $$("#ieFeeNumbers .ie-fee-row").forEach(r => {
+    const m = r.querySelector(".ie-fee-method");
+    const n = r.querySelector(".ie-fee-number");
+    const num = n ? n.value.trim() : "";
+    if(num) out.push({ method: m ? m.value : "অন্যান্য", number: num });
+  });
+  return out;
+}
 function fillInstEditForm(inst, mm){
   const form = $("#instEditForm"); if(!form) return;
   const canEdit = !!(mm && (mm.role === "OWNER" || mm.role === "ADMIN"));
@@ -2136,6 +2256,16 @@ function fillInstEditForm(inst, mm){
   $("#iePrincipalMobile").value = inst.principal_mobile || "";
   ieColorCleared = !inst.primary_color;
   $("#ieColor").value = /^#[0-9a-fA-F]{6}$/.test(inst.primary_color || "") ? inst.primary_color : "#0b6e4f";
+  /* আবেদন ফি সেটিংস (Part 22) — কলাম না থাকলে ডিফল্ট (বন্ধ, ৫০ টাকা, নম্বর নেই) */
+  const ieFeeCb = $("#ieFeeEnabled"); if(ieFeeCb) ieFeeCb.checked = !!inst.admission_fee_enabled;
+  const ieFeeAmt = $("#ieFeeAmount"); if(ieFeeAmt) ieFeeAmt.value = (inst.admission_fee_amount === null || inst.admission_fee_amount === undefined) ? 50 : inst.admission_fee_amount;
+  const ieFeeNums = $("#ieFeeNumbers");
+  if(ieFeeNums){
+    ieFeeNums.innerHTML = "";
+    const list = Array.isArray(inst.admission_fee_numbers) ? inst.admission_fee_numbers : [];
+    list.forEach(en => ieFeeAddRow(en && en.method, en && en.number));
+    if(!list.length) ieFeeAddRow("", "");
+  }
 }
 async function renderDashboard(){
   const inst = activeInstitution; if(!inst) return;
@@ -2208,8 +2338,15 @@ async function renderDashboard(){
   const apps = await sb.from("admission_applications").select("*").eq("institution_id", inst.id).order("created_at", { ascending: false }).limit(50);
   const allApps = (!apps.error && apps.data) ? apps.data : [];
   const visApps = dashBranch ? allApps.filter(a => appBranchOf(a) === dashBranch) : allApps;
-  $("#dashAppsTable").innerHTML = visApps.length ? visApps.map(a => { const ab = appBranchOf(a); return (
-    "<tr><td><b>" + esc(a.tracking_id) + "</b></td><td>" + esc(a.applicant_name_bn) + "</td><td>" + esc((a.form_data && a.form_data.class_name) || "—") + (ab ? ' <span class="tag gold">' + esc(branchBn(ab)) + "</span>" : "") + "</td><td>" + esc(a.guardian_mobile) + "</td>" +
+  $("#dashAppsTable").innerHTML = visApps.length ? visApps.map(a => { const ab = appBranchOf(a);
+    /* আবেদন ফি-এর অবস্থা (Part 22): TrxID থাকলে বিস্তারিত, শুধু fee_amount থাকলে সতর্কতা */
+    const feeHtml = a.fee_trxid
+      ? '<div style="font-size:12.5px;margin-top:3px"><span class="tag gold">💰 ফি জমা</span>' + (a.fee_paid_via ? " " + esc(a.fee_paid_via) + " •" : "") + " TrxID: " + esc(a.fee_trxid) + (a.fee_sender_mobile ? " • প্রেরক: " + esc(a.fee_sender_mobile) : "") + " • ৳" + fmtNum(a.fee_amount) + " (যাচাই বাকি)</div>"
+      : ((a.fee_amount !== null && a.fee_amount !== undefined)
+          ? '<div style="font-size:12.5px;margin-top:3px;color:var(--red)">⚠️ ফি চালু ছিল (৳' + fmtNum(a.fee_amount) + ") কিন্তু TrxID জমা হয়নি</div>"
+          : "");
+    return (
+    "<tr><td><b>" + esc(a.tracking_id) + "</b></td><td>" + esc(a.applicant_name_bn) + feeHtml + "</td><td>" + esc((a.form_data && a.form_data.class_name) || "—") + (ab ? ' <span class="tag gold">' + esc(branchBn(ab)) + "</span>" : "") + "</td><td>" + esc(a.guardian_mobile) + "</td>" +
     '<td><span class="' + pillClass(a.status) + '">' + esc(statusBn(a.status)) + "</span></td>" +
     "<td style='white-space:nowrap'>" +
       (a.status === "SUBMITTED" || a.status === "UNDER_REVIEW" ? '<button class="btn small" data-dact="accept" data-id="' + a.id + '">গ্রহণ</button> <button class="btn small red" data-dact="reject" data-id="' + a.id + '">বাতিল</button> ' : "") +
@@ -2892,7 +3029,7 @@ function renderCwStudentEdit(s){
       father_name: $("#cwEdFather").value.trim(), mother_name: $("#cwEdMother").value.trim(),
       guardian_mobile: $("#cwEdMobile").value.trim(), date_of_birth: $("#cwEdDob").value,
       gender: $("#cwEdGender").value, address: $("#cwEdAddress").value.trim(),
-      photo_url: cwEdPhotoData
+      photo_url: cwEdPhotoData ? await storePhoto(cwEdPhotoData, "students") : null
     });
     if(!upd.student_code || !upd.name_bn) return showMsg("cwMsg", "err", "আইডি/রোল ও নাম (বাংলা) আবশ্যক।");
     const r = await sb.from("students").update(upd).eq("id", s.id).eq("institution_id", activeInstitution.id);
@@ -2922,7 +3059,7 @@ $("#cwStudentForm").addEventListener("submit", async e => {
     father_name: $("#cwStuFather").value.trim(), mother_name: $("#cwStuMother").value.trim(),
     guardian_mobile: $("#cwStuMobile").value.trim(), date_of_birth: $("#cwStuDob").value,
     gender: $("#cwStuGender").value, address: $("#cwStuAddress").value.trim(), is_active: true,
-    photo_url: cwStuPhotoData
+    photo_url: cwStuPhotoData ? await storePhoto(cwStuPhotoData, "students") : null
   });
   if(!row.student_code || !row.name_bn) return showMsg("cwMsg", "err", "আইডি/রোল ও নাম (বাংলা) আবশ্যক।");
   const r = await sb.from("students").insert(row);
@@ -4014,15 +4151,18 @@ $("#dashLogoFile").addEventListener("change", e => {
   if(!f || !activeInstitution) return;
   compressImageToDataUrl(f, async d => {
     if(!d) return showMsg("dashToolsMsg", "err", "ছবিটি পড়া যায়নি — অন্য ছবি চেষ্টা করুন।");
-    const r = await sb.from("institutions").update({ logo_url: d }).eq("id", activeInstitution.id);
+    const savedLogo = await storePhoto(d, "logos");
+    const r = await sb.from("institutions").update({ logo_url: savedLogo }).eq("id", activeInstitution.id);
     if(r.error) return showMsg("dashToolsMsg", "err", friendlyError(r.error));
-    activeInstitution.logo_url = d;
+    activeInstitution.logo_url = savedLogo;
     showMsg("dashToolsMsg", "ok", "প্রতিষ্ঠানের লোগো আপলোড হয়েছে।");
     renderDashboard();
   });
 });
 /* ----- প্রতিষ্ঠানের তথ্য সম্পাদনা: সংরক্ষণ ----- */
 $("#ieColor").addEventListener("input", () => { ieColorCleared = false; });
+const ieFeeAddBtn = $("#ieFeeAddNum");
+if(ieFeeAddBtn) ieFeeAddBtn.addEventListener("click", () => ieFeeAddRow("", ""));
 $("#ieColorClear").addEventListener("click", () => {
   ieColorCleared = true;
   $("#ieColor").value = "#0b6e4f";
@@ -4033,6 +4173,7 @@ $("#instEditForm").addEventListener("submit", async e => {
   if(!activeInstitution) return;
   const nameBn = $("#ieNameBn").value.trim();
   if(!nameBn){ showMsg("instEditMsg", "err", "প্রতিষ্ঠানের নাম (বাংলা) আবশ্যক — খালি রাখা যাবে না।"); return; }
+  const ieFeeAmtVal = parseInt(($("#ieFeeAmount") || {}).value, 10);
   const upd = {
     name_bn: nameBn,
     name_en: $("#ieNameEn").value.trim() || null,
@@ -4041,10 +4182,25 @@ $("#instEditForm").addEventListener("submit", async e => {
     division: $("#ieDivision").value || null,
     principal_name: $("#iePrincipalName").value.trim() || null,
     principal_mobile: $("#iePrincipalMobile").value.trim() || null,
-    primary_color: ieColorCleared ? null : $("#ieColor").value
+    primary_color: ieColorCleared ? null : $("#ieColor").value,
+    /* আবেদন ফি সেটিংস (Part 22) */
+    admission_fee_enabled: !!($("#ieFeeEnabled") && $("#ieFeeEnabled").checked),
+    admission_fee_amount: (isNaN(ieFeeAmtVal) || ieFeeAmtVal < 0) ? 50 : ieFeeAmtVal,
+    admission_fee_numbers: ieFeeCollect()
   };
+  if(upd.admission_fee_enabled && !upd.admission_fee_numbers.length){
+    showMsg("instEditMsg", "err", "আবেদন ফি চালু করেছেন কিন্তু টাকা পাঠানোর কোনো নম্বর দেননি — অন্তত একটি নম্বর যোগ করুন।");
+    return;
+  }
   const btn = $("#ieSaveBtn"); btn.disabled = true;
-  const r = await sb.from("institutions").update(upd).eq("id", activeInstitution.id);
+  let r = await sb.from("institutions").update(upd).eq("id", activeInstitution.id);
+  let feeDropped = false;
+  if(r.error && String(r.error.message || "").indexOf("admission_fee") >= 0){
+    /* Part 22 SQL না চললে ফি-কলাম থাকে না — তখন ফি ছাড়াই সংরক্ষণ */
+    ["admission_fee_enabled","admission_fee_amount","admission_fee_numbers"].forEach(k => delete upd[k]);
+    r = await sb.from("institutions").update(upd).eq("id", activeInstitution.id);
+    if(!r.error) feeDropped = true;
+  }
   btn.disabled = false;
   if(r.error){
     const m = (r.error.message || "") + " " + (r.error.code || "");
@@ -4062,7 +4218,7 @@ $("#instEditForm").addEventListener("submit", async e => {
   const selOpt = selEl ? selEl.querySelector('option[value="' + activeInstitution.id + '"]') : null;
   if(selOpt) selOpt.textContent = upd.name_bn;
   await renderDashboard();
-  showMsg("instEditMsg", "ok", "প্রতিষ্ঠানের তথ্য সংরক্ষণ হয়েছে।");
+  showMsg("instEditMsg", "ok", "প্রতিষ্ঠানের তথ্য সংরক্ষণ হয়েছে।" + (feeDropped ? " তবে আবেদন ফি-সেটিংস সংরক্ষিত হয়নি — Part 22 SQL এখনো চালানো হয়নি।" : ""));
 });
 function toggleDashPanel(id){
   ["dashAllStudents", "dashTeachers", "dashCertificate", "dashGdMessages"].forEach(x => {
@@ -4192,7 +4348,7 @@ $("#teacherForm").addEventListener("submit", async e => {
     institution_id: activeInstitution.id,
     full_name: $("#tchName").value.trim(), designation: $("#tchDesignation").value.trim(),
     subject: $("#tchSubject").value.trim(), mobile: $("#tchMobile").value.trim(),
-    email: $("#tchEmail").value.trim(), photo_url: tchPhotoData
+    email: $("#tchEmail").value.trim(), photo_url: tchPhotoData ? await storePhoto(tchPhotoData, "teachers") : null
   });
   if(!row.full_name) return showMsg("dashTeachMsg", "err", "শিক্ষকের নাম আবশ্যক।");
   let r;
