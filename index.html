@@ -1742,6 +1742,20 @@ async function admLoadYears(instId){
   const cur = admYears.find(y => y.is_current) || admYears[0];
   return cur ? cur.id : null;
 }
+/* ট্র্যাকিং আইডির সালের অংশ: বাছাই করা সেশনের (শিক্ষাবর্ষের) নাম —
+   যেমন ২০২৭ সেশনের আবেদনে ST-2027-……। সেশন না মিললে প্রতিষ্ঠানের
+   চলমান শিক্ষাবর্ষের নাম, তাও না থাকলে ক্যালেন্ডারের সাল। */
+function admSessionYearLabel(){
+  try{
+    const sel = $("#admYearSel");
+    const chosenId = (admYears.length && sel) ? (sel.value || null) : null;
+    const chosen = chosenId ? admYears.find(y => y.id === chosenId) : null;
+    if(chosen && chosen.name) return String(chosen.name).trim();
+    const cur = admYears.find(y => y.is_current) || null;
+    if(cur && cur.name) return String(cur.name).trim();
+  }catch(e){}
+  return String(new Date().getFullYear());
+}
 /* বছরের শ্রেণি লোড — 2-আর্গুমেন্ট RPC ব্যর্থ হলে পুরনো 1-আর্গুমেন্ট কলে ফিরে যায় */
 async function admLoadClassesCascade(instId, yearId){
   let cres = await sb.rpc("list_admission_classes", { p_institution_id: instId, p_academic_year_id: yearId || null });
@@ -1872,7 +1886,7 @@ $("#admForm").addEventListener("submit", async e => {
     const sectionName = (sectionId && secSel.selectedIndex > 0) ? secSel.options[secSel.selectedIndex].textContent : null;
     const yearSel = $("#admYearSel");
     const chosenYearId = (admYears.length && yearSel) ? (yearSel.value || null) : null;
-    const trackingId = "ST-" + new Date().getFullYear() + "-" + rand6();
+    const trackingId = "ST-" + admSessionYearLabel() + "-" + rand6();
     const admPhotoSaved = admPhotoData ? await storePhoto(admPhotoData, "applicants") : null;
     const row = {
       tracking_id: trackingId,
@@ -2525,6 +2539,15 @@ async function renderDashboard(){
 /* ===== শিক্ষাবর্ষ (Part 17): বছর বাছা, নতুন বছর শুরু, প্রমোশন ===== */
 function dashCurrentYear(){ return dashYears.find(y => y.is_current) || dashYears[dashYears.length - 1] || null; }
 function dashSelectedYear(){ return dashYears.find(y => y.id === dashYearId) || dashCurrentYear(); }
+/* শিক্ষাবর্ষের id থেকে সালের নাম (আইডি/কোডের সালের অংশের জন্য);
+   না মিললে ফাঁকা — আহ্বানকারী তখন ক্যালেন্ডারের সালে ফিরে যায়। */
+function dashYearNameById(id){
+  try{
+    if(!id) return "";
+    const y = (dashYears || []).find(x => x.id === id);
+    return (y && y.name) ? String(y.name).trim() : "";
+  }catch(e){ return ""; }
+}
 function dashIsCurrentSelected(){
   if(!dashYearTableOk || !dashYears.length) return true;
   const cur = dashCurrentYear(), sel = dashSelectedYear();
@@ -3177,7 +3200,12 @@ $("#cwAddStudentBtn").addEventListener("click", () => {
   f.style.display = show ? "block" : "none";
   if(show){
     wirePhotoInput("cwStuPhotoFile", "cwStuPhotoPrev", d => { cwStuPhotoData = d; });
-    if(!$("#cwStuCode").value) $("#cwStuCode").value = "STD-" + new Date().getFullYear() + "-" + rand6().slice(0, 5);
+    if(!$("#cwStuCode").value){
+      /* স্টুডেন্ট কোডের সালের অংশ: খোলা শ্রেণির শিক্ষাবর্ষের নাম, না মিললে ক্যালেন্ডারের সাল */
+      let cwYearLabel = dashYearNameById(cwClassYearId);
+      if(!cwYearLabel){ const cc = (dashClassesCache || []).find(c => c.id === cwClassId); cwYearLabel = cc ? dashYearNameById(cc.academic_year_id) : ""; }
+      $("#cwStuCode").value = "STD-" + (cwYearLabel || String(new Date().getFullYear())) + "-" + rand6().slice(0, 5);
+    }
   }
 });
 $("#cwStudentForm").addEventListener("submit", async e => {
@@ -4233,7 +4261,10 @@ async function dashAppAction(act, id, apps){
         return showMsg("dashMsg", "err", "এই আবেদনের শ্রেণি " + (yObj ? "“" + yObj.name + "”" : "অন্য একটি") + " শিক্ষাবর্ষের — বর্তমানে নির্বাচিত শিক্ষাবর্ষ (" + selY.name + ") থেকে ভর্তি করা যাবে না। আগে ওপরের শিক্ষাবর্ষ তালিকা থেকে ওই বছরটি বেছে নিন, তারপর ভর্তি সম্পন্ন করুন।");
       }
     }
-    const code = "STD-" + new Date().getFullYear() + "-" + rand6().slice(0, 5);
+    /* স্টুডেন্ট কোডের সালের অংশ: গন্তব্য শ্রেণির শিক্ষাবর্ষের নাম
+       (শ্রেণির বছর না থাকলে আবেদনের নিজের বছর), তাও না মিললে ক্যালেন্ডারের সাল */
+    const codeYearLabel = dashYearNameById(enrollYearId) || String(new Date().getFullYear());
+    const code = "STD-" + codeYearLabel + "-" + rand6().slice(0, 5);
     /* Part 24: আবেদনের অতিরিক্ত তথ্য শিক্ষার্থীর রেকর্ডে 1:1 কপি */
     const stuRow = {
       institution_id: activeInstitution.id, student_code: code, name_bn: a.applicant_name_bn, name_en: a.applicant_name_en,
