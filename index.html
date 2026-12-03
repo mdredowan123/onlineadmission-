@@ -3746,6 +3746,16 @@ $("#cwSubjAddBtn").addEventListener("click", async () => {
 });
 
 /* ----- রেজাল্ট ট্যাব (অটো রেজাল্ট) ----- */
+/* রেজাল্টের শিক্ষাবর্ষের নাম: আগে পরীক্ষার নিজের বছর (exams.academic_year_id),
+   না থাকলে শ্রেণির নিজের বছর, তারপর ওয়ার্কস্পেসের কার্যকর বছর (cwClassYearId)।
+   কোনোটাই মিলিয়ে নাম না পেলে ফাঁকা — সেক্ষেত্রে ডকুমেন্টে সালের লাইনই আসে না। */
+function cwYearNameFor(exam){
+  const byId = id => { if(!id) return ""; const y = dashYears.find(x => x.id === id); return y ? (y.name || "") : ""; };
+  let n = exam ? byId(exam.academic_year_id) : "";
+  if(!n){ const cls = (dashClassesCache || []).find(c => c.id === cwClassId); n = byId(cls ? cls.academic_year_id : null); }
+  if(!n) n = byId(cwClassYearId);
+  return n;
+}
 async function generateCwResult(){
   hideMsg("cwResMsg");
   $("#cwMarksheet").style.display = "none"; $("#cwMarksheet").innerHTML = "";
@@ -3821,7 +3831,7 @@ async function generateCwResult(){
     if(prevTotal === null || r.total !== prevTotal){ r.position = i + 1; prevTotal = r.total; prevPos = r.position; }
     else r.position = prevPos;
   });
-  cwResult = { examId: examId, examName: exam ? exam.name : "", subjects: subjects, rows: results };
+  cwResult = { examId: examId, examName: exam ? exam.name : "", yearName: cwYearNameFor(exam), subjects: subjects, rows: results };
   renderCwResultSheet();
   showMsg("cwResMsg", "ok", "রেজাল্ট তৈরি হয়েছে — " + results.length + " জন শিক্ষার্থী, " + subjects.length + "টি বিষয়। যেকোনো সারিতে চাপ দিলে ওই শিক্ষার্থীর মার্কশিট দেখা যাবে।");
 }
@@ -3833,6 +3843,7 @@ function renderCwResultSheet(){
     '<div class="iname">' + esc(inst ? inst.name_bn : "প্রতিষ্ঠান") + "</div>" +
     '<div style="font-size:14.5px;font-weight:700;margin-top:2px">রেজাল্ট শিট — ' + esc(cwResult.examName) + "</div>" +
     '<div style="font-size:13px">শ্রেণি: ' + esc(cwClassName) + "</div>" +
+    (cwResult.yearName ? '<div style="font-size:13px">শিক্ষাবর্ষ: ' + esc(cwResult.yearName) + "</div>" : "") +
     '<div style="font-size:12.5px;margin-top:4px">Powered by <b>ONLINE ADMISSION</b></div></div></div>';
   const totals = cwResult.rows.map(r => r.total);
   const highest = totals.length ? Math.max.apply(null, totals) : 0;
@@ -3883,7 +3894,8 @@ function openCwMarksheet(studentId){
     '<div class="ms-hmain"><div class="ms-iname">' + esc(inst ? inst.name_bn : "প্রতিষ্ঠান") + "</div>" +
     (inst && inst.name_en ? '<div class="ms-inameen">' + esc(inst.name_en) + "</div>" : "") +
     (addr ? '<div class="ms-iaddr">' + esc(addr) + "</div>" : "") + "</div>" +
-    '<div class="ms-exambox"><div class="lb">পরীক্ষা</div><div class="vl">' + esc(cwResult.examName || "—") + '</div><div class="lb" style="margin-top:3px">শ্রেণি: ' + esc(cwClassName) + "</div></div>" +
+    '<div class="ms-exambox"><div class="lb">পরীক্ষা</div><div class="vl">' + esc(cwResult.examName || "—") + '</div><div class="lb" style="margin-top:3px">শ্রেণি: ' + esc(cwClassName) + "</div>" +
+    (cwResult.yearName ? '<div class="lb" style="margin-top:3px">শিক্ষাবর্ষ: ' + esc(cwResult.yearName) + "</div>" : "") + "</div>" +
     scaleMini +
     "</div>" +
     '<div class="ms-title"><div class="ms-tname">মার্কশিট</div>' +
@@ -4559,7 +4571,8 @@ function openPublicMarksheet(){
     '<div class="ms-hmain"><div class="ms-iname">' + esc(inst.name_bn || "প্রতিষ্ঠান") + "</div>" +
     (inst.name_en ? '<div class="ms-inameen">' + esc(inst.name_en) + "</div>" : "") +
     (addr ? '<div class="ms-iaddr">' + esc(addr) + "</div>" : "") + "</div>" +
-    '<div class="ms-exambox"><div class="lb">পরীক্ষা</div><div class="vl">' + esc(ex.name || "—") + '</div><div class="lb" style="margin-top:3px">শ্রেণি: ' + esc(ex.class_name || s.class_name || "—") + "</div></div>" +
+    '<div class="ms-exambox"><div class="lb">পরীক্ষা</div><div class="vl">' + esc(ex.name || "—") + '</div><div class="lb" style="margin-top:3px">শ্রেণি: ' + esc(ex.class_name || s.class_name || "—") + "</div>" +
+    (ex.academic_year ? '<div class="lb" style="margin-top:3px">শিক্ষাবর্ষ: ' + esc(ex.academic_year) + "</div>" : "") + "</div>" +
     scaleMini +
     "</div>" +
     '<div class="ms-title"><div class="ms-tname">মার্কশিট</div>' +
@@ -4769,7 +4782,8 @@ function openGuardianMarksheet(){
     '<div class="ms-hmain"><div class="ms-iname">' + esc(inst.name_bn || "প্রতিষ্ঠান") + "</div>" +
     (inst.name_en ? '<div class="ms-inameen">' + esc(inst.name_en) + "</div>" : "") +
     (addr ? '<div class="ms-iaddr">' + esc(addr) + "</div>" : "") + "</div>" +
-    '<div class="ms-exambox"><div class="lb">পরীক্ষা</div><div class="vl">' + esc(ex.exam_name || "—") + '</div><div class="lb" style="margin-top:3px">শ্রেণি: ' + esc(s.class_name || "—") + "</div></div>" +
+    '<div class="ms-exambox"><div class="lb">পরীক্ষা</div><div class="vl">' + esc(ex.exam_name || "—") + '</div><div class="lb" style="margin-top:3px">শ্রেণি: ' + esc(s.class_name || "—") + "</div>" +
+    (ex.academic_year ? '<div class="lb" style="margin-top:3px">শিক্ষাবর্ষ: ' + esc(ex.academic_year) + "</div>" : "") + "</div>" +
     scaleMini +
     "</div>" +
     '<div class="ms-title"><div class="ms-tname">মার্কশিট</div>' +
