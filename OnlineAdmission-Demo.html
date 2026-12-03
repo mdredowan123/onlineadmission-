@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ONLINE ADMISSION — ডেমো সংস্করণ</title>
+<style>
+:root{--green:#0b6e4f;--green-dark:#084c37;--gold:#c9a227;--gold-soft:#f3e5b8;--bg:#f4f7f5;--card:#ffffff;--text:#17251f;--muted:#5b6f66;--line:#dce7e1;--red:#b3261e;--radius:14px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+a{color:var(--green);text-decoration:none}
+header{position:sticky;top:0;z-index:50;background:var(--green-dark);color:#fff;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.hwrap{max-width:1120px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;color:#fff}
+.logo-badge{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,var(--gold),#e8cd6b);display:flex;align-items:center;justify-content:center;font-weight:800;color:#3a2c00;font-size:19px;flex:none}
+.logo h1{font-size:20px;letter-spacing:.4px;line-height:1.1}
+.logo small{display:block;font-size:11.5px;color:var(--gold-soft);font-weight:400}
+.demo-flag{background:var(--gold);color:#2c2100;border-radius:999px;padding:3px 12px;font-weight:800;font-size:12.5px;letter-spacing:.5px}
+nav{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:#eafff5;padding:8px 12px;border-radius:8px;font-size:14.5px}
+nav a:hover,nav a.active{background:rgba(255,255,255,.14);color:#fff}
+main{max-width:1120px;margin:0 auto;padding:22px 16px 40px;min-height:62vh}
+.view{display:none}.view.active{display:block}
+.hero{background:linear-gradient(135deg,var(--green-dark),var(--green) 60%,#0f8663);color:#fff;border-radius:20px;padding:38px 28px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:230px;height:230px;border-radius:50%;background:rgba(201,162,39,.25)}
+.hero h2{font-size:31px;line-height:1.25;max-width:640px;position:relative;z-index:1}
+.hero p{margin-top:10px;max-width:620px;color:#dff5ea;position:relative;z-index:1}
+.badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;position:relative;z-index:1}
+.badge{background:#fff;color:var(--green-dark);border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px}
+.badge.gold{background:var(--gold);color:#2c2100}
+.hero .cta{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+.creator-badge{display:inline-block;margin-top:20px;padding:9px 22px;border:2px solid var(--gold);border-radius:999px;background:rgba(0,0,0,.28);color:#ffe98a;font-weight:800;font-size:16px;letter-spacing:3px;position:relative;z-index:1;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.inst-banner{background:linear-gradient(135deg,var(--green-dark),var(--green) 60%,#0f8663);color:#fff;border-radius:20px;padding:26px 28px;position:relative;overflow:hidden;display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:14px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.inst-banner:after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(201,162,39,.25)}
+.inst-banner img{width:84px;height:84px;object-fit:contain;background:#fff;border-radius:16px;padding:6px;position:relative;z-index:1;flex:none}
+.inst-logo-ph{width:84px;height:84px;border-radius:16px;background:linear-gradient(135deg,var(--gold),#e8cd6b);color:#3a2c00;font-weight:800;font-size:30px;display:flex;align-items:center;justify-content:center;position:relative;z-index:1;flex:none}
+.inst-banner-name{font-size:30px;font-weight:800;line-height:1.3;position:relative;z-index:1}
+.inst-banner-en{font-size:16px;color:#ffe98a;margin-top:2px;position:relative;z-index:1}
+.inst-banner-meta{margin-top:6px;color:#dff5ea;font-size:14px;position:relative;z-index:1}
+@media(max-width:640px){.inst-banner{padding:20px}.inst-banner-name{font-size:23px}.inst-banner img,.inst-logo-ph{width:64px;height:64px}}
+.btn{display:inline-block;border:none;cursor:pointer;border-radius:10px;padding:11px 20px;font-size:15px;font-weight:700;font-family:inherit;background:var(--green);color:#fff}
+.btn:hover{background:var(--green-dark)}
+.btn.gold{background:var(--gold);color:#2c2100}.btn.gold:hover{background:#dcb63e}
+.btn.light{background:#fff;color:var(--green-dark)}
+.btn.ghost{background:transparent;border:1.5px solid var(--green);color:var(--green)}
+.btn.red{background:var(--red)}.btn.small{padding:7px 12px;font-size:13.5px;border-radius:8px}
+.btn.wa{background:#1faa53}.btn.wa:hover{background:#178f45}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.attbtn{background:#fff;color:var(--green-dark);box-shadow:inset 0 0 0 1.5px var(--green)}
+.btn.attbtn:hover{background:#e7f3ee}
+.btn.attbtn.on{background:var(--green);color:#fff;box-shadow:none}
+.btn.attbtn.on.abs{background:var(--red)}
+.btn.attbtn.on.late{background:var(--gold);color:#2c2100}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:0 1px 4px rgba(8,76,55,.05)}
+.card h3{font-size:17px;margin-bottom:6px}
+.stat{text-align:center}.stat .num{font-size:32px;font-weight:800;color:var(--green)}
+.stat .lbl{color:var(--muted);font-size:14px}
+.step-num{width:34px;height:34px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;margin-bottom:8px}
+.brandfoot{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.brandfoot b{color:var(--green-dark)}
+.tag{display:inline-block;background:#e7f3ee;color:var(--green-dark);border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:600}
+.tag.gold{background:var(--gold-soft);color:#5c4700}
+h2.ptitle{font-size:24px;margin-bottom:4px}
+p.sub{color:var(--muted);margin-bottom:14px}
+form.card{max-width:760px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.fgrid .full{grid-column:1/-1}
+@media(max-width:640px){.fgrid{grid-template-columns:1fr}}
+label{display:block;font-size:13.5px;font-weight:600;margin-bottom:5px;color:#33473e}
+label .req{color:var(--red)}
+input,select,textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:9px;font-size:15px;font-family:inherit;background:#fff;color:var(--text)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green)}
+.msg{border-radius:10px;padding:12px 15px;margin:14px 0;font-size:14.5px;display:none}
+.msg.show{display:block}
+.msg.ok{background:#e6f6ec;border:1px solid #9fd8ae;color:#14532d}
+.msg.err{background:#fdecea;border:1px solid #f0b3ae;color:#7a1a14}
+.msg.info{background:#eef4ff;border:1px solid #bcd0f5;color:#1d3a6e}
+.msg.demo-limit{background:#fff8e1;border:1.5px solid var(--gold);color:#5c4700}
+.bigcode{font-size:26px;font-weight:800;letter-spacing:1px;background:var(--gold-soft);border:1.5px dashed var(--gold);border-radius:10px;padding:12px;text-align:center;margin:10px 0;color:#4a3800}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+th{background:#eef5f1;color:var(--green-dark);font-size:13px}
+.twrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tab{border:1.5px solid var(--green);background:#fff;color:var(--green);border-radius:999px;padding:8px 16px;cursor:pointer;font-weight:700;font-family:inherit;font-size:14.5px}
+.tab.active{background:var(--green);color:#fff}
+.steps{display:flex;gap:0;margin:16px 0;flex-wrap:wrap}
+.sstep{flex:1;min-width:110px;text-align:center;position:relative;padding-top:20px;font-size:13px;color:var(--muted)}
+.sstep:before{content:"";position:absolute;top:7px;left:50%;transform:translateX(-50%);width:15px;height:15px;border-radius:50%;background:#cfdcd5;border:2px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.sstep.done{color:var(--green-dark);font-weight:700}
+.sstep.done:before{background:var(--green)}
+.sstep.now{color:#7a5b00;font-weight:700}
+.sstep.now:before{background:var(--gold)}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#e7f3ee;color:var(--green-dark)}
+.pill.red{background:#fdecea;color:#7a1a14}.pill.gold{background:var(--gold-soft);color:#5c4700}.pill.grey{background:#eceff1;color:#455a64}
+footer{background:var(--green-dark);color:#cfe8dc;margin-top:10px}
+.fwrap{max-width:1120px;margin:0 auto;padding:22px 16px;text-align:center;font-size:14px}
+.fwrap b{color:#fff}
+.loading{color:var(--muted);padding:18px 0}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.toolbar select{width:auto}
+.demo-box{border:2px dashed var(--gold);background:#fffdf2;border-radius:var(--radius);padding:16px 18px;margin:16px 0;font-size:14.5px}
+.demo-box h4{color:#7a5b00;margin-bottom:6px}
+.demo-box code{background:var(--gold-soft);padding:1px 7px;border-radius:6px;font-size:13.5px}
+#printRoot{display:none}
+body.printing-now > *:not(#printRoot){display:none!important}
+body.printing-now #printRoot{display:block!important}
+#printBackBar{background:#eef5f1;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:14px auto;max-width:840px;text-align:center;font-size:14.5px}
+@media print{
+  body.printing-now > *:not(#printRoot){display:none!important}
+  body.printing-now #printRoot{display:block!important}
+  .noprint{display:none!important}
+  header,footer,.bottomnav{display:none!important}
+}
+.admit{border:2.5px solid var(--gold);border-radius:16px;overflow:hidden;max-width:560px;background:#fff;box-shadow:0 4px 18px rgba(8,76,55,.13);margin:0 auto}
+.admit-head{background:linear-gradient(135deg,var(--green-dark),var(--green) 65%,#0f8663);color:#fff;padding:16px;text-align:center;border-bottom:4px solid var(--gold)}
+.admit-head .iname{font-size:21px;font-weight:800}
+.admit-body{padding:16px;font-size:14.5px}
+.admit-body table{font-size:14px}
+.sigrow{display:flex;gap:18px;justify-content:space-between;margin-top:26px;flex-wrap:wrap}
+.sigbox{min-width:150px;text-align:center;font-size:13px;color:var(--muted)}
+.sigbox .sigline{border-top:1.5px solid #44584f;margin-top:34px;padding-top:5px}
+.oa-seal{width:110px;height:110px;border:3px solid var(--gold);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--green-dark);background:#fff;margin:0 auto;padding:6px}
+.oa-seal .s1{font-size:9px;font-weight:800;letter-spacing:1px;color:#96771f}
+.oa-seal .s2{font-size:22px;font-weight:800;color:var(--green-dark);line-height:1.1}
+.oa-seal .s3{font-size:8.5px;font-weight:700;color:#96771f}
+.idc-grid{display:grid;grid-template-columns:repeat(auto-fit,340px);justify-content:center;gap:18px;margin-top:12px}
+.idc-card{--idc-base:#084c38;position:relative;width:340px;max-width:100%;background-color:#fdfbf3;background-image:repeating-linear-gradient(45deg,rgba(11,110,79,.05) 0 14px,rgba(253,251,243,0) 14px 30px);border:6px solid var(--idc-base);color:#26332c;page-break-inside:avoid;break-inside:avoid;box-shadow:0 10px 26px rgba(8,76,56,.25);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.idc-frame{position:absolute;inset:4px;border:2px solid var(--gold);pointer-events:none;z-index:3}
+.idc-frame:before{content:"";position:absolute;inset:5px;border:1px solid var(--idc-base);opacity:.5}
+.idc-corner{position:absolute;width:20px;height:20px;z-index:4;pointer-events:none}
+.idc-corner.tl{top:15px;left:15px;border-top:3px solid var(--gold);border-left:3px solid var(--gold)}
+.idc-corner.tr{top:15px;right:15px;border-top:3px solid var(--gold);border-right:3px solid var(--gold)}
+.idc-corner.bl{bottom:15px;left:15px;border-bottom:3px solid var(--gold);border-left:3px solid var(--gold)}
+.idc-corner.br{bottom:15px;right:15px;border-bottom:3px solid var(--gold);border-right:3px solid var(--gold)}
+.idc-in{position:relative;z-index:2;padding:24px 22px 18px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.idc-crest{display:flex;align-items:center;justify-content:center;gap:13px;margin-top:6px}
+.idc-logo{width:78px;height:78px;border-radius:50%;object-fit:contain;background:#fff;border:3px solid var(--gold);outline:1.5px solid var(--gold);outline-offset:3px;padding:4px;flex:none}
+.idc-logo.idc-mono{display:flex;align-items:center;justify-content:center;background:#fff;color:#96771f;font-size:26px;font-weight:800;letter-spacing:1px}
+.idc-iname{font-size:20px;font-weight:800;line-height:1.3;margin-top:13px;color:var(--idc-base)}
+.idc-ename{font-size:11px;font-weight:700;letter-spacing:2.2px;color:#96771f;text-transform:uppercase;margin-top:3px}
+.idc-ribbon{position:relative;margin-top:12px;width:92%;background:#802028;color:#fff;font-size:13.5px;font-weight:800;letter-spacing:.4px;padding:8px 26px;clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%)}
+.idc-photo{width:126px;height:162px;object-fit:cover;border-radius:50%;border:4px solid var(--gold);outline:1.5px solid var(--idc-base);outline-offset:3px;margin-top:20px;background:#eef4ec;flex:none}
+.idc-photo.ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background-color:#eef4ec}
+.idc-photo.ph span{font-size:11px;font-weight:700;color:#5b6f66}
+.idc-sname{font-size:21.5px;font-weight:800;line-height:1.3;margin-top:16px;color:var(--idc-base)}
+.idc-div{display:flex;align-items:center;gap:8px;width:72%;margin:9px auto 12px}
+.idc-div span{flex:1;height:1.5px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.idc-div i{display:block;width:8px;height:8px;background:var(--gold);transform:rotate(45deg);flex:none}
+.idc-rows{width:100%;text-align:left;padding:0 4px}
+.idc-row{display:flex;gap:8px;padding:4px 0;border-bottom:1px dashed rgba(8,76,56,.16);font-size:13px}
+.idc-row:last-child{border-bottom:none}
+.idc-row .k{color:#5b6f66;font-size:11.5px;font-weight:700;flex:none;min-width:106px;padding-top:1.5px}
+.idc-row .v{color:#26332c;font-weight:600;word-break:break-word}
+.idc-signrow{display:flex;justify-content:space-between;align-items:flex-end;width:100%;margin-top:20px;padding:0 6px}
+.idc-sign{text-align:center}
+.idc-sign .sigline{width:124px;border-top:1.5px solid #44584f;padding-top:4px;font-size:11px;color:#5b6f66;font-weight:600}
+.idc-seal{width:56px;height:56px;border:2px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#96771f;font-size:13.5px;font-weight:800;flex:none}
+.idc-foot{text-align:center;font-size:11px;font-weight:800;color:#96771f;letter-spacing:.3px;margin-top:13px}
+.ms-sheet{max-width:840px;margin:0 auto;background:#fffef9;border:3px solid var(--green-dark);padding:4px;box-shadow:0 4px 22px rgba(8,76,55,.13);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ms-frame{border:2px solid var(--gold);padding:3px}
+.ms-inner{border:1px solid var(--green);padding:22px 26px 16px;background:#fffef9}
+.ms-head{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.ms-logo{background:#fff;border:2px solid var(--gold);border-radius:12px;padding:5px;flex:none;width:94px;height:94px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:#96771f;overflow:hidden}
+.ms-logo img{width:82px;height:82px;object-fit:contain;display:block}
+.ms-hmain{flex:1;text-align:center;min-width:200px}
+.ms-iname{font-size:30px;font-weight:800;color:var(--green);line-height:1.3}
+.ms-inameen{color:#a07d14;font-weight:700;letter-spacing:1.2px;font-size:14px;text-transform:uppercase;margin-top:1px}
+.ms-iaddr{font-size:13.5px;color:var(--muted);margin-top:2px}
+.ms-exambox{background:#fff;border:1.5px solid var(--gold);border-radius:10px;padding:8px 14px;text-align:center;min-width:150px;flex:none}
+.ms-exambox .lb{font-size:11.5px;color:var(--muted)}
+.ms-exambox .vl{font-size:16px;font-weight:800;color:var(--green-dark);line-height:1.35}
+.ms-title{text-align:center;margin-top:12px}
+.ms-tname{font-size:34px;font-weight:800;color:var(--green);line-height:1.25}
+.ms-orn{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px auto 7px}
+.ms-orn .ln{height:2.5px;width:130px;background:var(--gold)}
+.ms-orn .dm{width:11px;height:11px;background:var(--gold);transform:rotate(45deg);flex:none}
+.ms-tsub{letter-spacing:4px;color:#a07d14;font-weight:700;font-size:12px;text-align:center}
+.ms-table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
+.ms-table th,.ms-table td{border:1px solid #b9cfc4;padding:7px 9px;text-align:left}
+.ms-table th{background:#eef5f1;color:var(--green-dark)}
+.ms-table td.c,.ms-table th.c{text-align:center}
+.cert{max-width:1000px;margin:0 auto;background:#fffef9;border:3px solid var(--green-dark);padding:5px;box-shadow:0 4px 22px rgba(8,76,55,.15);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cert-frame{border:2px solid var(--gold);padding:4px}
+.cert-inner{border:1px solid var(--green);padding:34px 44px 26px;background:#fffef9;text-align:center}
+.cert-iname{font-size:34px;font-weight:800;color:var(--green);line-height:1.3}
+.cert-title{font-size:30px;font-weight:800;color:var(--green-dark);letter-spacing:1px;margin-top:10px}
+@media print{.cert{box-shadow:none}}
+@page{margin:10mm}
+.bottomnav{display:none}
+@media(max-width:860px){
+  #mainNav{display:none}
+  body{padding-bottom:76px}
+  .bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:999;background:#fff;border-top:1px solid #e3eae6;box-shadow:0 -4px 18px rgba(0,0,0,.10);padding:6px 2px calc(6px + env(safe-area-inset-bottom))}
+  .bottomnav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0 3px;color:#5b6b62;text-decoration:none;font-size:10.5px;border-radius:10px;line-height:1.15;text-align:center}
+  .bottomnav a svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .bottomnav a.active{color:var(--green-dark);font-weight:700;background:#e9f7f0}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <a class="logo" href="#/">
+      <span class="logo-badge"><svg width="26" height="26" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 L44 14 L24 24 L4 14 Z" fill="#084c37"/><path d="M12 20 V32 C12 37 36 37 36 32 V20 L24 26 Z" fill="#084c37"/><rect x="41" y="14" width="3" height="12" fill="#084c37"/></svg></span>
+      <span><h1>ONLINE ADMISSION</h1><small>One Platform • Multiple Institutions</small></span>
+    </a>
+    <span class="demo-flag">DEMO</span>
+    <nav id="mainNav">
+      <a href="#/" data-nav="home">হোম</a>
+      <a href="#/institutions" data-nav="institutions">প্রতিষ্ঠানসমূহ</a>
+      <a href="#/register" data-nav="register">প্রতিষ্ঠান নিবন্ধন</a>
+      <a href="#/track" data-nav="track">আবেদন ট্র্যাকিং</a>
+      <a href="#/guardian" data-nav="guardian">অভিভাবক প্যানেল</a>
+      <a href="#/result" data-nav="result">রেজাল্ট</a>
+      <a href="#/admission" data-nav="admission">শিক্ষার্থী ভর্তি</a>
+      <a href="#/login" data-nav="login" id="navLogin">লগইন</a>
+      <a href="#/admin" data-nav="admin" id="navAdmin" style="display:none">Super Admin</a>
+      <a href="#/dashboard" data-nav="dashboard" id="navDash" style="display:none">ড্যাশবোর্ড</a>
+      <a href="#" id="navLogout" style="display:none" onclick="doLogout();return false;">লগআউট</a>
+    </nav>
+  </div>
+</header>
+<main id="app"></main>
+<footer>
+  <div class="fwrap">
+    <p><b>ONLINE ADMISSION</b> — One Platform • Multiple Institutions</p>
+    <p style="margin-top:4px">এটি একটি <b>ডেমো সংস্করণ</b> — সব তথ্য শুধু এই ডিভাইসেই সংরক্ষিত থাকে।</p>
+    <p style="margin-top:4px">Powered by <b>ONLINE ADMISSION</b> • CREATED BY REDOWAN</p>
+    <p style="margin-top:10px"><button class="btn small gold" type="button" onclick="resetDemo()">🔄 ডেমো ডেটা রিসেট</button></p>
+  </div>
+</footer>
+<nav class="bottomnav" id="bottomNav"></nav>
+<div id="printRoot">
+  <div id="printBackBar" class="noprint">
+    <p style="margin-bottom:10px">শুধু এই ডকুমেন্টটিই প্রিন্ট হবে।</p>
+    <button class="btn gold" type="button" onclick="window.print()">🖨 প্রিন্ট / PDF করুন</button>
+    <button class="btn ghost" type="button" onclick="exitPrint()">← ফিরে যান</button>
+  </div>
+  <div id="printRootContent"></div>
+</div>
+<script>
+"use strict";
+/* ================= ONLINE ADMISSION — DEMO v2 (fully offline, localStorage) ================= */
+var LS_KEY="oa_demo_v2", SES_KEY="oa_demo_v2_session";
+var WA_NUM="8801750429410";
+var LIMIT=5;
+var LIMIT_TEXT="এটি ডেমো সংস্করণ — সর্বোচ্চ ৫টি পর্যন্ত যোগ করা যায়। পূর্ণ সংস্করণের জন্য যোগাযোগ করুন";
+var DIVISIONS=["ঢাকা","চট্টগ্রাম","খুলনা","রাজশাহী","বরিশাল","সিলেট","রংপুর","ময়মনসিংহ"];
+var INST_TYPES=["মাদ্রাসা","স্কুল","কলেজ","স্কুল ও কলেজ","কারিগরি","অন্যান্য"];
+var BRANCH_LABEL={BOYS:"বালক শাখা",GIRLS:"বালিকা শাখা",BOTH:"বালক-বালিকা উভয়"};
+var GRADE_TABLE=[[80,"A+",5.00],[70,"A",4.00],[60,"A-",3.50],[50,"B",3.00],[40,"C",2.00],[33,"D",1.00],[0,"F",0.00]];
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function bn(n){return String(n).replace(/\d/g,function(d){return "০১২৩৪৫৬৭৮৯"[+d];});}
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function normMobile(m){var d=String(m||"").replace(/\D/g,"");if(d.length>11)d=d.slice(-11);return d;}
+function uid(p){return p+"_"+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);}
+function gradeOf(pct){for(var i=0;i<GRADE_TABLE.length;i++){if(pct>=GRADE_TABLE[i][0])return{letter:GRADE_TABLE[i][1],point:GRADE_TABLE[i][2]};}return{letter:"F",point:0};}
+function waLink(text){return "https://wa.me/"+WA_NUM+(text?"?text="+encodeURIComponent(text):"");}
+function limitMsgHTML(){return '<div>'+esc(LIMIT_TEXT)+'</div><p style="margin-top:10px"><a class="btn wa" target="_blank" rel="noopener" href="'+waLink("আসসালামু আলাইকুম, আমি ONLINE ADMISSION পূর্ণ সংস্করণ সম্পর্কে জানতে চাই।")+'">💬 WhatsApp-এ যোগাযোগ করুন</a></p>';}
+function showMsg(id,html,kind){var el=$(id);if(!el)return;el.className="msg show "+(kind||"info");el.innerHTML=html;el.scrollIntoView({block:"nearest",behavior:"smooth"});}
+function hideMsg(id){var el=$(id);if(el)el.className="msg";}
+
+/* ---------------- State ---------------- */
+var S=null;
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}}
+function load(){
+  try{var raw=localStorage.getItem(LS_KEY);if(raw){S=JSON.parse(raw);if(S&&S.v===2){normalizeExams();migrateAbsentSeed();return;}}}catch(e){}
+  S=seed();save();
+}
+function normalizeExams(){var ch=false;(S.exams||[]).forEach(function(e){if(e.is_published===undefined){e.is_published=(e.id==="exm-1"||e.id==="exm-2");ch=true;}});if(ch)save();}
+function migrateAbsentSeed(){if(S.absentSeedV1)return;S.marks=(S.marks||[]).filter(function(m){return !(m.studentId==="stu-3"&&m.examId==="exm-1"&&m.subjectId==="sub-3"&&m.obtained===63);});S.absentSeedV1=true;save();}
+function nextSeq(k){S.seq[k]=(S.seq[k]||0)+1;return S.seq[k];}
+function rand6(){return String(Math.floor(100000+Math.random()*900000));}
+
+function seed(){
+  var t=todayStr();
+  var st={v:2,absentSeedV1:true,seq:{cls:3,stu:8,sub:9,tch:2,exm:3,ntc:1,fee:3,reg:0,adm:1},
+    users:[
+      {id:"u-admin",email:"admin@demo.com",pass:"demo1234",name:"Super Admin (ডেমো)",isSuper:true,instId:null},
+      {id:"u-owner",email:"demo@madrasa.com",pass:"demo1234",name:"মাওলানা আব্দুল্লাহ (ডেমো)",isSuper:false,instId:"inst-demo"}
+    ],
+    institutions:[
+      {id:"inst-demo",name_bn:"ডেমো মাদ্রাসা",name_en:"Demo Madrasa",type:"মাদ্রাসা",division:"রংপুর",district:"পঞ্চগড়",address:"ডেমো সড়ক, পঞ্চগড়",principal_name:"মাওলানা আব্দুল্লাহ",principal_mobile:"01700000000",color:"#0b6e4f",logo:null,status:"APPROVED",registration_no:"OA-REG-2026-0001",created:"2026-01-05"},
+      {id:"inst-demo2",name_bn:"ডেমো উচ্চ বিদ্যালয়",name_en:"Demo High School",type:"স্কুল",division:"ঢাকা",district:"ঢাকা",address:"ডেমো রোড, ঢাকা",principal_name:"জনাব করিম উদ্দিন",principal_mobile:"01700000009",color:"#0b6e4f",logo:null,status:"APPROVED",registration_no:"OA-REG-2026-0002",created:"2026-01-12"}
+    ],
+    instApps:[
+      {id:"ia-seed1",request_id:"OA-2026-100001",name_bn:"নমুনা ইসলামিয়া মাদ্রাসা",name_en:"",type:"মাদ্রাসা",division:"রংপুর",district:"দিনাজপুর",address:"নমুনা বাজার, দিনাজপুর",applicant_name:"মোঃ রফিকুল ইসলাম",applicant_mobile:"01711111111",applicant_email:"",status:"PENDING_APPROVAL",note:"",created:"2026-02-01"}
+    ],
+    years:[{id:"yr-2026",instId:"inst-demo",label:"2026",is_current:true}],
+    classes:[
+      {id:"cls-1",instId:"inst-demo",yearId:"yr-2026",name:"পঞ্চম",branch:"BOYS",section:""},
+      {id:"cls-2",instId:"inst-demo",yearId:"yr-2026",name:"ষষ্ঠ",branch:"GIRLS",section:""},
+      {id:"cls-3",instId:"inst-demo",yearId:"yr-2026",name:"সপ্তম",branch:"BOTH",section:""}
+    ],
+    subjects:[
+      {id:"sub-1",instId:"inst-demo",classId:"cls-1",name:"বাংলা",full_marks:100,is_active:true},
+      {id:"sub-2",instId:"inst-demo",classId:"cls-1",name:"ইংরেজি",full_marks:100,is_active:true},
+      {id:"sub-3",instId:"inst-demo",classId:"cls-1",name:"গণিত",full_marks:100,is_active:true},
+      {id:"sub-4",instId:"inst-demo",classId:"cls-2",name:"বাংলা",full_marks:100,is_active:true},
+      {id:"sub-5",instId:"inst-demo",classId:"cls-2",name:"ইংরেজি",full_marks:100,is_active:true},
+      {id:"sub-6",instId:"inst-demo",classId:"cls-2",name:"গণিত",full_marks:100,is_active:true},
+      {id:"sub-7",instId:"inst-demo",classId:"cls-3",name:"বাংলা",full_marks:100,is_active:true},
+      {id:"sub-8",instId:"inst-demo",classId:"cls-3",name:"গণিত",full_marks:50,is_active:true}
+    ],
+    students:[
+      {id:"stu-1",instId:"inst-demo",classId:"cls-1",code:"DM-2026-001",name:"মোঃ আব্দুল্লাহ আল মামুন",roll:"1",father:"মোঃ আব্দুর রহিম",guardian_name:"মোঃ আব্দুর রহিম",guardian_mobile:"01700000001",address:"গ্রাম: ডেমো, পঞ্চগড়",photo:null,active:true},
+      {id:"stu-2",instId:"inst-demo",classId:"cls-1",code:"DM-2026-002",name:"মোঃ সাকিব হাসান",roll:"2",father:"মোঃ হাসান আলী",guardian_name:"মোঃ হাসান আলী",guardian_mobile:"01700000002",address:"গ্রাম: নমুনা, পঞ্চগড়",photo:null,active:true},
+      {id:"stu-3",instId:"inst-demo",classId:"cls-1",code:"DM-2026-003",name:"মোঃ তানভীর আহমেদ",roll:"3",father:"মোঃ জাহিদুল ইসলাম",guardian_name:"মোঃ জাহিদুল ইসলাম",guardian_mobile:"01700000003",address:"গ্রাম: উদাহরণ, পঞ্চগড়",photo:null,active:true},
+      {id:"stu-4",instId:"inst-demo",classId:"cls-2",code:"DM-2026-004",name:"ফাতেমা বেগম",roll:"1",father:"মোঃ আবুল কালাম",guardian_name:"মোঃ আবুল কালাম",guardian_mobile:"01700000004",address:"গ্রাম: ডেমো, পঞ্চগড়",photo:null,active:true},
+      {id:"stu-5",instId:"inst-demo",classId:"cls-2",code:"DM-2026-005",name:"আয়েশা সিদ্দিকা",roll:"2",father:"মোঃ সিদ্দিকুর রহমান",guardian_name:"মোঃ সিদ্দিকুর রহমান",guardian_mobile:"01700000005",address:"গ্রাম: নমুনা, পঞ্চগড়",photo:null,active:true},
+      {id:"stu-6",instId:"inst-demo",classId:"cls-2",code:"DM-2026-006",name:"মারিয়া খাতুন",roll:"3",father:"মোঃ খলিলুর রহমান",guardian_name:"মোঃ খলিলুর রহমান",guardian_mobile:"01700000006",address:"গ্রাম: উদাহরণ, পঞ্চগড়",photo:null,active:true},
+      {id:"stu-7",instId:"inst-demo",classId:"cls-3",code:"DM-2026-007",name:"মোঃ রাকিবুল ইসলাম",roll:"1",father:"মোঃ নজরুল ইসলাম",guardian_name:"মোঃ নজরুল ইসলাম",guardian_mobile:"01700000007",address:"গ্রাম: ডেমো, পঞ্চগড়",photo:null,active:true},
+      {id:"stu-8",instId:"inst-demo",classId:"cls-3",code:"DM-2026-008",name:"সুমাইয়া আক্তার",roll:"2",father:"মোঃ আক্তার হোসেন",guardian_name:"মোঃ আক্তার হোসেন",guardian_mobile:"01700000008",address:"গ্রাম: নমুনা, পঞ্চগড়",photo:null,active:true}
+    ],
+    teachers:[
+      {id:"tch-1",instId:"inst-demo",name:"মাওলানা আব্দুল্লাহ",designation:"অধ্যক্ষ",subject:"আরবি",mobile:"01700000000",email:"",photo:null},
+      {id:"tch-2",instId:"inst-demo",name:"মোঃ শফিকুল ইসলাম",designation:"সহকারী শিক্ষক",subject:"গণিত",mobile:"01722222222",email:"",photo:null}
+    ],
+    exams:[
+      {id:"exm-1",instId:"inst-demo",classId:"cls-1",name:"বার্ষিক পরীক্ষা",is_published:true},
+      {id:"exm-2",instId:"inst-demo",classId:"cls-2",name:"বার্ষিক পরীক্ষা",is_published:true},
+      {id:"exm-3",instId:"inst-demo",classId:"cls-3",name:"অর্ধবার্ষিক পরীক্ষা",is_published:false}
+    ],
+    marks:[
+      {studentId:"stu-1",examId:"exm-1",subjectId:"sub-1",obtained:85},{studentId:"stu-1",examId:"exm-1",subjectId:"sub-2",obtained:78},{studentId:"stu-1",examId:"exm-1",subjectId:"sub-3",obtained:92},
+      {studentId:"stu-2",examId:"exm-1",subjectId:"sub-1",obtained:72},{studentId:"stu-2",examId:"exm-1",subjectId:"sub-2",obtained:66},{studentId:"stu-2",examId:"exm-1",subjectId:"sub-3",obtained:74},
+      {studentId:"stu-3",examId:"exm-1",subjectId:"sub-1",obtained:58},{studentId:"stu-3",examId:"exm-1",subjectId:"sub-2",obtained:45},
+      {studentId:"stu-4",examId:"exm-2",subjectId:"sub-4",obtained:88},{studentId:"stu-4",examId:"exm-2",subjectId:"sub-5",obtained:81},{studentId:"stu-4",examId:"exm-2",subjectId:"sub-6",obtained:79},
+      {studentId:"stu-5",examId:"exm-2",subjectId:"sub-4",obtained:76},{studentId:"stu-5",examId:"exm-2",subjectId:"sub-5",obtained:69},{studentId:"stu-5",examId:"exm-2",subjectId:"sub-6",obtained:71}
+    ],
+    attendance:[
+      {id:"att-1",instId:"inst-demo",classId:"cls-1",date:t,records:{"stu-1":"PRESENT","stu-2":"PRESENT","stu-3":"ABSENT"}},
+      {id:"att-2",instId:"inst-demo",classId:"cls-2",date:t,records:{"stu-4":"PRESENT","stu-5":"LATE","stu-6":"PRESENT"}}
+    ],
+    progress:[
+      {id:"prg-1",instId:"inst-demo",classId:"cls-1",studentId:"stu-1",subjectId:"sub-1",date:t,result:"GOOD",percent:null},
+      {id:"prg-2",instId:"inst-demo",classId:"cls-1",studentId:"stu-2",subjectId:"sub-1",date:t,result:"PERCENT",percent:70},
+      {id:"prg-3",instId:"inst-demo",classId:"cls-1",studentId:"stu-3",subjectId:"sub-1",date:t,result:"NOT",percent:null}
+    ],
+    notices:[
+      {id:"ntc-1",instId:"inst-demo",title:"বার্ষিক পরীক্ষার রুটিন প্রকাশিত হয়েছে",body:"সকল শিক্ষার্থীকে জানানো যাচ্ছে যে, বার্ষিক পরীক্ষা আগামী সপ্তাহ থেকে শুরু হবে। প্রস্তুতি নেওয়ার জন্য অনুরোধ করা হলো।",date:t}
+    ],
+    fees:[
+      {id:"fee-1",studentId:"stu-1",title:"ভর্তি ফি",amount:2000,paid:2000,date:"2026-01-10",note:""},
+      {id:"fee-2",studentId:"stu-1",title:"মাসিক বেতন (জানুয়ারি)",amount:800,paid:400,date:"2026-01-15",note:""},
+      {id:"fee-3",studentId:"stu-2",title:"ভর্তি ফি",amount:2000,paid:0,date:"2026-01-10",note:""}
+    ],
+    gdMessages:[
+      {id:"gdm-1",instId:"inst-demo",studentId:"stu-1",studentName:"মোঃ আব্দুল্লাহ আল মামুন",mobile:"01700000001",message:"আসসালামু আলাইকুম। আমার ছেলের পরীক্ষার ফলাফল সম্পর্কে জানতে চাই।",status:"NEW",created:t}
+    ],
+    admApps:[
+      {id:"adm-1",tracking_id:"ST-2026-100001",instId:"inst-demo",student_name:"মোঃ ইমরান হোসেন",father_name:"মোঃ দেলোয়ার হোসেন",guardian_name:"মোঃ দেলোয়ার হোসেন",guardian_mobile:"01733333333",branch:"BOYS",classId:"cls-1",class_name:"পঞ্চম",address:"গ্রাম: নতুন, পঞ্চগড়",photo:null,status:"PENDING",created:"2026-02-02"}
+    ],
+    audit:[{id:"aud-1",at:"2026-01-05",actor:"Super Admin",action:"INSTITUTION_APPROVED",detail:"ডেমো মাদ্রাসা অনুমোদিত হয়েছে (ডেমো সিড)"}],
+    settings:{whatsapp:"01750429410"}
+  };
+  return st;
+}
+
+/* ---------------- Session ---------------- */
+function curUser(){try{var id=localStorage.getItem(SES_KEY);if(!id)return null;return S.users.find(function(u){return u.id===id;})||null;}catch(e){return null;}}
+function setSession(id){try{if(id)localStorage.setItem(SES_KEY,id);else localStorage.removeItem(SES_KEY);}catch(e){}}
+function doLogout(){setSession(null);location.hash="#/";route();}
+function resetDemo(){if(!confirm("ডেমো ডেটা রিসেট করে প্রাথমিক নমুনা ডেটায় ফিরে যাবেন? আপনার যোগ করা সব ডেমো তথ্য মুছে যাবে।"))return;try{localStorage.removeItem(LS_KEY);localStorage.removeItem(SES_KEY);}catch(e){}S=seed();save();location.hash="#/";route();alert("ডেমো ডেটা রিসেট হয়েছে।");}
+
+/* ---------------- Lookups ---------------- */
+function instById(id){return S.institutions.find(function(x){return x.id===id;});}
+function classById(id){return S.classes.find(function(x){return x.id===id;});}
+function studentById(id){return S.students.find(function(x){return x.id===id;});}
+function subjectById(id){return S.subjects.find(function(x){return x.id===id;});}
+function examById(id){return S.exams.find(function(x){return x.id===id;});}
+function approvedInsts(){return S.institutions.filter(function(x){return x.status==="APPROVED";});}
+function classesOf(instId,yearId){return S.classes.filter(function(c){return c.instId===instId&&(!yearId||c.yearId===yearId);});}
+function studentsOfClass(classId){return S.students.filter(function(s){return s.classId===classId;});}
+function activeStudentsOfClass(classId){return studentsOfClass(classId).filter(function(s){return s.active;});}
+function subjectsOfClass(classId){return S.subjects.filter(function(s){return s.classId===classId;});}
+function examsOfClass(classId){return S.exams.filter(function(e){return e.classId===classId;});}
+function currentYear(instId){return S.years.find(function(y){return y.instId===instId&&y.is_current;})||S.years.find(function(y){return y.instId===instId;});}
+function feeStatus(f){if(f.paid>=f.amount)return"PAID";if(f.paid>0)return"PARTIAL";return"DUE";}
+function feeStatusBn(f){var s=feeStatus(f);return s==="PAID"?"পরিশোধিত (PAID)":(s==="PARTIAL"?"আংশিক (PARTIAL)":"বকেয়া (DUE)");}
+
+/* ---------------- Print (printOnly architecture) ---------------- */
+function printDoc(html){
+  $("printRootContent").innerHTML=html;
+  document.body.classList.add("printing-now");
+  window.scrollTo(0,0);
+}
+function exitPrint(){document.body.classList.remove("printing-now");$("printRootContent").innerHTML="";}
+
+/* ---------------- Photo upload helper ---------------- */
+var photoStore={};
+function handlePhoto(input,key,prevId){
+  var f=input.files&&input.files[0];if(!f)return;
+  var img=new Image();var url=URL.createObjectURL(f);
+  img.onload=function(){
+    var max=300,scale=Math.min(1,max/Math.max(img.width,img.height));
+    var c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    photoStore[key]=c.toDataURL("image/jpeg",0.72);
+    URL.revokeObjectURL(url);
+    var p=$(prevId);if(p){p.src=photoStore[key];p.style.display="block";}
+  };
+  img.src=url;
+}
+function photoOrPh(photo,cls){if(photo)return '<img class="'+cls+'" src="'+photo+'" alt="">';return '<div class="'+cls+' ph"><span>ছবি নেই</span></div>';}
+
+/* ---------------- Branding blocks ---------------- */
+function brandFoot(inst){return '<div class="brandfoot"><span><b>'+esc(inst?inst.name_bn:"")+'</b></span><span>Powered by <b>ONLINE ADMISSION</b></span></div>';}
+function oaEmblem(size){return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#084c37"/><circle cx="50" cy="50" r="42" fill="none" stroke="#c9a227" stroke-width="2.5"/><path d="M50 22 L80 36 L50 50 L20 36 Z" fill="#c9a227"/><path d="M32 44 V60 C32 66 68 66 68 60 V44 L50 53 Z" fill="#fff"/><text x="50" y="80" text-anchor="middle" font-size="15" font-weight="800" fill="#f3e5b8">OA</text></svg>';}
+function oaSeal(){return '<div class="oa-seal"><div class="s1">ONLINE ADMISSION</div><div class="s2">OA</div><div class="s3">ONE PLATFORM • MULTIPLE INSTITUTIONS</div><div class="s3">অনুমোদিত</div></div>';}
+function instLogoHTML(inst,cls){if(inst.logo)return '<img class="'+cls+'" src="'+inst.logo+'" alt="">';return '<div class="'+cls+'" style="display:flex;align-items:center;justify-content:center;background:#fff;color:#96771f;font-weight:800">OA</div>';}
+
+/* ---------------- Router & nav ---------------- */
+var UI={dashTab:"home",cwClassId:null,cwTab:"students",cwStudentId:null,branchFilter:"ALL",yearSel:null,attDate:todayStr(),attSel:{},marksExamId:null,resultExamId:null,progDate:todayStr(),attReportMode:"daily",gdInst:null,trackTab:"inst"};
+function route(){
+  exitPrint();
+  var h=(location.hash||"#/").replace(/^#\/?/,"");
+  var page=h.split("/")[0]||"home";if(page==="")page="home";
+  var u=curUser();
+  $("navLogin").style.display=u?"none":"";
+  $("navAdmin").style.display=(u&&u.isSuper)?"":"none";
+  $("navDash").style.display=(u&&!u.isSuper&&u.instId)?"":"none";
+  $("navLogout").style.display=u?"":"none";
+  renderBottomNav(page,u);
+  var app=$("app");
+  if(page==="institutions")app.innerHTML=vInstitutions();
+  else if(page==="register")app.innerHTML=vRegister();
+  else if(page==="track")app.innerHTML=vTrack();
+  else if(page==="guardian")app.innerHTML=vGuardian();
+  else if(page==="result")app.innerHTML=vResult();
+  else if(page==="admission")app.innerHTML=vAdmission();
+  else if(page==="login")app.innerHTML=vLogin();
+  else if(page==="admin"){if(!u||!u.isSuper){location.hash="#/login";return;}app.innerHTML=vAdmin();}
+  else if(page==="dashboard"){if(!u){location.hash="#/login";return;}if(u.isSuper){location.hash="#/admin";return;}app.innerHTML=vDashboard();}
+  else app.innerHTML=vHome();
+  var navMap={home:"home",institutions:"institutions",register:"register",track:"track",guardian:"guardian",result:"result",admission:"admission",login:"login",admin:"admin",dashboard:"dashboard"};
+  document.querySelectorAll("#mainNav a").forEach(function(a){a.classList.toggle("active",a.getAttribute("data-nav")===navMap[page]);});
+  window.scrollTo(0,0);
+}
+function renderBottomNav(page,u){
+  var items=[
+    {k:"home",h:"/",t:"হোম",ic:'<svg viewBox="0 0 24 24"><path d="M3 11 L12 3 L21 11"/><path d="M6 10 V21 H18 V10"/></svg>'},
+    {k:"institutions",h:"/institutions",t:"প্রতিষ্ঠান",ic:'<svg viewBox="0 0 24 24"><path d="M4 21 V8 L12 3 L20 8 V21"/><path d="M9 21 V13 H15 V21"/></svg>'},
+    {k:"register",h:"/register",t:"নিবন্ধন",ic:'<svg viewBox="0 0 24 24"><path d="M6 3 H18 V21 H6 Z"/><path d="M9 8 H15 M9 12 H15"/></svg>'},
+    {k:"track",h:"/track",t:"ট্র্যাকিং",ic:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21 L16 16"/></svg>'},
+    {k:"admission",h:"/admission",t:"ভর্তি",ic:'<svg viewBox="0 0 24 24"><path d="M4 5 H20 V19 H4 Z"/><path d="M8 9 H16 M8 13 H13"/></svg>'}
+  ];
+  if(u&&u.isSuper)items.push({k:"admin",h:"/admin",t:"Admin",ic:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21 C4 16 20 16 20 21"/></svg>'});
+  else if(u&&u.instId)items.push({k:"dashboard",h:"/dashboard",t:"ড্যাশবোর্ড",ic:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/></svg>'});
+  else items.push({k:"login",h:"/login",t:"লগইন",ic:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21 C4 16 20 16 20 21"/></svg>'});
+  $("bottomNav").innerHTML=items.map(function(it){return '<a href="#'+it.h+'" class="'+(page===it.k?"active":"")+'">'+it.ic+'<span>'+it.t+'</span></a>';}).join("");
+}
+window.addEventListener("hashchange",route);
+
+/* ================= PUBLIC VIEWS ================= */
+function instCard(inst){
+  var nc=classesOf(inst.id).length;
+  return '<div class="card"><div style="display:flex;gap:12px;align-items:center">'+instLogoHTML(inst,"")+'<div><h3 style="margin:0">'+esc(inst.name_bn)+'</h3><div style="font-size:12.5px;color:#96771f;font-weight:700;letter-spacing:.6px">'+esc(inst.name_en||"")+'</div></div></div>'
+  +'<p style="font-size:14px;margin-top:8px">ধরন: '+esc(inst.type||"—")+'<br>এলাকা: '+esc(inst.district||"")+', '+esc(inst.division||"")+'<br>ঠিকানা: '+esc(inst.address||"—")+'</p>'
+  +'<p style="margin-top:6px"><span class="tag">অনুমোদিত</span> <span class="tag gold">শ্রেণি: '+bn(nc)+'টি</span></p>'
+  +'<p style="margin-top:10px"><a class="btn small" href="#/admission?inst='+inst.id+'">এখানে ভর্তি আবেদন করুন</a></p>'
+  +brandFoot(inst)+'</div>';
+}
+function vHome(){
+  var approved=approvedInsts();
+  var totalStu=S.students.filter(function(s){return s.active;}).length;
+  var steps=[["১","প্রতিষ্ঠান নিবন্ধন","আপনার প্রতিষ্ঠানের তথ্য দিয়ে নিবন্ধন ফরমটি জমা দিন।"],["২","Super Admin যাচাই","আবেদনটি যাচাই করে অনুমোদন দেওয়া হয় এবং স্বীকৃতি নম্বর তৈরি হয়।"],["৩","ভর্তি শুরু","শিক্ষার্থীরা অনলাইনে ভর্তি আবেদন করতে পারে, এডমিট কার্ড পায়।"],["৪","পরিচালনা","হাজিরা, নম্বর, ফলাফল, ফি ও নোটিশ — সব এক ড্যাশবোর্ড থেকে।"]];
+  return '<section class="view active"><div class="hero"><h2>সব শিক্ষাপ্রতিষ্ঠানের জন্য ডিজিটাল ভর্তি ও পরিচালনা প্ল্যাটফর্ম</h2>'
+  +'<p>ONLINE ADMISSION — One Platform • Multiple Institutions। প্রতিষ্ঠান নিজের নাম ও লোগো ব্যবহার করেই অনলাইন ভর্তি, এডমিট কার্ড, হাজিরা, নম্বর, ফলাফল ও আইডি কার্ড পরিচালনা করতে পারে।</p>'
+  +'<div class="badges"><span class="badge gold">ডেমো সংস্করণ</span><span class="badge">ইন্টারনেট ছাড়াই চলবে</span><span class="badge">সব তথ্য এই ডিভাইসে থাকে</span></div>'
+  +'<div class="cta"><a class="btn gold" href="#/register">প্রতিষ্ঠান নিবন্ধন করুন</a><a class="btn light" href="#/admission">শিক্ষার্থী ভর্তি</a><a class="btn light" href="#/guardian">অভিভাবক প্যানেল</a><a class="btn light" href="#/result">রেজাল্ট দেখুন</a></div>'
+  +'<span class="creator-badge">CREATED BY REDOWAN</span></div>'
+  +'<div class="grid2"><div class="card stat"><div class="num">'+bn(approved.length)+'</div><div class="lbl">অনুমোদিত প্রতিষ্ঠান</div></div>'
+  +'<div class="card stat"><div class="num">'+bn(totalStu)+'</div><div class="lbl">শিক্ষার্থী (ডেমো ডেটা)</div></div>'
+  +'<div class="card stat"><div class="num">'+bn(S.classes.length)+'</div><div class="lbl">শ্রেণি (ডেমো ডেটা)</div></div>'
+  +'<div class="card stat"><div class="num">১টি</div><div class="lbl">প্ল্যাটফর্ম</div></div></div>'
+  +'<h2 class="ptitle" style="margin-top:26px">কীভাবে কাজ করে</h2><div class="grid2">'
+  +steps.map(function(s){return '<div class="card"><div class="step-num">'+s[0]+'</div><h3>'+s[1]+'</h3><p style="font-size:14px;color:var(--muted)">'+s[2]+'</p></div>';}).join("")
+  +'</div>'
+  +'<div class="card" style="margin-top:22px;border-left:5px solid var(--gold)"><h3>📊 অনলাইনে রেজাল্ট দেখুন</h3><p style="font-size:14.5px">প্রতিষ্ঠান যেসব পরীক্ষার রেজাল্ট প্রকাশ করেছে, সেগুলো শিক্ষার্থীর কোড ও অভিভাবকের মোবাইল নম্বর দিয়ে এখান থেকে দেখা যাবে — মার্কশিট প্রিন্টও করা যাবে।</p><p style="margin-top:10px"><a class="btn gold" href="#/result">রেজাল্ট দেখুন</a></p></div>'
+  +'<h2 class="ptitle" style="margin-top:26px">অনুমোদিত প্রতিষ্ঠানসমূহ</h2>'
+  +(approved.length?'<div class="grid">'+approved.map(instCard).join("")+'</div>':'<p class="loading">এখনো কোনো অনুমোদিত প্রতিষ্ঠান নেই।</p>')
+  +'<div class="demo-box"><h4>🧪 এই ডেমোটি পরীক্ষা করে দেখুন</h4><p>লগইন পেজে ডেমো অ্যাকাউন্ট দেওয়া আছে — Super Admin ও প্রতিষ্ঠান (Owner) দুই ভূমিকাই ঘুরে দেখতে পারবেন। ডেমোতে প্রতিটি তালিকায় সর্বোচ্চ ৫টি করে আইটেম যোগ করা যায়।</p></div>'
+  +'</section>';
+}
+function vInstitutions(){
+  return '<section class="view active"><h2 class="ptitle">প্রতিষ্ঠানসমূহ</h2><p class="sub">অনুমোদিত সব প্রতিষ্ঠানের তালিকা।</p>'
+  +'<div class="toolbar"><input id="instSearch" type="text" placeholder="নাম, জেলা বা বিভাগ দিয়ে খুঁজুন…" style="max-width:340px" oninput="filterInsts()"></div>'
+  +'<div id="instListWrap">'+instGridHTML("")+'</div></section>';
+}
+function instGridHTML(q){
+  q=(q||"").trim().toLowerCase();
+  var list=approvedInsts().filter(function(i){return !q||(i.name_bn+" "+(i.name_en||"")+" "+(i.district||"")+" "+(i.division||"")).toLowerCase().indexOf(q)>=0;});
+  return list.length?'<div class="grid">'+list.map(instCard).join("")+'</div>':'<p class="loading">কোনো প্রতিষ্ঠান পাওয়া যায়নি।</p>';
+}
+function filterInsts(){$("instListWrap").innerHTML=instGridHTML($("instSearch").value);}
+function typeOptions(sel){return INST_TYPES.map(function(t){return '<option '+(t===sel?"selected":"")+'>'+t+'</option>';}).join("");}
+function divOptions(sel){return DIVISIONS.map(function(t){return '<option '+(t===sel?"selected":"")+'>'+t+'</option>';}).join("");}
+
+function vRegister(){
+  return '<section class="view active"><h2 class="ptitle">প্রতিষ্ঠান নিবন্ধন</h2><p class="sub">আপনার প্রতিষ্ঠানের তথ্য দিন। আবেদনটি Super Admin যাচাই করে অনুমোদন দিলে প্রতিষ্ঠানটি সক্রিয় হবে।</p>'
+  +'<div class="msg" id="regMsg"></div><div id="regResult"></div>'
+  +'<form class="card" id="regForm" onsubmit="submitRegister(event)"><div class="fgrid">'
+  +'<div><label>প্রতিষ্ঠানের নাম (বাংলা) <span class="req">*</span></label><input id="rgNameBn" required></div>'
+  +'<div><label>প্রতিষ্ঠানের নাম (English)</label><input id="rgNameEn"></div>'
+  +'<div><label>প্রতিষ্ঠানের ধরন <span class="req">*</span></label><select id="rgType">'+typeOptions("মাদ্রাসা")+'</select></div>'
+  +'<div><label>বিভাগ <span class="req">*</span></label><select id="rgDivision">'+divOptions("রংপুর")+'</select></div>'
+  +'<div><label>জেলা <span class="req">*</span></label><input id="rgDistrict" required></div>'
+  +'<div><label>আবেদনকারীর নাম <span class="req">*</span></label><input id="rgAppName" required></div>'
+  +'<div><label>আবেদনকারীর মোবাইল <span class="req">*</span></label><input id="rgAppMobile" required inputmode="tel" placeholder="01XXXXXXXXX"></div>'
+  +'<div><label>আবেদনকারীর ইমেইল</label><input id="rgAppEmail" type="email"></div>'
+  +'<div class="full"><label>পূর্ণ ঠিকানা <span class="req">*</span></label><input id="rgAddress" required></div>'
+  +'</div><p style="margin-top:16px"><button class="btn gold" type="submit">আবেদন জমা দিন</button></p>'
+  +'<div class="brandfoot"><span>নতুন প্রতিষ্ঠান নিবন্ধন</span><span>Powered by <b>ONLINE ADMISSION</b></span></div></form></section>';
+}
+function submitRegister(ev){
+  ev.preventDefault();
+  var mob=normMobile($("rgAppMobile").value);
+  var name=$("rgNameBn").value.trim();
+  var dup=S.instApps.find(function(a){return a.name_bn.trim().toLowerCase()===name.toLowerCase()&&normMobile(a.applicant_mobile)===mob&&a.status!=="REJECTED";});
+  if(dup){showMsg("regMsg","এই প্রতিষ্ঠানের আবেদন আগেই জমা আছে। আপনার Request ID: <b>"+esc(dup.request_id)+"</b> — ট্র্যাকিং পেজ থেকে অবস্থা দেখুন।","info");return;}
+  var reqId="OA-2026-"+rand6();
+  S.instApps.push({id:uid("ia"),request_id:reqId,name_bn:name,name_en:$("rgNameEn").value.trim(),type:$("rgType").value,division:$("rgDivision").value,district:$("rgDistrict").value.trim(),address:$("rgAddress").value.trim(),applicant_name:$("rgAppName").value.trim(),applicant_mobile:$("rgAppMobile").value.trim(),applicant_email:$("rgAppEmail").value.trim(),status:"PENDING_APPROVAL",note:"",created:todayStr()});
+  save();
+  $("regForm").style.display="none";
+  $("regResult").innerHTML='<div class="card" style="max-width:760px"><h3>✅ আবেদন জমা হয়েছে</h3><p>আপনার Request ID সংরক্ষণ করুন — এটি দিয়ে ট্র্যাকিং পেজে আবেদনের অবস্থা দেখতে পারবেন।</p><div class="bigcode">'+reqId+'</div>'
+  +'<p style="margin-top:10px"><a class="btn wa" target="_blank" rel="noopener" href="'+waLink("আসসালামু আলাইকুম, আমার প্রতিষ্ঠান নিবন্ধনের Request ID: "+reqId+"। পরবর্তী ধাপ জানতে চাই।")+'">💬 পরবর্তী ধাপ: WhatsApp-এ যোগাযোগ করুন</a> <a class="btn ghost" href="#/track">ট্র্যাকিং করুন</a></p>'
+  +'<div class="brandfoot"><span>'+esc(name)+'</span><span>Powered by <b>ONLINE ADMISSION</b></span></div></div>';
+  hideMsg("regMsg");
+}
+
+/* -------- Tracking -------- */
+var TRACK_STEPS=["জমা হয়েছে","যাচাই চলছে","আরও তথ্য দরকার","অনুমোদিত"];
+function statusSteps(status){
+  var idx=status==="APPROVED"?3:(status==="UNDER_REVIEW"?1:(status==="NEEDS_INFORMATION"?2:0));
+  var html='<div class="steps">';
+  TRACK_STEPS.forEach(function(s,i){html+='<div class="sstep '+(i<idx?"done":(i===idx?"now":""))+'">'+s+'</div>';});
+  return html+"</div>";
+}
+function vTrack(){
+  return '<section class="view active"><h2 class="ptitle">আবেদন ট্র্যাকিং</h2><p class="sub">Request ID / Tracking ID ও মোবাইল নম্বর দিয়ে আবেদনের সর্বশেষ অবস্থা দেখুন।</p>'
+  +'<div class="tabs"><button class="tab '+(UI.trackTab==="inst"?"active":"")+'" type="button" onclick="setTrackTab(\'inst\')">প্রতিষ্ঠান আবেদন</button><button class="tab '+(UI.trackTab==="student"?"active":"")+'" type="button" onclick="setTrackTab(\'student\')">শিক্ষার্থী ভর্তি</button></div>'
+  +'<div class="msg" id="trackMsg"></div>'
+  +(UI.trackTab==="inst"
+    ?'<form class="card" onsubmit="trackInst(event)"><div class="fgrid"><div><label>Request ID <span class="req">*</span></label><input id="tkReqId" required placeholder="OA-2026-XXXXXX"></div><div><label>আবেদনকারীর মোবাইল <span class="req">*</span></label><input id="tkMobile" required inputmode="tel" placeholder="01XXXXXXXXX"></div></div><p style="margin-top:14px"><button class="btn gold" type="submit">অবস্থা দেখুন</button></p></form>'
+    :'<form class="card" onsubmit="trackStudent(event)"><div class="fgrid"><div><label>Tracking ID <span class="req">*</span></label><input id="tkTrkId" required placeholder="ST-2026-XXXXXX"></div><div><label>অভিভাবকের মোবাইল <span class="req">*</span></label><input id="tkMobile2" required inputmode="tel" placeholder="01XXXXXXXXX"></div></div><p style="margin-top:14px"><button class="btn gold" type="submit">অবস্থা দেখুন</button></p></form>')
+  +'<div id="trackResult"></div></section>';
+}
+function setTrackTab(t){UI.trackTab=t;route();}
+function trackInst(ev){
+  ev.preventDefault();hideMsg("trackMsg");
+  var rid=$("tkReqId").value.trim().toUpperCase(),mob=normMobile($("tkMobile").value);
+  var a=S.instApps.find(function(x){return x.request_id.toUpperCase()===rid&&normMobile(x.applicant_mobile)===mob;});
+  if(!a){showMsg("trackMsg","কোনো আবেদন পাওয়া যায়নি। Request ID ও মোবাইল নম্বর মিলিয়ে আবার চেষ্টা করুন।","err");$("trackResult").innerHTML="";return;}
+  var stBn={PENDING_APPROVAL:"অপেক্ষমাণ",UNDER_REVIEW:"যাচাই চলছে",NEEDS_INFORMATION:"আরও তথ্য প্রয়োজন",APPROVED:"অনুমোদিত",REJECTED:"বাতিল"}[a.status]||a.status;
+  var inst=a.status==="APPROVED"?S.institutions.find(function(i){return i.name_bn===a.name_bn;}):null;
+  $("trackResult").innerHTML='<div class="card" style="max-width:760px;margin-top:14px"><h3>'+esc(a.name_bn)+'</h3>'
+  +'<p>Request ID: <b>'+esc(a.request_id)+'</b> • অবস্থা: <span class="pill '+(a.status==="APPROVED"?"":(a.status==="REJECTED"?"red":"gold"))+'">'+stBn+'</span></p>'
+  +(a.status!=="REJECTED"?statusSteps(a.status):"")
+  +(a.note?'<p style="margin-top:8px">মন্তব্য: '+esc(a.note)+'</p>':"")
+  +(inst&&inst.registration_no?'<p style="margin-top:8px">স্বীকৃতি নম্বর: <b>'+esc(inst.registration_no)+'</b></p>':"")
+  +brandFoot({name_bn:a.name_bn})+'</div>';
+}
+function trackStudent(ev){
+  ev.preventDefault();hideMsg("trackMsg");
+  var tid=$("tkTrkId").value.trim().toUpperCase(),mob=normMobile($("tkMobile2").value);
+  var a=S.admApps.find(function(x){return x.tracking_id.toUpperCase()===tid&&normMobile(x.guardian_mobile)===mob;});
+  if(!a){showMsg("trackMsg","কোনো ভর্তি আবেদন পাওয়া যায়নি। Tracking ID ও অভিভাবকের মোবাইল মিলিয়ে আবার চেষ্টা করুন।","err");$("trackResult").innerHTML="";return;}
+  var inst=instById(a.instId);
+  var stBn={PENDING:"অপেক্ষমাণ",ACCEPTED:"গৃহীত",REJECTED:"বাতিল",ENROLLED:"ভর্তি সম্পন্ন"}[a.status]||a.status;
+  $("trackResult").innerHTML='<div class="card" style="max-width:760px;margin-top:14px"><h3>'+esc(a.student_name)+'</h3>'
+  +'<p>Tracking ID: <b>'+esc(a.tracking_id)+'</b> • প্রতিষ্ঠান: '+esc(inst?inst.name_bn:"")+' • শ্রেণি: '+esc(a.class_name||"")+' • শাখা: '+esc(BRANCH_LABEL[a.branch]||"")+'</p>'
+  +'<p style="margin-top:6px">অবস্থা: <span class="pill '+(a.status==="REJECTED"?"red":(a.status==="PENDING"?"gold":""))+'">'+stBn+'</span></p>'
+  +'<p style="margin-top:12px"><button class="btn gold" type="button" onclick="showAdmitCard(\''+a.id+'\')">🎫 অ্যাডমিট কার্ড দেখুন / প্রিন্ট</button></p>'
+  +brandFoot(inst)+'</div>';
+}
+
+/* -------- Admission + Admit Card -------- */
+function admInstFromQuery(){
+  var h=location.hash||"";var m=h.match(/inst=([A-Za-z0-9_-]+)/);return m?m[1]:null;
+}
+function vAdmission(){
+  var lockId=admInstFromQuery();
+  var insts=approvedInsts();
+  var lockInst=lockId?instById(lockId):null;
+  var noticesHTML="";
+  if(lockInst){
+    var ns=S.notices.filter(function(n){return n.instId===lockInst.id;});
+    if(ns.length)noticesHTML='<div class="card" style="max-width:760px;margin-bottom:14px"><h3>📢 '+esc(lockInst.name_bn)+' — নোটিশ</h3>'+ns.map(function(n){return '<p style="margin-top:6px"><b>'+esc(n.title)+'</b> <span style="color:var(--muted);font-size:12.5px">('+esc(n.date)+')</span><br><span style="font-size:14px">'+esc(n.body)+'</span></p>';}).join("")+'</div>';
+  }
+  return '<section class="view active"><h2 class="ptitle">শিক্ষার্থী ভর্তি আবেদন</h2><p class="sub">অনুমোদিত যেকোনো প্রতিষ্ঠানে অনলাইনে ভর্তির আবেদন করুন। জমা হলেই একটি Tracking ID পাবেন।</p>'
+  +(lockInst?'<div class="card" style="max-width:760px;margin-bottom:14px;border-left:5px solid var(--gold)"><h3>'+esc(lockInst.name_bn)+'</h3><p style="font-size:14px">'+esc(lockInst.address||"")+' • '+esc(lockInst.district||"")+'</p>'+brandFoot(lockInst)+'</div>':"")
+  +noticesHTML
+  +'<div class="msg" id="admMsg"></div><div id="admResult"></div>'
+  +'<form class="card" id="admForm" onsubmit="submitAdmission(event)"><div class="fgrid">'
+  +(lockInst?'<input type="hidden" id="admInst" value="'+lockInst.id+'">':'<div class="full"><label>প্রতিষ্ঠান বেছে নিন <span class="req">*</span></label><select id="admInst" onchange="admBranchReset()">'+insts.map(function(i){return '<option value="'+i.id+'">'+esc(i.name_bn)+'</option>';}).join("")+'</select></div>')
+  +'<div><label>শাখা <span class="req">*</span></label><select id="admBranch" required onchange="admClassFill()"><option value="">— শাখা বেছে নিন —</option><option value="BOYS">বালক শাখা</option><option value="GIRLS">বালিকা শাখা</option><option value="BOTH">বালক-বালিকা উভয় শাখা</option></select></div>'
+  +'<div><label>ভর্তি ইচ্ছুক শ্রেণি <span class="req">*</span></label><select id="admClass" required><option value="">আগে শাখা বেছে নিন</option></select></div>'
+  +'<div><label>শিক্ষার্থীর নাম <span class="req">*</span></label><input id="admName" required></div>'
+  +'<div><label>পিতার নাম</label><input id="admFather"></div>'
+  +'<div><label>অভিভাবকের নাম <span class="req">*</span></label><input id="admGuardian" required></div>'
+  +'<div><label>অভিভাবকের মোবাইল <span class="req">*</span></label><input id="admMobile" required inputmode="tel" placeholder="01XXXXXXXXX"></div>'
+  +'<div class="full"><label>ঠিকানা</label><input id="admAddress"></div>'
+  +'<div><label>শিক্ষার্থীর ছবি (আপলোড)</label><input type="file" accept="image/*" onchange="handlePhoto(this,\'adm\',\'admPrev\')"><img id="admPrev" alt="" style="display:none;width:70px;height:84px;object-fit:cover;border-radius:8px;margin-top:6px;border:1.5px solid var(--line)"></div>'
+  +'</div><p style="margin-top:16px"><button class="btn gold" type="submit">ভর্তি আবেদন জমা দিন</button></p></form></section>';
+}
+function admBranchReset(){var b=$("admBranch");if(b)b.value="";var c=$("admClass");if(c)c.innerHTML='<option value="">আগে শাখা বেছে নিন</option>';}
+function admClassFill(){
+  var instId=$("admInst").value,br=$("admBranch").value,sel=$("admClass");
+  var yr=currentYear(instId);
+  var list=classesOf(instId,yr?yr.id:null).filter(function(c){return c.branch===br;});
+  sel.innerHTML=list.length?list.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>';}).join(""):'<option value="">এই শাখায় কোনো শ্রেণি নেই</option>';
+}
+function submitAdmission(ev){
+  ev.preventDefault();hideMsg("admMsg");
+  var instId=$("admInst").value,br=$("admBranch").value,clsId=$("admClass").value;
+  if(!br){showMsg("admMsg","শাখা বেছে নিন।","err");return;}
+  if(!clsId){showMsg("admMsg","এই শাখায় কোনো শ্রেণি নেই — অন্য শাখা বেছে নিন অথবা প্রতিষ্ঠানের সাথে যোগাযোগ করুন।","err");return;}
+  var cls=classById(clsId);
+  var tid="ST-2026-"+rand6();
+  var app={id:uid("adm"),tracking_id:tid,instId:instId,student_name:$("admName").value.trim(),father_name:$("admFather").value.trim(),guardian_name:$("admGuardian").value.trim(),guardian_mobile:$("admMobile").value.trim(),branch:br,classId:clsId,class_name:cls?cls.name:"",address:$("admAddress").value.trim(),photo:photoStore.adm||null,status:"PENDING",created:todayStr()};
+  S.admApps.push(app);save();photoStore.adm=null;
+  var inst=instById(instId);
+  $("admForm").style.display="none";
+  $("admResult").innerHTML='<div class="card" style="max-width:760px"><h3>✅ ভর্তি আবেদন জমা হয়েছে</h3><p>প্রতিষ্ঠান: <b>'+esc(inst?inst.name_bn:"")+'</b> • শ্রেণি: '+esc(app.class_name)+' • শাখা: '+esc(BRANCH_LABEL[br])+'</p><div class="bigcode">'+tid+'</div>'
+  +'<p>Tracking ID টি সংরক্ষণ করুন — ট্র্যাকিং পেজ ও অভিভাবক প্যানেলে এটি লাগবে।</p>'
+  +'<p style="margin-top:10px"><button class="btn gold" type="button" onclick="showAdmitCard(\''+app.id+'\')">🎫 অ্যাডমিট কার্ড ডাউনলোড / প্রিন্ট</button> <a class="btn ghost" href="#/track">ট্র্যাকিং করুন</a></p>'
+  +brandFoot(inst)+'</div>';
+}
+function admitCardHTML(app){
+  var inst=instById(app.instId);if(!inst)return "";
+  return '<div class="admit"><div class="admit-head"><div style="display:flex;justify-content:center;margin-bottom:6px">'+oaEmblem(46)+'</div><div class="iname">'+esc(inst.name_bn)+'</div><div style="font-size:13px;opacity:.92">'+esc(inst.address||"")+' • '+esc(inst.district||"")+', '+esc(inst.division||"")+'</div><div style="margin-top:6px"><span class="tag gold">ভর্তি এডমিট কার্ড</span></div></div>'
+  +'<div class="admit-body"><div style="display:flex;gap:14px;flex-wrap:wrap"><div style="flex:1;min-width:230px"><table>'
+  +'<tr><td style="border:none;padding:4px 6px;color:var(--muted)">Tracking ID</td><td style="border:none;padding:4px 6px"><b>'+esc(app.tracking_id)+'</b></td></tr>'
+  +'<tr><td style="border:none;padding:4px 6px;color:var(--muted)">শিক্ষার্থীর নাম</td><td style="border:none;padding:4px 6px"><b>'+esc(app.student_name)+'</b></td></tr>'
+  +'<tr><td style="border:none;padding:4px 6px;color:var(--muted)">পিতার নাম</td><td style="border:none;padding:4px 6px">'+esc(app.father_name||"—")+'</td></tr>'
+  +'<tr><td style="border:none;padding:4px 6px;color:var(--muted)">শ্রেণি</td><td style="border:none;padding:4px 6px">'+esc(app.class_name||"")+'</td></tr>'
+  +'<tr><td style="border:none;padding:4px 6px;color:var(--muted)">শাখা</td><td style="border:none;padding:4px 6px">'+esc(BRANCH_LABEL[app.branch]||"")+'</td></tr>'
+  +'<tr><td style="border:none;padding:4px 6px;color:var(--muted)">অভিভাবকের মোবাইল</td><td style="border:none;padding:4px 6px">'+esc(app.guardian_mobile)+'</td></tr>'
+  +'<tr><td style="border:none;padding:4px 6px;color:var(--muted)">আবেদনের তারিখ</td><td style="border:none;padding:4px 6px">'+esc(app.created)+'</td></tr>'
+  +'</table></div><div>'+(app.photo?'<img src="'+app.photo+'" style="width:96px;height:116px;object-fit:cover;border-radius:8px;border:1.5px solid var(--line)" alt="">':'<div style="width:96px;height:116px;border:1.5px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px">ছবি নেই</div>')+'</div></div>'
+  +'<div class="sigrow"><div class="sigbox"><div class="sigline">অভিভাবকের স্বাক্ষর</div></div><div>'+oaSeal()+'</div><div class="sigbox"><div class="sigline">প্রতিষ্ঠান প্রধানের স্বাক্ষর ও সিল</div></div></div>'
+  +brandFoot(inst)+'</div></div>';
+}
+function showAdmitCard(appId){var a=S.admApps.find(function(x){return x.id===appId;});if(a)printDoc(admitCardHTML(a));}
+
+/* ================= GUARDIAN PANEL ================= */
+function vGuardian(){
+  var insts=approvedInsts();
+  return '<section class="view active"><h2 class="ptitle">অভিভাবক প্যানেল</h2><p class="sub">অ্যাকাউন্ট ছাড়াই — প্রতিষ্ঠান, স্টুডেন্ট কোড অথবা ভর্তি ট্র্যাকিং নম্বর এবং অভিভাবকের মোবাইল দিয়ে সন্তানের ফলাফল, হাজিরা, পড়া, ফি ও নোটিশ দেখুন।</p>'
+  +'<div class="msg" id="gdMsg"></div>'
+  +'<form class="card" onsubmit="guardianLookup(event)"><div class="fgrid">'
+  +'<div class="full"><label>প্রতিষ্ঠান <span class="req">*</span></label><select id="gdInst" required>'+insts.map(function(i){return '<option value="'+i.id+'">'+esc(i.name_bn)+'</option>';}).join("")+'</select></div>'
+  +'<div><label>স্টুডেন্ট কোড / ভর্তি ট্র্যাকিং নম্বর <span class="req">*</span></label><input id="gdCode" required placeholder="যেমন: ST-2026-XXXXXX অথবা স্টুডেন্ট কোড"></div>'
+  +'<div><label>অভিভাবকের মোবাইল <span class="req">*</span></label><input id="gdMobile" required inputmode="tel" placeholder="01XXXXXXXXX"></div>'
+  +'</div><p style="margin-top:14px"><button class="btn gold" type="submit">তথ্য দেখুন</button></p></form>'
+  +'<div class="demo-box"><h4>🧪 ডেমোতে চেষ্টা করুন</h4><p>প্রতিষ্ঠান: <b>ডেমো মাদ্রাসা</b> • স্টুডেন্ট কোড: <code>DM-2026-001</code> • অভিভাবকের মোবাইল: <code>01700000001</code></p></div>'
+  +'<div id="gdResult" style="margin-top:16px"></div></section>';
+}
+function findGuardianStudent(instId,code,mob){
+  code=String(code||"").trim();mob=normMobile(mob);
+  var stu=S.students.find(function(s){return s.instId===instId&&s.code.toLowerCase()===code.toLowerCase()&&normMobile(s.guardian_mobile)===mob;});
+  if(stu)return stu;
+  var app=S.admApps.find(function(a){return a.instId===instId&&a.tracking_id.toUpperCase()===code.toUpperCase()&&normMobile(a.guardian_mobile)===mob;});
+  if(app){
+    var byApp=S.students.find(function(s){return s.instId===instId&&s.admAppId===app.id;});
+    if(byApp)return byApp;
+    var byMob=S.students.find(function(s){return s.instId===instId&&normMobile(s.guardian_mobile)===mob;});
+    if(byMob)return byMob;
+  }
+  return null;
+}
+function studentResultRows(stu){
+  var exms=examsOfClass(stu.classId);
+  var out=[];
+  exms.forEach(function(ex){
+    var subs=subjectsOfClass(stu.classId).filter(function(s){return s.is_active;});
+    var rows=[],total=0,fullTotal=0,points=[],hasF=false,hasAny=false;
+    subs.forEach(function(sb){
+      var m=S.marks.find(function(x){return x.studentId===stu.id&&x.examId===ex.id&&x.subjectId===sb.id;});
+      if(!m){rows.push({subject:sb.name,full:sb.full_marks,obtained:null,absent:true,pct:0,letter:"F",point:0});fullTotal+=sb.full_marks;points.push(0);hasF=true;return;}
+      hasAny=true;
+      var pct=(m.obtained/sb.full_marks)*100;var g=gradeOf(pct);
+      rows.push({subject:sb.name,full:sb.full_marks,obtained:m.obtained,pct:pct,letter:g.letter,point:g.point});
+      total+=m.obtained;fullTotal+=sb.full_marks;points.push(g.point);if(g.point===0)hasF=true;
+    });
+    if(!hasAny)return;
+    var gpa=hasF?0:Math.min(5,points.reduce(function(a,b){return a+b;},0)/points.length);
+    out.push({exam:ex,rows:rows,total:total,fullTotal:fullTotal,gpa:gpa,hasF:hasF,overall:hasF?"F":(gradeOf(gpa/5*100).letter==="F"?"F":gpaLetter(gpa))});
+  });
+  return out;
+}
+function gpaLetter(gpa){if(gpa>=5)return"A+";if(gpa>=4)return"A";if(gpa>=3.5)return"A-";if(gpa>=3)return"B";if(gpa>=2)return"C";if(gpa>=1)return"D";return"F";}
+function marksheetHTML(stu,rr){
+  var inst=instById(stu.instId),cls=classById(stu.classId);
+  var rows=rr.rows.map(function(r){return '<tr><td>'+esc(r.subject)+(r.absent?' <span style="color:#c0392b;font-size:12px">(অনুপস্থিত)</span>':"")+'</td><td class="c">'+bn(r.full)+'</td><td class="c">'+(r.absent?'<span style="color:#c0392b;font-weight:700">✗</span>':bn(r.obtained))+'</td><td class="c">'+esc(r.letter)+'</td><td class="c">'+bn(r.point.toFixed(2))+'</td></tr>';}).join("");
+  return '<div class="ms-sheet"><div class="ms-frame"><div class="ms-inner">'
+  +'<div class="ms-head"><div class="ms-logo">'+(inst.logo?'<img src="'+inst.logo+'" alt="">':"OA")+'</div><div class="ms-hmain"><div class="ms-iname">'+esc(inst.name_bn)+'</div><div class="ms-inameen">'+esc(inst.name_en||"")+'</div><div class="ms-iaddr">'+esc(inst.address||"")+' • '+esc(inst.district||"")+', '+esc(inst.division||"")+'</div></div><div class="ms-exambox"><div class="lb">পরীক্ষা</div><div class="vl">'+esc(rr.exam.name)+'</div><div class="lb">শ্রেণি: '+esc(cls?cls.name:"")+'</div></div></div>'
+  +'<div class="ms-title"><div class="ms-tname">মার্কশিট</div><div class="ms-orn"><span class="ln"></span><span class="dm"></span><span class="ln"></span></div><div class="ms-tsub">ACADEMIC TRANSCRIPT</div></div>'
+  +'<table class="ms-table"><tr><th colspan="2">শিক্ষার্থীর তথ্য</th></tr>'
+  +'<tr><td style="width:50%">নাম: <b>'+esc(stu.name)+'</b></td><td>স্টুডেন্ট কোড: <b>'+esc(stu.code)+'</b></td></tr>'
+  +'<tr><td>শ্রেণি: '+esc(cls?cls.name:"")+' ('+esc(BRANCH_LABEL[cls?cls.branch:""]||"")+')</td><td>রোল: '+esc(stu.roll||"—")+'</td></tr></table>'
+  +'<table class="ms-table"><tr><th>বিষয়</th><th class="c">পূর্ণ নম্বর</th><th class="c">প্রাপ্ত নম্বর</th><th class="c">গ্রেড</th><th class="c">পয়েন্ট</th></tr>'+rows
+  +'<tr><td><b>মোট</b></td><td class="c"><b>'+bn(rr.fullTotal)+'</b></td><td class="c"><b>'+bn(rr.total)+'</b></td><td class="c"><b>'+esc(rr.overall)+'</b></td><td class="c"><b>'+bn(rr.gpa.toFixed(2))+'</b></td></tr></table>'
+  +'<p style="margin-top:10px;font-size:13.5px">ফলাফল: <b>'+(rr.hasF?"ফেল":(rr.gpa>=2?"পাস":"ফেল"))+'</b> • GPA: <b>'+bn(rr.gpa.toFixed(2))+'</b> (৫.০০ এর মধ্যে)</p>'
+  +'<div class="sigrow"><div class="sigbox"><div class="sigline">শ্রেণি শিক্ষক</div></div><div>'+oaSeal()+'</div><div class="sigbox"><div class="sigline">প্রতিষ্ঠান প্রধান</div></div></div>'
+  +brandFoot(inst)+'</div></div></div>';
+}
+function guardianLookup(ev){
+  ev.preventDefault();hideMsg("gdMsg");
+  var instId=$("gdInst").value,code=$("gdCode").value,mob=$("gdMobile").value;
+  var stu=findGuardianStudent(instId,code,mob);
+  if(!stu){showMsg("gdMsg","তথ্য মেলেনি। প্রতিষ্ঠান, কোড/ট্র্যাকিং নম্বর ও অভিভাবকের মোবাইল ঠিকমতো দিয়েছেন কিনা যাচাই করুন।","err");$("gdResult").innerHTML="";return;}
+  var inst=instById(instId),cls=classById(stu.classId);
+  var results=studentResultRows(stu);
+  var t=todayStr();
+  var attToday=S.attendance.find(function(a){return a.classId===stu.classId&&a.date===t;});
+  var todayStatus=attToday?(attToday.records[stu.id]||null):null;
+  var monthPrefix=t.slice(0,7);
+  var mPresent=0,mAbsent=0,mLate=0;
+  S.attendance.filter(function(a){return a.classId===stu.classId&&a.date.indexOf(monthPrefix)===0;}).forEach(function(a){var r=a.records[stu.id];if(r==="PRESENT")mPresent++;else if(r==="ABSENT")mAbsent++;else if(r==="LATE")mLate++;});
+  var progs=S.progress.filter(function(p){return p.studentId===stu.id;}).slice(-8).reverse();
+  var fees=S.fees.filter(function(f){return f.studentId===stu.id;});
+  var totalDue=fees.reduce(function(a,f){return a+Math.max(0,f.amount-f.paid);},0);
+  var notices=S.notices.filter(function(n){return n.instId===instId;});
+  var attBn={"PRESENT":"উপস্থিত","ABSENT":"অনুপস্থিত","LATE":"দেরিতে উপস্থিত"};
+  var html='<div class="card"><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">'+(stu.photo?'<img src="'+stu.photo+'" style="width:64px;height:76px;object-fit:cover;border-radius:10px" alt="">':"")+'<div><h3 style="margin:0">'+esc(stu.name)+'</h3><p style="font-size:14px">'+esc(inst.name_bn)+' • শ্রেণি: '+esc(cls?cls.name:"")+' • কোড: <b>'+esc(stu.code)+'</b> • রোল: '+esc(stu.roll||"—")+'</p></div></div>'+brandFoot(inst)+'</div>';
+  html+='<div class="card" style="margin-top:14px"><h3>📊 ফলাফল</h3>';
+  if(!results.length)html+='<p style="font-size:14px;color:var(--muted)">এখনো কোনো পরীক্ষার নম্বর দেওয়া হয়নি।</p>';
+  results.forEach(function(rr,i){
+    html+='<p style="margin-top:8px"><b>'+esc(rr.exam.name)+'</b> — মোট নম্বর: '+bn(rr.total)+'/'+bn(rr.fullTotal)+' • GPA: <b>'+bn(rr.gpa.toFixed(2))+'</b> • গ্রেড: <b>'+esc(rr.overall)+'</b> <button class="btn small gold" type="button" onclick="printMarksheet(\''+stu.id+'\','+i+')">মার্কশিট দেখুন / প্রিন্ট</button></p>';
+  });
+  html+='</div>';
+  html+='<div class="card" style="margin-top:14px"><h3>🗓 হাজিরা</h3><p style="font-size:14.5px">আজ ('+esc(t)+'): <b>'+(todayStatus?attBn[todayStatus]:"হাজিরা নেওয়া হয়নি")+'</b></p><p style="font-size:14.5px">এই মাসে — উপস্থিত: '+bn(mPresent)+' দিন • দেরি: '+bn(mLate)+' দিন • অনুপস্থিত: '+bn(mAbsent)+' দিন</p></div>';
+  html+='<div class="card" style="margin-top:14px"><h3>📖 পড়ার অগ্রগতি</h3>';
+  if(!progs.length)html+='<p style="font-size:14px;color:var(--muted)">এখনো পড়ার অগ্রগতি রেকর্ড নেই।</p>';
+  else html+='<div class="twrap"><table><tr><th>তারিখ</th><th>বিষয়</th><th>অবস্থা</th></tr>'+progs.map(function(p){var sb=subjectById(p.subjectId);var st=p.result==="GOOD"?"ভালো হয়েছে":(p.result==="PERCENT"?"আংশিক ("+bn(p.percent||0)+"%)":"হয়নি");return '<tr><td>'+esc(p.date)+'</td><td>'+esc(sb?sb.name:"")+'</td><td>'+st+'</td></tr>';}).join("")+'</table></div>';
+  html+='</div>';
+  html+='<div class="card" style="margin-top:14px"><h3>💰 ফি</h3>';
+  if(!fees.length)html+='<p style="font-size:14px;color:var(--muted)">কোনো ফি রেকর্ড নেই।</p>';
+  else html+='<div class="twrap"><table><tr><th>খাত</th><th>পরিমাণ</th><th>পরিশোধ</th><th>অবস্থা</th></tr>'+fees.map(function(f){return '<tr><td>'+esc(f.title)+'</td><td>৳'+bn(f.amount)+'</td><td>৳'+bn(f.paid)+'</td><td>'+feeStatusBn(f)+'</td></tr>';}).join("")+'</table></div><p style="margin-top:8px"><b>মোট বকেয়া: ৳'+bn(totalDue)+'</b></p>';
+  html+='</div>';
+  html+='<div class="card" style="margin-top:14px"><h3>📢 নোটিশ</h3>';
+  if(!notices.length)html+='<p style="font-size:14px;color:var(--muted)">কোনো নোটিশ নেই।</p>';
+  else html+=notices.map(function(n){return '<p style="margin-top:6px"><b>'+esc(n.title)+'</b> <span style="color:var(--muted);font-size:12.5px">('+esc(n.date)+')</span><br><span style="font-size:14px">'+esc(n.body)+'</span></p>';}).join("");
+  html+='</div>';
+  html+='<form class="card" style="margin-top:14px" onsubmit="guardianSend(event,\''+stu.id+'\')"><h3>✉️ মতামত / অভিযোগ পাঠান</h3><div class="msg" id="gdSendMsg"></div><label>আপনার বার্তা <span class="req">*</span></label><textarea id="gdOpinion" required rows="3" placeholder="আপনার মতামত বা অভিযোগ লিখুন…"></textarea><p style="margin-top:10px"><button class="btn" type="submit">বার্তা পাঠান</button></p></form>';
+  $("gdResult").innerHTML=html;
+}
+function printMarksheet(stuId,idx){var stu=studentById(stuId);if(!stu)return;var rr=studentResultRows(stu)[idx];if(rr)printDoc(marksheetHTML(stu,rr));}
+function guardianSend(ev,stuId){
+  ev.preventDefault();
+  var stu=studentById(stuId);if(!stu)return;
+  S.gdMessages.push({id:uid("gdm"),instId:stu.instId,studentId:stu.id,studentName:stu.name,mobile:stu.guardian_mobile,message:$("gdOpinion").value.trim(),status:"NEW",created:todayStr()});
+  save();$("gdOpinion").value="";
+  showMsg("gdSendMsg","আপনার বার্তা পাঠানো হয়েছে। প্রতিষ্ঠান কর্তৃপক্ষ দেখে ব্যবস্থা নেবে।","ok");
+}
+
+/* ================= PUBLIC RESULT ================= */
+function pubExamsOf(instId){return S.exams.filter(function(e){return e.instId===instId&&e.is_published;});}
+function pubExamOptions(instId){
+  var list=pubExamsOf(instId);
+  if(!list.length)return '<option value="">কোনো প্রকাশিত রেজাল্ট নেই</option>';
+  return list.map(function(e){var c=classById(e.classId);return '<option value="'+e.id+'">'+esc(e.name)+' — শ্রেণি: '+esc(c?c.name:"")+'</option>';}).join("");
+}
+function vResult(){
+  var insts=approvedInsts();
+  var firstId=insts.length?insts[0].id:"";
+  return '<section class="view active"><h2 class="ptitle">রেজাল্ট</h2><p class="sub">প্রতিষ্ঠান কর্তৃক প্রকাশিত পরীক্ষার ফলাফল দেখুন — প্রতিষ্ঠান ও পরীক্ষা বেছে শিক্ষার্থীর কোড ও অভিভাবকের মোবাইল নম্বর দিন। শুধু নিজের সন্তানের ফলাফলই দেখা যাবে।</p>'
+  +'<div class="msg" id="prMsg"></div>'
+  +'<form class="card" onsubmit="publicResultLookup(event)"><div class="fgrid">'
+  +'<div class="full"><label>প্রতিষ্ঠান <span class="req">*</span></label><select id="prInst" required onchange="pubExamFill()">'+insts.map(function(i){return '<option value="'+i.id+'">'+esc(i.name_bn)+'</option>';}).join("")+'</select></div>'
+  +'<div class="full"><label>পরীক্ষা (শুধু প্রকাশিত) <span class="req">*</span></label><select id="prExam" required>'+pubExamOptions(firstId)+'</select></div>'
+  +'<div><label>শিক্ষার্থীর কোড <span class="req">*</span></label><input id="prCode" required placeholder="যেমন: DM-2026-001"></div>'
+  +'<div><label>অভিভাবকের মোবাইল <span class="req">*</span></label><input id="prMobile" required inputmode="tel" placeholder="01XXXXXXXXX"></div>'
+  +'</div><p style="margin-top:14px"><button class="btn gold" type="submit">রেজাল্ট দেখুন</button></p></form>'
+  +'<div class="demo-box"><h4>🧪 ডেমোতে চেষ্টা করুন</h4><p>প্রতিষ্ঠান: <b>ডেমো মাদ্রাসা</b> • পরীক্ষা: <b>বার্ষিক পরীক্ষা — শ্রেণি: পঞ্চম</b> (প্রকাশিত) • শিক্ষার্থীর কোড: <code>DM-2026-001</code> • অভিভাবকের মোবাইল: <code>01700000001</code></p></div>'
+  +'<div id="prResult" style="margin-top:16px"></div></section>';
+}
+function pubExamFill(){var sel=$("prExam");if(sel)sel.innerHTML=pubExamOptions($("prInst").value);}
+function publicResultLookup(ev){
+  ev.preventDefault();hideMsg("prMsg");$("prResult").innerHTML="";
+  var instId=$("prInst").value,examId=$("prExam").value;
+  var code=$("prCode").value.trim(),mob=normMobile($("prMobile").value);
+  var ex=examById(examId);
+  if(!ex||!ex.is_published){showMsg("prMsg","এই পরীক্ষার রেজাল্ট এখনো প্রকাশ করা হয়নি। প্রতিষ্ঠান রেজাল্ট প্রকাশ করলে এখানে দেখা যাবে।","err");return;}
+  var cls=classById(ex.classId);
+  var stu=S.students.find(function(s){return s.instId===instId&&s.classId===ex.classId&&s.code.toLowerCase()===code.toLowerCase()&&normMobile(s.guardian_mobile)===mob;});
+  if(!stu){showMsg("prMsg","তথ্য মেলেনি। শিক্ষার্থীর কোড ও অভিভাবকের মোবাইল নম্বর ঠিকমতো দিয়েছেন কিনা যাচাই করুন।","err");return;}
+  var res=classResults(cls,ex.id);
+  var r=res.find(function(x){return x.student.id===stu.id;});
+  if(!r){showMsg("prMsg","এই পরীক্ষায় এই শিক্ষার্থীর কোনো নম্বর পাওয়া যায়নি।","err");return;}
+  var inst=instById(instId);
+  var rows=r.rows.map(function(x){return '<tr><td>'+esc(x.subject)+(x.absent?' <span style="color:#c0392b;font-size:12px">(অনুপস্থিত)</span>':"")+'</td><td>'+bn(x.full)+'</td><td>'+(x.absent?'<span style="color:#c0392b;font-weight:700">✗</span>':bn(x.obtained))+'</td><td>'+esc(x.letter)+'</td><td>'+bn(x.point.toFixed(2))+'</td></tr>';}).join("");
+  $("prResult").innerHTML='<div class="card"><h3>'+esc(stu.name)+'</h3>'
+  +'<p style="font-size:14.5px">'+esc(inst.name_bn)+' • শ্রেণি: '+esc(cls?cls.name:"")+' • পরীক্ষা: '+esc(ex.name)+'</p>'
+  +'<div class="twrap" style="margin-top:10px"><table><tr><th>বিষয়</th><th>পূর্ণ নম্বর</th><th>প্রাপ্ত নম্বর</th><th>গ্রেড</th><th>পয়েন্ট</th></tr>'+rows
+  +'<tr><td><b>মোট</b></td><td><b>'+bn(r.fullTotal)+'</b></td><td><b>'+bn(r.total)+'</b></td><td><b>'+esc(r.overall)+'</b></td><td><b>'+bn(r.gpa.toFixed(2))+'</b></td></tr></table></div>'
+  +'<p style="margin-top:10px;font-size:15px">মোট নম্বর: <b>'+bn(r.total)+'</b> • GPA: <b>'+bn(r.gpa.toFixed(2))+'</b> • গ্রেড: <b>'+esc(r.overall)+'</b> • মেধা স্থান: <b>'+bn(r.rank)+'</b> • ফলাফল: <b>'+(r.hasF?"ফেল":"পাস")+'</b></p>'
+  +'<p style="margin-top:10px"><button class="btn gold" type="button" onclick="printPublicMarksheet(\''+stu.id+'\',\''+ex.id+'\')">মার্কশিট দেখুন / প্রিন্ট</button></p>'
+  +brandFoot(inst)+'</div>';
+}
+function printPublicMarksheet(stuId,examId){
+  var stu=studentById(stuId);if(!stu)return;
+  var ex=examById(examId);if(!ex||!ex.is_published)return;
+  var cls=classById(stu.classId);
+  var res=classResults(cls,examId);
+  var r=res.find(function(x){return x.student.id===stuId;});if(!r)return;
+  printDoc(marksheetHTML(stu,{exam:ex,rows:r.rows,total:r.total,fullTotal:r.fullTotal,gpa:r.gpa,hasF:r.hasF,overall:r.overall}));
+}
+
+/* ================= LOGIN ================= */
+function vLogin(){
+  var u=curUser();
+  if(u){return '<section class="view active"><div class="card" style="max-width:520px"><h3>আপনি লগইন অবস্থায় আছেন</h3><p>'+esc(u.name)+' ('+esc(u.email)+')</p><p style="margin-top:12px">'+(u.isSuper?'<a class="btn gold" href="#/admin">Super Admin প্যানেলে যান</a>':'<a class="btn gold" href="#/dashboard">ড্যাশবোর্ডে যান</a>')+' <button class="btn ghost" type="button" onclick="doLogout()">লগআউট</button></p></div></section>';}
+  return '<section class="view active"><h2 class="ptitle">লগইন</h2><p class="sub">Super Admin অথবা প্রতিষ্ঠানের অ্যাকাউন্ট দিয়ে লগইন করুন।</p>'
+  +'<div class="demo-box"><h4>🧪 ডেমো লগইন (পরীক্ষার জন্য)</h4>'
+  +'<p>👑 <b>Super Admin</b> — ইমেইল: <code>admin@demo.com</code> • পাসওয়ার্ড: <code>demo1234</code></p>'
+  +'<p style="margin-top:4px">🏫 <b>প্রতিষ্ঠান (ডেমো মাদ্রাসা, Owner)</b> — ইমেইল: <code>demo@madrasa.com</code> • পাসওয়ার্ড: <code>demo1234</code></p></div>'
+  +'<div class="msg" id="authMsg"></div>'
+  +'<form class="card" onsubmit="doLogin(event)"><div><label>ইমেইল <span class="req">*</span></label><input id="liEmail" type="email" required placeholder="you@example.com"></div>'
+  +'<div style="margin-top:12px"><label>পাসওয়ার্ড <span class="req">*</span></label><input id="liPass" type="password" required></div>'
+  +'<p style="margin-top:16px"><button class="btn gold" type="submit" style="width:100%">লগইন করুন</button></p></form></section>';
+}
+function doLogin(ev){
+  ev.preventDefault();
+  var em=$("liEmail").value.trim().toLowerCase(),pw=$("liPass").value;
+  var u=S.users.find(function(x){return x.email.toLowerCase()===em&&x.pass===pw;});
+  if(!u){showMsg("authMsg","লগইন হয়নি: ইমেইল বা পাসওয়ার্ড মেলেনি। ডেমো বক্সের তথ্য দিয়ে চেষ্টা করুন।","err");return;}
+  setSession(u.id);
+  location.hash=u.isSuper?"#/admin":"#/dashboard";
+  route();
+}
+
+/* ================= SUPER ADMIN ================= */
+var SA_FILTER="ALL";
+function vAdmin(){
+  var pending=S.instApps.filter(function(a){return a.status==="PENDING_APPROVAL"||a.status==="UNDER_REVIEW"||a.status==="NEEDS_INFORMATION";}).length;
+  var apps=S.instApps.filter(function(a){return SA_FILTER==="ALL"||a.status===SA_FILTER;});
+  var stBn={PENDING_APPROVAL:"অপেক্ষমাণ",UNDER_REVIEW:"যাচাই চলছে",NEEDS_INFORMATION:"তথ্য প্রয়োজন",APPROVED:"অনুমোদিত",REJECTED:"বাতিল"};
+  var pillCls=function(s){return s==="APPROVED"?"":(s==="REJECTED"?"red":"gold");};
+  var appRows=apps.map(function(a){
+    var wa=waLink("আসসালামু আলাইকুম, আপনার প্রতিষ্ঠান নিবন্ধন (Request ID: "+a.request_id+") সম্পর্কে জানাতে চাই।");
+    var acts="";
+    if(a.status!=="APPROVED"&&a.status!=="REJECTED"){
+      acts='<button class="btn small" type="button" onclick="saApprove(\''+a.id+'\')">অনুমোদন</button> '
+      +'<button class="btn small ghost" type="button" onclick="saSetStatus(\''+a.id+'\',\'UNDER_REVIEW\')">যাচাই</button> '
+      +'<button class="btn small ghost" type="button" onclick="saSetStatus(\''+a.id+'\',\'NEEDS_INFORMATION\')">তথ্য চান</button> '
+      +'<button class="btn small red" type="button" onclick="saSetStatus(\''+a.id+'\',\'REJECTED\')">বাতিল</button>';
+    }
+    return '<tr><td><b>'+esc(a.name_bn)+'</b><br><span style="font-size:12.5px;color:var(--muted)">'+esc(a.request_id)+' • '+esc(a.district||"")+', '+esc(a.division||"")+'</span></td>'
+    +'<td>'+esc(a.applicant_name)+'<br><span style="font-size:12.5px">'+esc(a.applicant_mobile)+'</span></td>'
+    +'<td><span class="pill '+pillCls(a.status)+'">'+stBn[a.status]+'</span>'+(a.note?'<br><span style="font-size:12.5px;color:var(--muted)">'+esc(a.note)+'</span>':"")+'</td>'
+    +'<td><div class="toolbar" style="margin:0">'+acts+' <a class="btn small wa" target="_blank" rel="noopener" href="'+wa+'">WhatsApp</a></div></td></tr>';
+  }).join("");
+  var instRows=S.institutions.map(function(i){
+    return '<tr><td><b>'+esc(i.name_bn)+'</b><br><span style="font-size:12.5px;color:var(--muted)">'+esc(i.registration_no||"")+'</span></td><td>'+esc(i.district||"")+', '+esc(i.division||"")+'</td>'
+    +'<td><span class="pill '+(i.status==="SUSPENDED"?"red":"")+'">'+(i.status==="SUSPENDED"?"স্থগিত":"সক্রিয়")+'</span></td>'
+    +'<td>'+(i.status==="SUSPENDED"?'<button class="btn small" type="button" onclick="saInstStatus(\''+i.id+'\',\'APPROVED\')">পুনরায় চালু</button>':'<button class="btn small red" type="button" onclick="saInstStatus(\''+i.id+'\',\'SUSPENDED\')">স্থগিত করুন</button>')+'</td></tr>';
+  }).join("");
+  var auditRows=S.audit.slice().reverse().slice(0,20).map(function(a){return '<tr><td>'+esc(a.at)+'</td><td>'+esc(a.actor)+'</td><td>'+esc(a.action)+'</td><td>'+esc(a.detail)+'</td></tr>';}).join("");
+  return '<section class="view active"><h2 class="ptitle">Super Admin প্যানেল</h2><p class="sub">প্রতিষ্ঠান নিবন্ধন অনুমোদন, স্থগিত/পুনরায় চালু ও Audit Log। (ডেমো — সব স্থানীয় ডেটা)</p>'
+  +'<div class="grid2"><div class="card stat"><div class="num">'+bn(S.instApps.length)+'</div><div class="lbl">মোট নিবন্ধন আবেদন</div></div>'
+  +'<div class="card stat"><div class="num">'+bn(pending)+'</div><div class="lbl">অপেক্ষমাণ আবেদন</div></div>'
+  +'<div class="card stat"><div class="num">'+bn(approvedInsts().length)+'</div><div class="lbl">অনুমোদিত প্রতিষ্ঠান</div></div>'
+  +'<div class="card stat"><div class="num">'+bn(S.institutions.length)+'</div><div class="lbl">মোট প্রতিষ্ঠান</div></div></div>'
+  +'<div class="msg" id="saMsg"></div>'
+  +'<h3 style="margin:20px 0 8px">নিবন্ধন আবেদনসমূহ</h3><div class="toolbar"><select id="saFilter" onchange="SA_FILTER=this.value;route()"><option value="ALL" '+(SA_FILTER==="ALL"?"selected":"")+'>সব অবস্থা</option><option value="PENDING_APPROVAL" '+(SA_FILTER==="PENDING_APPROVAL"?"selected":"")+'>অপেক্ষমাণ</option><option value="UNDER_REVIEW" '+(SA_FILTER==="UNDER_REVIEW"?"selected":"")+'>যাচাই চলছে</option><option value="NEEDS_INFORMATION" '+(SA_FILTER==="NEEDS_INFORMATION"?"selected":"")+'>তথ্য প্রয়োজন</option><option value="APPROVED" '+(SA_FILTER==="APPROVED"?"selected":"")+'>অনুমোদিত</option><option value="REJECTED" '+(SA_FILTER==="REJECTED"?"selected":"")+'>বাতিল</option></select></div>'
+  +'<div class="twrap"><table><tr><th>প্রতিষ্ঠান</th><th>আবেদনকারী</th><th>অবস্থা</th><th>পদক্ষেপ</th></tr>'+(appRows||'<tr><td colspan="4">কোনো আবেদন নেই।</td></tr>')+'</table></div>'
+  +'<h3 style="margin:22px 0 8px">সব প্রতিষ্ঠান</h3><div class="twrap"><table><tr><th>প্রতিষ্ঠান</th><th>এলাকা</th><th>অবস্থা</th><th>পদক্ষেপ</th></tr>'+instRows+'</table></div>'
+  +'<h3 style="margin:22px 0 8px">Audit Log (সর্বশেষ ২০টি)</h3><div class="twrap"><table><tr><th>তারিখ</th><th>কে</th><th>কাজ</th><th>বিবরণ</th></tr>'+(auditRows||'<tr><td colspan="4">কোনো রেকর্ড নেই।</td></tr>')+'</table></div></section>';
+}
+function auditLog(action,detail){S.audit.push({id:uid("aud"),at:todayStr(),actor:"Super Admin",action:action,detail:detail});}
+function saApprove(appId){
+  var a=S.instApps.find(function(x){return x.id===appId;});if(!a)return;
+  var yr=new Date().getFullYear();
+  var n=S.institutions.length+1;
+  var regNo="OA-REG-"+yr+"-"+String(n).padStart(4,"0");
+  while(S.institutions.some(function(i){return i.registration_no===regNo;})){n++;regNo="OA-REG-"+yr+"-"+String(n).padStart(4,"0");}
+  var inst={id:uid("inst"),name_bn:a.name_bn,name_en:a.name_en||"",type:a.type,division:a.division,district:a.district,address:a.address,principal_name:a.applicant_name,principal_mobile:a.applicant_mobile,color:"#0b6e4f",logo:null,status:"APPROVED",registration_no:regNo,created:todayStr()};
+  S.institutions.push(inst);
+  S.years.push({id:uid("yr"),instId:inst.id,label:String(yr),is_current:true});
+  a.status="APPROVED";
+  auditLog("INSTITUTION_APPROVED",a.name_bn+" অনুমোদিত — স্বীকৃতি নম্বর "+regNo);
+  save();route();
+  showMsg("saMsg","✅ "+a.name_bn+" অনুমোদিত হয়েছে। স্বীকৃতি নম্বর: <b>"+regNo+"</b>","ok");
+}
+function saSetStatus(appId,status){
+  var a=S.instApps.find(function(x){return x.id===appId;});if(!a)return;
+  var note=prompt(status==="REJECTED"?"বাতিলের কারণ লিখুন:":(status==="NEEDS_INFORMATION"?"কোন তথ্য দরকার তা লিখুন:":"মন্তব্য (ঐচ্ছিক):"),a.note||"");
+  if(note===null)return;
+  a.status=status;a.note=note||"";
+  auditLog("APPLICATION_"+status,a.name_bn+" ("+a.request_id+") — "+status+(note?": "+note:""));
+  save();route();
+}
+function saInstStatus(instId,status){
+  var i=instById(instId);if(!i)return;
+  i.status=status;
+  auditLog(status==="SUSPENDED"?"INSTITUTION_SUSPENDED":"INSTITUTION_REACTIVATED",i.name_bn);
+  save();route();
+}
+
+/* ================= INSTITUTION DASHBOARD ================= */
+function myInst(){var u=curUser();return u&&u.instId?instById(u.instId):null;}
+function limitCheck(count,msgId){
+  if(count>=LIMIT){if(msgId)showMsg(msgId,limitMsgHTML(),"demo-limit");else alert(LIMIT_TEXT);return true;}
+  return false;
+}
+function vDashboard(){
+  var inst=myInst();
+  if(!inst)return '<section class="view active"><div class="card"><h3>কোনো প্রতিষ্ঠানের সঙ্গে যুক্ত নন</h3><p>আপনার অ্যাকাউন্টটি এখনো কোনো অনুমোদিত প্রতিষ্ঠানের সঙ্গে যুক্ত হয়নি।</p><p style="margin-top:10px"><a class="btn wa" target="_blank" rel="noopener" href="'+waLink("আসসালামু আলাইকুম, আমার অ্যাকাউন্টটি প্রতিষ্ঠানের সঙ্গে যুক্ত করে দিন।")+'">💬 অ্যাডমিনের সাথে যোগাযোগ করুন</a></p></div></section>';
+  if(UI.dashTab==="student"&&UI.cwStudentId&&studentById(UI.cwStudentId))return vStudentDetail(inst);
+  if(UI.cwClassId&&classById(UI.cwClassId))return vClassWorkspace(inst);
+  var yr=currentYear(inst.id);
+  if(!UI.yearSel||!S.years.find(function(y){return y.id===UI.yearSel&&y.instId===inst.id;}))UI.yearSel=yr?yr.id:null;
+  var selYear=S.years.find(function(y){return y.id===UI.yearSel;});
+  var readOnly=selYear&&!selYear.is_current;
+  var allClasses=classesOf(inst.id,UI.yearSel);
+  var classes=allClasses.filter(function(c){return UI.branchFilter==="ALL"||c.branch===UI.branchFilter;});
+  var myStudents=S.students.filter(function(s){return s.instId===inst.id;});
+  var activeCount=myStudents.filter(function(s){return s.active;}).length;
+  var pendApps=S.admApps.filter(function(a){return a.instId===inst.id&&a.status==="PENDING";}).length;
+  var newGd=S.gdMessages.filter(function(m){return m.instId===inst.id&&m.status==="NEW";}).length;
+  var h='<section class="view active">';
+  h+='<div class="inst-banner">'+(inst.logo?'<img src="'+inst.logo+'" alt="">':'<span class="inst-logo-ph">OA</span>')
+    +'<div><div class="inst-banner-name">'+esc(inst.name_bn)+'</div><div class="inst-banner-en">'+esc(inst.name_en||"")+'</div><div class="inst-banner-meta">'+esc(inst.address||"")+' • '+esc(inst.district||"")+', '+esc(inst.division||"")+' • প্রধান: '+esc(inst.principal_name||"")+'</div></div></div>';
+  if(inst.registration_no){
+    h+='<div class="card" style="display:flex;margin-bottom:14px;border-left:5px solid var(--gold);align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div style="font-size:15.5px">স্বীকৃতি নম্বর: <b style="color:var(--green-dark)">'+esc(inst.registration_no)+'</b></div><button class="btn gold" type="button" onclick="printCertificate()">স্বীকৃতি পত্র (সনদ) দেখুন / ডাউনলোড</button></div>';
+  }
+  h+='<div class="msg" id="dashMsg"></div>';
+  /* Institution info edit */
+  h+='<form class="card" style="max-width:none;margin-bottom:14px" onsubmit="saveInstEdit(event)"><h3>🏫 প্রতিষ্ঠানের তথ্য সম্পাদনা</h3><div class="fgrid">'
+    +'<div><label>প্রতিষ্ঠানের নাম (বাংলা) <span class="req">*</span></label><input id="ieNameBn" required value="'+esc(inst.name_bn)+'"></div>'
+    +'<div><label>প্রতিষ্ঠানের নাম (English)</label><input id="ieNameEn" value="'+esc(inst.name_en||"")+'"></div>'
+    +'<div><label>ধরন</label><select id="ieType">'+typeOptions(inst.type)+'</select></div>'
+    +'<div><label>বিভাগ</label><select id="ieDivision">'+divOptions(inst.division)+'</select></div>'
+    +'<div><label>জেলা</label><input id="ieDistrict" value="'+esc(inst.district||"")+'"></div>'
+    +'<div><label>প্রধানের মোবাইল</label><input id="iePMobile" value="'+esc(inst.principal_mobile||"")+'"></div>'
+    +'<div class="full"><label>পূর্ণ ঠিকানা</label><input id="ieAddress" value="'+esc(inst.address||"")+'"></div>'
+    +'<div><label>প্রতিষ্ঠান প্রধানের নাম</label><input id="iePName" value="'+esc(inst.principal_name||"")+'"></div>'
+    +'<div><label>প্রধান রং</label><input type="color" id="ieColor" value="'+esc(inst.color||"#0b6e4f")+'" style="width:70px;height:40px;padding:2px"></div>'
+    +'<div><label>লোগো (আপলোড)</label><input type="file" accept="image/*" onchange="handlePhoto(this,\'logo\',\'ieLogoPrev\')"><img id="ieLogoPrev" src="'+(inst.logo||"")+'" style="display:'+(inst.logo?"block":"none")+';width:52px;height:52px;object-fit:contain;margin-top:6px" alt=""></div>'
+    +'</div><p style="margin-top:12px"><button class="btn gold" type="submit">সংরক্ষণ করুন</button></p></form>';
+  /* Year card */
+  var years=S.years.filter(function(y){return y.instId===inst.id;});
+  h+='<div class="card" style="max-width:none;margin-bottom:14px"><h3>📅 শিক্ষাবর্ষ</h3><div class="toolbar" style="margin-bottom:0"><select id="dashYearSel" onchange="UI.yearSel=this.value;UI.cwClassId=null;route()">'
+    +years.map(function(y){return '<option value="'+y.id+'" '+(y.id===UI.yearSel?"selected":"")+'>'+esc(y.label)+(y.is_current?" (চলতি)":"")+'</option>';}).join("")+'</select>'
+    +(readOnly?'<span class="tag gold">পুরনো শিক্ষাবর্ষ — শুধু দেখার জন্য</span>':"")
+    +'<button class="btn gold small" type="button" onclick="toggleNewYear()">📅 নতুন শিক্ষাবর্ষ শুরু করুন</button></div>'
+    +'<div id="newYearBox" style="display:none;margin-top:12px;border-top:1px dashed var(--line);padding-top:12px"><div class="msg" id="nyMsg"></div><div class="toolbar"><input id="nyLabel" placeholder="যেমন: 2027" style="width:auto;max-width:170px"><button class="btn" type="button" onclick="createYear()">শিক্ষাবর্ষ তৈরি করুন</button></div><p style="font-size:13.5px;color:var(--muted)">নতুন শিক্ষাবর্ষে আগের শ্রেণি ও বিষয়গুলো কপি হয়ে যাবে। শিক্ষার্থীরা একই থাকবে — প্রমোশন টুল দিয়ে তাদের নতুন শ্রেণিতে তুলতে পারবেন।</p></div>'
+    +promoHTML(inst)+'</div>';
+  /* Tools */
+  h+='<div class="toolbar"><button class="btn" type="button" onclick="setDashTab(\'main\')">শ্রেণিসমূহ</button>'
+    +'<button class="btn" type="button" onclick="setDashTab(\'allstudents\')">সকল শিক্ষার্থী</button>'
+    +'<button class="btn" type="button" onclick="setDashTab(\'teachers\')">সকল শিক্ষক</button>'
+    +'<button class="btn" type="button" onclick="setDashTab(\'notices\')">নোটিশ</button>'
+    +'<button class="btn" type="button" onclick="setDashTab(\'admapps\')">ভর্তি আবেদন '+(pendApps?'('+bn(pendApps)+'টি অপেক্ষমাণ)':"")+'</button>'
+    +'<button class="btn" type="button" onclick="setDashTab(\'gdmsg\')">অভিভাবকের বার্তা '+(newGd?'<span class="tag gold">'+bn(newGd)+' নতুন</span>':"")+'</button>'
+    +'<button class="btn" type="button" onclick="setDashTab(\'idcards\')">আইডি কার্ড</button></div>';
+  if(UI.dashTab==="allstudents")h+=dashAllStudents(inst);
+  else if(UI.dashTab==="teachers")h+=dashTeachers(inst);
+  else if(UI.dashTab==="notices")h+=dashNotices(inst);
+  else if(UI.dashTab==="admapps")h+=dashAdmApps(inst);
+  else if(UI.dashTab==="gdmsg")h+=dashGdMsgs(inst);
+  else if(UI.dashTab==="idcards")h+=dashIdCards(inst);
+  else{
+    h+='<div class="grid2"><div class="card stat"><div class="num">'+bn(activeCount)+'</div><div class="lbl">শিক্ষার্থী</div></div>'
+      +'<div class="card stat"><div class="num">'+bn(S.admApps.filter(function(a){return a.instId===inst.id;}).length)+'</div><div class="lbl">ভর্তি আবেদন</div></div>'
+      +'<div class="card stat"><div class="num">'+bn(allClasses.length)+'</div><div class="lbl">শ্রেণি (এই শিক্ষাবর্ষ)</div></div>'
+      +'<div class="card stat"><div class="num">'+bn(S.teachers.filter(function(t){return t.instId===inst.id;}).length)+'</div><div class="lbl">শিক্ষক</div></div></div>';
+    h+='<div class="toolbar" style="margin-top:18px"><span style="font-weight:700">শাখা:</span>'
+      +["ALL","BOYS","GIRLS","BOTH"].map(function(b){return '<button class="btn small '+(UI.branchFilter===b?"gold":"ghost")+'" type="button" onclick="UI.branchFilter=\''+b+'\';route()">'+(b==="ALL"?"সব":BRANCH_LABEL[b])+'</button>';}).join("")+'</div>';
+    if(!readOnly){
+      h+='<form class="card" style="max-width:none" onsubmit="addClass(event)"><h3>নতুন শ্রেণি যোগ করুন</h3><div class="msg" id="clsMsg"></div><div class="toolbar" style="margin:0"><input id="clsName" required placeholder="শ্রেণির নাম, যেমন: অষ্টম" style="width:auto;max-width:240px"><select id="clsBranch" style="width:auto"><option value="BOYS">বালক শাখা</option><option value="GIRLS">বালিকা শাখা</option><option value="BOTH">বালক-বালিকা উভয়</option></select><input id="clsSection" placeholder="শাখা/সেকশন (ঐচ্ছিক)" style="width:auto;max-width:170px"><button class="btn" type="submit">শ্রেণি যোগ করুন</button></div><p style="font-size:13px;color:var(--muted);margin-top:8px">ডেমোতে সর্বোচ্চ ৫টি শ্রেণি যোগ করা যায়।</p></form>';
+    }
+    h+='<div class="grid">'+classes.map(function(c){
+      var ns=activeStudentsOfClass(c.id).length;
+      return '<div class="card"><h3>'+esc(c.name)+(c.section?' ('+esc(c.section)+')':"")+'</h3><p><span class="tag">'+esc(BRANCH_LABEL[c.branch])+'</span> <span class="tag gold">শিক্ষার্থী: '+bn(ns)+'</span></p><p style="margin-top:10px"><button class="btn small" type="button" onclick="openClass(\''+c.id+'\')">ক্লাস খুলুন</button> '+(readOnly?"":'<button class="btn small ghost" type="button" onclick="editClass(\''+c.id+'\')">সম্পাদনা</button> <button class="btn small red" type="button" onclick="delClass(\''+c.id+'\')">মুছুন</button>')+'</p>'+brandFoot(inst)+'</div>';
+    }).join("")+'</div>';
+    if(!classes.length)h+='<p class="loading">এই শাখা/শিক্ষাবর্ষে কোনো শ্রেণি নেই।</p>';
+  }
+  h+='</section>';
+  return h;
+}
+function setDashTab(t){UI.dashTab=t;UI.cwClassId=null;UI.cwStudentId=null;route();}
+function toggleNewYear(){var b=$("newYearBox");if(b)b.style.display=b.style.display==="none"?"block":"none";}
+function saveInstEdit(ev){
+  ev.preventDefault();var inst=myInst();if(!inst)return;
+  inst.name_bn=$("ieNameBn").value.trim();inst.name_en=$("ieNameEn").value.trim();inst.type=$("ieType").value;inst.division=$("ieDivision").value;inst.district=$("ieDistrict").value.trim();inst.principal_mobile=$("iePMobile").value.trim();inst.address=$("ieAddress").value.trim();inst.principal_name=$("iePName").value.trim();inst.color=$("ieColor").value;
+  if(photoStore.logo){inst.logo=photoStore.logo;photoStore.logo=null;}
+  save();route();showMsg("dashMsg","প্রতিষ্ঠানের তথ্য সংরক্ষণ হয়েছে।","ok");
+}
+function createYear(){
+  var inst=myInst();if(!inst)return;
+  var label=$("nyLabel").value.trim();
+  if(!label){showMsg("nyMsg","শিক্ষাবর্ষের নাম দিন (যেমন: 2027)।","err");return;}
+  if(S.years.some(function(y){return y.instId===inst.id&&y.label===label;})){showMsg("nyMsg","এই নামে শিক্ষাবর্ষ আগেই আছে।","err");return;}
+  var old=currentYear(inst.id);
+  S.years.forEach(function(y){if(y.instId===inst.id)y.is_current=false;});
+  var ny={id:uid("yr"),instId:inst.id,label:label,is_current:true};S.years.push(ny);
+  if(old){
+    classesOf(inst.id,old.id).forEach(function(c){
+      var nc={id:uid("cls"),instId:inst.id,yearId:ny.id,name:c.name,branch:c.branch,section:c.section};
+      S.classes.push(nc);
+      subjectsOfClass(c.id).forEach(function(s){S.subjects.push({id:uid("sub"),instId:inst.id,classId:nc.id,name:s.name,full_marks:s.full_marks,is_active:s.is_active});});
+    });
+  }
+  UI.yearSel=ny.id;save();route();
+}
+function promoHTML(inst){
+  var yr=currentYear(inst.id);if(!yr)return "";
+  var classes=classesOf(inst.id,yr.id);
+  if(classes.length<1)return "";
+  return '<div style="margin-top:12px;border-top:1px dashed var(--line);padding-top:12px"><h4 style="margin-bottom:6px">⬆️ প্রমোশন টুল</h4><div class="msg" id="promoMsg"></div><div class="toolbar"><select id="promoSrc" onchange="route()">'+classes.map(function(c){return '<option value="'+c.id+'" '+(UI.promoSrc===c.id?"selected":"")+'>'+esc(c.name)+'</option>';}).join("")+'</select><span>→</span><select id="promoTgt">'+classes.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>';}).join("")+'</select><button class="btn small" type="button" onclick="applyPromo()">সব শিক্ষার্থীকে প্রমোট করুন</button></div><p style="font-size:13px;color:var(--muted)">উৎস শ্রেণির সব সক্রিয় শিক্ষার্থী লক্ষ্য শ্রেণিতে চলে যাবে (একই শিক্ষার্থী রেকর্ড, আগের ইতিহাস থাকবে)।</p></div>';
+}
+function applyPromo(){
+  var src=$("promoSrc").value,tgt=$("promoTgt").value;
+  UI.promoSrc=src;
+  if(src===tgt){showMsg("promoMsg","উৎস ও লক্ষ্য শ্রেণি আলাদা হতে হবে।","err");return;}
+  var n=0;
+  S.students.forEach(function(s){if(s.classId===src&&s.active){s.classId=tgt;n++;}});
+  save();route();showMsg("dashMsg",bn(n)+" জন শিক্ষার্থীকে প্রমোট করা হয়েছে।","ok");
+}
+function addClass(ev){
+  ev.preventDefault();var inst=myInst();if(!inst)return;
+  var yr=currentYear(inst.id);
+  var count=classesOf(inst.id,yr?yr.id:null).length;
+  if(limitCheck(count,"clsMsg"))return;
+  S.classes.push({id:uid("cls"),instId:inst.id,yearId:yr?yr.id:null,name:$("clsName").value.trim(),branch:$("clsBranch").value,section:$("clsSection").value.trim()});
+  save();route();
+}
+function editClass(id){
+  var c=classById(id);if(!c)return;
+  var name=prompt("শ্রেণির নাম:",c.name);if(name===null)return;
+  var br=prompt("শাখা লিখুন: BOYS / GIRLS / BOTH",c.branch);if(br===null)return;
+  br=br.trim().toUpperCase();if(["BOYS","GIRLS","BOTH"].indexOf(br)<0){alert("শাখা অবশ্যই BOYS, GIRLS বা BOTH হতে হবে।");return;}
+  c.name=name.trim()||c.name;c.branch=br;save();route();
+}
+function delClass(id){
+  var c=classById(id);if(!c)return;
+  if(!confirm("“"+c.name+"” শ্রেণিটি মুছে ফেলবেন? এর শিক্ষার্থী, বিষয়, নম্বর ও হাজিরাও মুছে যাবে।"))return;
+  var stuIds=studentsOfClass(id).map(function(s){return s.id;});
+  S.classes=S.classes.filter(function(x){return x.id!==id;});
+  S.subjects=S.subjects.filter(function(x){return x.classId!==id;});
+  S.exams=S.exams.filter(function(x){return x.classId!==id;});
+  S.students=S.students.filter(function(x){return x.classId!==id;});
+  S.attendance=S.attendance.filter(function(x){return x.classId!==id;});
+  S.progress=S.progress.filter(function(x){return x.classId!==id;});
+  S.marks=S.marks.filter(function(m){return stuIds.indexOf(m.studentId)<0;});
+  S.fees=S.fees.filter(function(f){return stuIds.indexOf(f.studentId)<0;});
+  save();route();
+}
+function openClass(id){UI.cwClassId=id;UI.cwTab="students";UI.cwStudentId=null;route();}
+function printCertificate(){
+  var inst=myInst();if(!inst)return;
+  var html='<div class="cert"><div class="cert-frame"><div class="cert-inner">'
+  +'<div style="display:flex;justify-content:center">'+oaEmblem(84)+'</div>'
+  +'<div style="margin-top:8px;font-weight:800;letter-spacing:2px;color:#96771f;font-size:14px">ONLINE ADMISSION</div>'
+  +'<div style="font-size:12.5px;color:var(--muted)">One Platform • Multiple Institutions</div>'
+  +'<div class="cert-title">স্বীকৃতি পত্র</div>'
+  +'<div style="width:120px;height:3px;background:var(--gold);margin:12px auto"></div>'
+  +'<p style="font-size:16px">এই মর্মে প্রত্যয়ন করা যাচ্ছে যে,</p>'
+  +'<div class="cert-iname">'+esc(inst.name_bn)+'</div>'
+  +'<div style="font-size:15px;color:var(--muted)">'+esc(inst.name_en||"")+'</div>'
+  +'<p style="font-size:15.5px;margin-top:10px">'+esc(inst.address||"")+', '+esc(inst.district||"")+', '+esc(inst.division||"")+' — এই প্রতিষ্ঠানটি <b>ONLINE ADMISSION</b> প্ল্যাটফর্মে অনুমোদিত ও নিবন্ধিত।</p>'
+  +'<p style="font-size:16px;margin-top:12px">স্বীকৃতি নম্বর: <b style="color:var(--green-dark)">'+esc(inst.registration_no||"—")+'</b> • অনুমোদনের তারিখ: '+esc(inst.created||"")+'</p>'
+  +'<div class="sigrow" style="margin-top:40px"><div class="sigbox"><div class="sigline">প্রতিষ্ঠান প্রধান<br>'+esc(inst.principal_name||"")+'</div></div><div>'+oaSeal()+'</div><div class="sigbox"><div class="sigline">Super Admin<br>ONLINE ADMISSION</div></div></div>'
+  +'<div style="margin-top:18px;font-size:12.5px;color:var(--muted)">Powered by <b>ONLINE ADMISSION</b> • CREATED BY REDOWAN • এটি ডেমো সংস্করণের নমুনা সনদ</div>'
+  +'</div></div></div>';
+  printDoc(html);
+}
+
+/* ================= CLASS WORKSPACE ================= */
+function cwReadOnly(inst,cls){var y=S.years.find(function(x){return x.id===cls.yearId;});return y&&!y.is_current;}
+function vClassWorkspace(inst){
+  var cls=classById(UI.cwClassId);
+  var ro=cwReadOnly(inst,cls);
+  var tabs=[["students","শিক্ষার্থী"],["att","হাজিরা"],["marks","নম্বর"],["result","রেজাল্ট"],["progress","পড়া"]];
+  var h='<section class="view active"><button class="btn ghost small" type="button" onclick="UI.cwClassId=null;route()">← সব ক্লাসে ফিরুন</button>'
+  +'<div class="card" style="max-width:none;margin-top:12px;background:linear-gradient(135deg,var(--green-dark),var(--green) 65%,#0f8663);color:#fff"><div style="font-size:20px;font-weight:800">'+esc(inst.name_bn)+'</div><div style="font-size:16px;font-weight:700">শ্রেণি: '+esc(cls.name)+(cls.section?' ('+esc(cls.section)+')':"")+' <span class="tag gold">'+esc(BRANCH_LABEL[cls.branch])+'</span></div><div class="brandfoot" style="border-top-color:rgba(255,255,255,.3);color:#dff5ea"><span><b style="color:#fff">'+esc(inst.name_bn)+'</b></span><span>Powered by <b style="color:#fff">ONLINE ADMISSION</b></span></div></div>'
+  +(ro?'<div class="msg show info">🔒 এটি পুরনো শিক্ষাবর্ষের শ্রেণি — শুধু দেখার জন্য।</div>':"")
+  +'<div class="tabs" style="margin-top:14px">'+tabs.map(function(t){return '<button class="tab '+(UI.cwTab===t[0]?"active":"")+'" type="button" onclick="UI.cwTab=\''+t[0]+'\';route()">'+t[1]+'</button>';}).join("")+'</div>'
+  +'<div class="msg" id="cwMsg"></div>';
+  if(UI.cwTab==="students")h+=cwStudents(inst,cls,ro);
+  else if(UI.cwTab==="att")h+=cwAttendance(inst,cls,ro);
+  else if(UI.cwTab==="marks")h+=cwMarks(inst,cls,ro);
+  else if(UI.cwTab==="result")h+=cwResult(inst,cls);
+  else if(UI.cwTab==="progress")h+=cwProgress(inst,cls,ro);
+  return h+"</section>";
+}
+/* ---- Students tab ---- */
+function cwStudents(inst,cls,ro){
+  var list=studentsOfClass(cls.id);
+  var h="";
+  if(!ro){
+    h+='<form class="card" style="max-width:none" onsubmit="addStudent(event)"><h3>নতুন শিক্ষার্থী যোগ করুন</h3><div class="msg" id="stuMsg"></div><div class="fgrid">'
+    +'<div><label>শিক্ষার্থীর নাম <span class="req">*</span></label><input id="nsName" required></div>'
+    +'<div><label>রোল</label><input id="nsRoll"></div>'
+    +'<div><label>পিতার নাম</label><input id="nsFather"></div>'
+    +'<div><label>অভিভাবকের নাম</label><input id="nsGuardian"></div>'
+    +'<div><label>অভিভাবকের মোবাইল <span class="req">*</span></label><input id="nsMobile" required inputmode="tel" placeholder="01XXXXXXXXX"></div>'
+    +'<div><label>ঠিকানা</label><input id="nsAddress"></div>'
+    +'<div><label>ছবি (আপলোড)</label><input type="file" accept="image/*" onchange="handlePhoto(this,\'ns\',\'nsPrev\')"><img id="nsPrev" alt="" style="display:none;width:60px;height:72px;object-fit:cover;border-radius:8px;margin-top:6px;border:1.5px solid var(--line)"></div>'
+    +'</div><p style="margin-top:12px"><button class="btn" type="submit">শিক্ষার্থী যোগ করুন</button></p><p style="font-size:13px;color:var(--muted)">ডেমোতে প্রতি শ্রেণিতে সর্বোচ্চ ৫ জন শিক্ষার্থী যোগ করা যায়।</p></form>';
+  }
+  h+='<div class="twrap" style="margin-top:14px"><table><tr><th>ছবি</th><th>নাম / কোড</th><th>রোল</th><th>অভিভাবক</th><th>অবস্থা</th><th>পদক্ষেপ</th></tr>'
+  +(list.length?list.map(function(s){
+    return '<tr><td>'+(s.photo?'<img src="'+s.photo+'" style="width:38px;height:46px;object-fit:cover;border-radius:6px" alt="">':"—")+'</td>'
+    +'<td><b>'+esc(s.name)+'</b><br><span style="font-size:12.5px;color:var(--muted)">'+esc(s.code)+'</span></td><td>'+esc(s.roll||"—")+'</td>'
+    +'<td>'+esc(s.guardian_name||"")+'<br><span style="font-size:12.5px">'+esc(s.guardian_mobile)+'</span></td>'
+    +'<td>'+(s.active?'<span class="pill">সক্রিয়</span>':'<span class="pill grey">নিষ্ক্রিয়</span>')+'</td>'
+    +'<td><button class="btn small" type="button" onclick="openStudent(\''+s.id+'\')">বিস্তারিত</button></td></tr>';
+  }).join(""):'<tr><td colspan="6">এই শ্রেণিতে কোনো শিক্ষার্থী নেই।</td></tr>')+'</table></div>';
+  return h;
+}
+function addStudent(ev){
+  ev.preventDefault();var inst=myInst();var cls=classById(UI.cwClassId);if(!inst||!cls)return;
+  if(limitCheck(studentsOfClass(cls.id).length,"stuMsg"))return;
+  var n=nextSeq("stu");
+  var code="DM-2026-"+String(n).padStart(3,"0");
+  while(S.students.some(function(s){return s.code===code;})){n=nextSeq("stu");code="DM-2026-"+String(n).padStart(3,"0");}
+  S.students.push({id:uid("stu"),instId:inst.id,classId:cls.id,code:code,name:$("nsName").value.trim(),roll:$("nsRoll").value.trim(),father:$("nsFather").value.trim(),guardian_name:$("nsGuardian").value.trim(),guardian_mobile:$("nsMobile").value.trim(),address:$("nsAddress").value.trim(),photo:photoStore.ns||null,active:true});
+  photoStore.ns=null;save();route();showMsg("cwMsg","শিক্ষার্থী যোগ হয়েছে। স্টুডেন্ট কোড: "+code,"ok");
+}
+function openStudent(id){UI.cwStudentId=id;UI.dashTab="student";route();}
+/* ---- Attendance tab ---- */
+function cwAttendance(inst,cls,ro){
+  var mode=UI.attReportMode||"daily";
+  var h='<div class="toolbar"><label style="margin:0">তারিখ</label><input type="date" id="attDate" value="'+esc(UI.attDate)+'" style="width:auto" onchange="UI.attDate=this.value;UI.attSel={};route()">'
+  +'<button class="btn small '+(mode==="daily"?"gold":"ghost")+'" type="button" onclick="UI.attReportMode=\'daily\';route()">দৈনিক</button>'
+  +'<button class="btn small '+(mode==="weekly"?"gold":"ghost")+'" type="button" onclick="UI.attReportMode=\'weekly\';route()">সাপ্তাহিক রিপোর্ট</button>'
+  +'<button class="btn small '+(mode==="monthly"?"gold":"ghost")+'" type="button" onclick="UI.attReportMode=\'monthly\';route()">মাসিক রিপোর্ট</button>'
+  +'<button class="btn small '+(mode==="yearly"?"gold":"ghost")+'" type="button" onclick="UI.attReportMode=\'yearly\';route()">বার্ষিক রিপোর্ট</button></div>';
+  if(mode!=="daily")return h+attReportHTML(cls,mode);
+  var rec=S.attendance.find(function(a){return a.classId===cls.id&&a.date===UI.attDate;});
+  var list=activeStudentsOfClass(cls.id);
+  var sel={};
+  list.forEach(function(s){sel[s.id]=(UI.attSel&&UI.attSel[s.id])||(rec?rec.records[s.id]:null)||"PRESENT";});
+  UI.attSel=sel;
+  var cnt={PRESENT:0,ABSENT:0,LATE:0};list.forEach(function(s){cnt[sel[s.id]]++;});
+  h+='<p style="font-weight:600;margin:6px 0">সারাংশ — উপস্থিত: '+bn(cnt.PRESENT)+' • অনুপস্থিত: '+bn(cnt.ABSENT)+' • দেরি: '+bn(cnt.LATE)+'</p>';
+  h+='<div class="twrap"><table><tr><th>শিক্ষার্থী</th><th>হাজিরা</th></tr>'
+  +(list.length?list.map(function(s){
+    var v=sel[s.id];
+    return '<tr><td><b>'+esc(s.name)+'</b> <span style="color:var(--muted);font-size:12.5px">('+esc(s.code)+')</span></td><td><div class="toolbar" style="margin:0">'
+    +'<button class="btn small attbtn '+(v==="PRESENT"?"on":"")+'" type="button" onclick="setAtt(\''+s.id+'\',\'PRESENT\')" '+(ro?"disabled":"")+'>উপস্থিত</button>'
+    +'<button class="btn small attbtn '+(v==="ABSENT"?"on abs":"")+'" type="button" onclick="setAtt(\''+s.id+'\',\'ABSENT\')" '+(ro?"disabled":"")+'>অনুপস্থিত</button>'
+    +'<button class="btn small attbtn '+(v==="LATE"?"on late":"")+'" type="button" onclick="setAtt(\''+s.id+'\',\'LATE\')" '+(ro?"disabled":"")+'>দেরি</button></div></td></tr>';
+  }).join(""):'<tr><td colspan="2">কোনো সক্রিয় শিক্ষার্থী নেই।</td></tr>')+'</table></div>';
+  if(!ro&&list.length)h+='<p style="margin-top:12px"><button class="btn" type="button" onclick="saveAtt()">হাজিরা সংরক্ষণ করুন</button></p>';
+  return h;
+}
+function setAtt(sid,v){UI.attSel[sid]=v;route();}
+function saveAtt(){
+  var cls=classById(UI.cwClassId);if(!cls)return;
+  var rec=S.attendance.find(function(a){return a.classId===cls.id&&a.date===UI.attDate;});
+  if(rec)rec.records=Object.assign({},UI.attSel);
+  else S.attendance.push({id:uid("att"),instId:cls.instId,classId:cls.id,date:UI.attDate,records:Object.assign({},UI.attSel)});
+  save();route();showMsg("cwMsg","হাজিরা সংরক্ষণ হয়েছে ("+UI.attDate+")।","ok");
+}
+function attReportHTML(cls,mode){
+  var base=new Date(UI.attDate+"T00:00:00");
+  var inRange=function(dstr){
+    var d=new Date(dstr+"T00:00:00");
+    if(mode==="monthly")return d.getFullYear()===base.getFullYear()&&d.getMonth()===base.getMonth();
+    if(mode==="yearly")return d.getFullYear()===base.getFullYear();
+    var diff=(d-base)/86400000;return diff>=0&&diff<7;
+  };
+  var list=studentsOfClass(cls.id);
+  var rows=list.map(function(s){
+    var p=0,a=0,l=0;
+    S.attendance.filter(function(x){return x.classId===cls.id&&inRange(x.date);}).forEach(function(x){var r=x.records[s.id];if(r==="PRESENT")p++;else if(r==="ABSENT")a++;else if(r==="LATE")l++;});
+    return '<tr><td><b>'+esc(s.name)+'</b></td><td>'+bn(p)+'</td><td>'+bn(l)+'</td><td>'+bn(a)+'</td><td>'+bn(p+a+l)+'</td></tr>';
+  }).join("");
+  var title=mode==="weekly"?"সাপ্তাহিক":(mode==="monthly"?"মাসিক":"বার্ষিক");
+  return '<div class="card" style="max-width:none"><h3>'+title+' হাজিরা রিপোর্ট — '+esc(cls.name)+'</h3><div class="twrap" style="margin-top:10px"><table><tr><th>শিক্ষার্থী</th><th>উপস্থিত</th><th>দেরি</th><th>অনুপস্থিত</th><th>মোট দিন</th></tr>'+(rows||'<tr><td colspan="5">তথ্য নেই।</td></tr>')+'</table></div><p style="margin-top:10px"><button class="btn small gold" type="button" onclick="printAttReport()">রিপোর্ট প্রিন্ট করুন</button></p></div>';
+}
+function printAttReport(){
+  var cls=classById(UI.cwClassId);var inst=myInst();if(!cls||!inst)return;
+  printDoc('<div class="card" style="max-width:none;box-shadow:none"><h3 style="text-align:center">'+esc(inst.name_bn)+'</h3><p style="text-align:center">হাজিরা রিপোর্ট — শ্রেণি: '+esc(cls.name)+'</p>'+attReportHTML(cls,UI.attReportMode||"monthly").replace(/<button[\s\S]*?<\/button>/g,"")+brandFoot(inst)+'</div>');
+}
+/* ---- Marks tab ---- */
+function cwMarks(inst,cls,ro){
+  var subs=subjectsOfClass(cls.id);
+  var exms=examsOfClass(cls.id);
+  if(!UI.marksExamId||!exms.some(function(e){return e.id===UI.marksExamId;}))UI.marksExamId=exms.length?exms[0].id:null;
+  var h='<div class="card" style="max-width:none"><h3>📚 বিষয়সমূহ</h3><div class="msg" id="subMsg"></div>'
+  +'<div class="twrap"><table><tr><th>বিষয়</th><th>পূর্ণ নম্বর</th><th>অবস্থা</th>'+(ro?"":"<th>পদক্ষেপ</th>")+'</tr>'
+  +(subs.length?subs.map(function(s){
+    return '<tr><td><b>'+esc(s.name)+'</b></td><td>'+bn(s.full_marks)+'</td><td>'+(s.is_active?'<span class="pill">চালু</span>':'<span class="pill grey">বন্ধ</span>')+'</td>'
+    +(ro?"":'<td><button class="btn small ghost" type="button" onclick="toggleSubject(\''+s.id+'\')">'+(s.is_active?"বন্ধ করুন":"চালু করুন")+'</button> <button class="btn small red" type="button" onclick="delSubject(\''+s.id+'\')">মুছুন</button></td>')+'</tr>';
+  }).join(""):'<tr><td colspan="4">কোনো বিষয় নেই।</td></tr>')+'</table></div>';
+  if(!ro){
+    h+='<form class="toolbar" onsubmit="addSubject(event)"><input id="sbName" required placeholder="বিষয়ের নাম" style="width:auto;max-width:220px"><select id="sbFull" style="width:auto"><option value="100">পূর্ণ নম্বর ১০০</option><option value="50">পূর্ণ নম্বর ৫০</option><option value="25">পূর্ণ নম্বর ২৫</option></select><button class="btn small" type="submit">বিষয় যোগ করুন</button></form><p style="font-size:13px;color:var(--muted)">ডেমোতে প্রতি শ্রেণিতে সর্বোচ্চ ৫টি বিষয় যোগ করা যায়।</p>';
+  }
+  h+='</div>';
+  h+='<div class="card" style="max-width:none;margin-top:14px"><h3>📝 পরীক্ষা ও নম্বর</h3><div class="msg" id="exmMsg"></div>';
+  if(!ro){
+    h+='<form class="toolbar" onsubmit="addExam(event)"><input id="exName" required placeholder="পরীক্ষার নাম, যেমন: বার্ষিক পরীক্ষা" style="width:auto;max-width:260px"><button class="btn small" type="submit">পরীক্ষা তৈরি করুন</button></form><p style="font-size:13px;color:var(--muted)">ডেমোতে প্রতি শ্রেণিতে সর্বোচ্চ ৫টি পরীক্ষা যোগ করা যায়।</p>';
+  }
+  if(!exms.length){h+='<p class="loading">কোনো পরীক্ষা নেই।</p></div>';return h;}
+  h+='<div class="toolbar"><label style="margin:0">পরীক্ষা</label><select id="mkExamSel" onchange="UI.marksExamId=this.value;route()">'+exms.map(function(e){return '<option value="'+e.id+'" '+(e.id===UI.marksExamId?"selected":"")+'>'+esc(e.name)+'</option>';}).join("")+'</select>'
+  +(!ro?'<button class="btn small ghost" type="button" onclick="renameExam()">নাম বদলান</button> <button class="btn small red" type="button" onclick="delExam()">পরীক্ষা মুছুন</button>':"")+'</div>';
+  h+=publishBarHTML(examById(UI.marksExamId),ro);
+  var ex=examById(UI.marksExamId);
+  var actSubs=subs.filter(function(s){return s.is_active;});
+  var list=activeStudentsOfClass(cls.id);
+  if(!actSubs.length)h+='<p class="loading">চালু থাকা কোনো বিষয় নেই।</p>';
+  else if(!list.length)h+='<p class="loading">কোনো সক্রিয় শিক্ষার্থী নেই।</p>';
+  else{
+    h+='<div class="twrap"><table><tr><th>শিক্ষার্থী</th>'+actSubs.map(function(s){return '<th>'+esc(s.name)+' ('+bn(s.full_marks)+')</th>';}).join("")+'</tr>'
+    +list.map(function(st){
+      return '<tr><td><b>'+esc(st.name)+'</b></td>'+actSubs.map(function(sb){
+        var m=S.marks.find(function(x){return x.studentId===st.id&&x.examId===ex.id&&x.subjectId===sb.id;});
+        return '<td><input type="number" min="0" max="'+sb.full_marks+'" value="'+(m?m.obtained:"")+'" data-mk="'+st.id+'|'+sb.id+'" style="max-width:90px" '+(ro?"disabled":"")+'></td>';
+      }).join("")+'</tr>';
+    }).join("")+'</table></div>';
+    if(!ro)h+='<p style="margin-top:12px"><button class="btn" type="button" onclick="saveMarks()">নম্বর সংরক্ষণ করুন</button></p>';
+  }
+  return h+"</div>";
+}
+function addSubject(ev){
+  ev.preventDefault();var cls=classById(UI.cwClassId);if(!cls)return;
+  if(limitCheck(subjectsOfClass(cls.id).length,"subMsg"))return;
+  S.subjects.push({id:uid("sub"),instId:cls.instId,classId:cls.id,name:$("sbName").value.trim(),full_marks:+$("sbFull").value,is_active:true});
+  save();route();
+}
+function toggleSubject(id){var s=subjectById(id);if(s){s.is_active=!s.is_active;save();route();}}
+function delSubject(id){if(!confirm("বিষয়টি মুছে ফেলবেন? এর নম্বরও মুছে যাবে।"))return;S.subjects=S.subjects.filter(function(x){return x.id!==id;});S.marks=S.marks.filter(function(m){return m.subjectId!==id;});save();route();}
+function addExam(ev){
+  ev.preventDefault();var cls=classById(UI.cwClassId);if(!cls)return;
+  if(limitCheck(examsOfClass(cls.id).length,"exmMsg"))return;
+  var ex={id:uid("exm"),instId:cls.instId,classId:cls.id,name:$("exName").value.trim(),is_published:false};
+  S.exams.push(ex);UI.marksExamId=ex.id;save();route();
+}
+function renameExam(){var ex=examById(UI.marksExamId);if(!ex)return;var n=prompt("পরীক্ষার নতুন নাম:",ex.name);if(n===null)return;ex.name=n.trim()||ex.name;save();route();}
+function publishBarHTML(ex,ro){
+  if(!ex)return "";
+  var pub=!!ex.is_published;
+  return '<div class="toolbar"><span style="font-weight:700">রেজাল্ট প্রকাশ:</span> <span class="pill '+(pub?"":"grey")+'">'+(pub?"প্রকাশিত":"অপ্রকাশিত")+'</span>'
+  +(!ro?'<button class="btn small '+(pub?"ghost":"gold")+'" type="button" onclick="togglePublishExam(\''+ex.id+'\')">'+(pub?"প্রকাশ বন্ধ করুন":"রেজাল্ট প্রকাশ করুন")+'</button>':"")
+  +'<span style="font-size:13px;color:var(--muted)">প্রকাশিত হলে পাবলিক “রেজাল্ট” পেজে শিক্ষার্থীর কোড ও অভিভাবকের মোবাইল দিয়ে এই পরীক্ষার ফলাফল দেখা যাবে।</span></div>';
+}
+function togglePublishExam(id){
+  var ex=examById(id);if(!ex)return;
+  ex.is_published=!ex.is_published;save();route();
+  showMsg("cwMsg",ex.is_published?"✅ “"+ex.name+"”-এর রেজাল্ট প্রকাশ করা হয়েছে — এখন পাবলিক রেজাল্ট পেজে দেখা যাবে।":"রেজাল্ট অপ্রকাশিত করা হয়েছে — পাবলিক রেজাল্ট পেজে আর দেখা যাবে না।","ok");
+}
+function delExam(){var ex=examById(UI.marksExamId);if(!ex)return;if(!confirm("পরীক্ষাটি ও এর সব নম্বর মুছে যাবে। নিশ্চিত?"))return;S.exams=S.exams.filter(function(x){return x.id!==ex.id;});S.marks=S.marks.filter(function(m){return m.examId!==ex.id;});UI.marksExamId=null;save();route();}
+function saveMarks(){
+  var ex=examById(UI.marksExamId);if(!ex)return;
+  var inputs=document.querySelectorAll("[data-mk]");
+  inputs.forEach(function(inp){
+    var parts=inp.getAttribute("data-mk").split("|");var sid=parts[0],subId=parts[1];
+    var sb=subjectById(subId);var v=inp.value.trim();
+    var existing=S.marks.find(function(x){return x.studentId===sid&&x.examId===ex.id&&x.subjectId===subId;});
+    if(v===""){if(existing)S.marks=S.marks.filter(function(x){return x!==existing;});return;}
+    var num=Math.max(0,Math.min(+v||0,sb?sb.full_marks:100));
+    if(existing)existing.obtained=num;else S.marks.push({studentId:sid,examId:ex.id,subjectId:subId,obtained:num});
+  });
+  save();route();showMsg("cwMsg","নম্বর সংরক্ষণ হয়েছে।","ok");
+}
+/* ---- Result tab ---- */
+function classResults(cls,examId){
+  var subs=subjectsOfClass(cls.id).filter(function(s){return s.is_active;});
+  var list=activeStudentsOfClass(cls.id);
+  var out=[];
+  list.forEach(function(st){
+    var rows=[],total=0,fullTotal=0,points=[],hasF=false,hasAny=false;
+    subs.forEach(function(sb){
+      var m=S.marks.find(function(x){return x.studentId===st.id&&x.examId===examId&&x.subjectId===sb.id;});
+      if(!m){rows.push({subject:sb.name,full:sb.full_marks,obtained:null,absent:true,letter:"F",point:0});fullTotal+=sb.full_marks;points.push(0);hasF=true;return;}
+      hasAny=true;
+      var pct=(m.obtained/sb.full_marks)*100;var g=gradeOf(pct);
+      rows.push({subject:sb.name,full:sb.full_marks,obtained:m.obtained,letter:g.letter,point:g.point});
+      total+=m.obtained;fullTotal+=sb.full_marks;points.push(g.point);if(g.point===0)hasF=true;
+    });
+    if(!hasAny)return;
+    var gpa=hasF?0:Math.min(5,points.reduce(function(a,b){return a+b;},0)/points.length);
+    out.push({student:st,rows:rows,total:total,fullTotal:fullTotal,gpa:gpa,hasF:hasF,overall:hasF?"F":gpaLetter(gpa)});
+  });
+  out.sort(function(a,b){return b.total-a.total;});
+  var rank=0,prev=null;
+  out.forEach(function(r,i){if(r.total!==prev){rank=i+1;prev=r.total;}r.rank=rank;});
+  return out;
+}
+function cwResult(inst,cls){
+  var exms=examsOfClass(cls.id);
+  if(!exms.length)return '<p class="loading">কোনো পরীক্ষা নেই — আগে “নম্বর” ট্যাবে পরীক্ষা তৈরি করুন।</p>';
+  if(!UI.resultExamId||!exms.some(function(e){return e.id===UI.resultExamId;}))UI.resultExamId=exms[0].id;
+  var ex=examById(UI.resultExamId);
+  var res=classResults(cls,ex.id);
+  var highest=res.length?res[0]:null;
+  var h='<div class="toolbar"><label style="margin:0">পরীক্ষা</label><select onchange="UI.resultExamId=this.value;route()">'+exms.map(function(e){return '<option value="'+e.id+'" '+(e.id===UI.resultExamId?"selected":"")+'>'+esc(e.name)+'</option>';}).join("")+'</select></div>';
+  h+=publishBarHTML(ex,cwReadOnly(inst,cls));
+  if(!res.length)return h+'<p class="loading">এই পরীক্ষায় এখনো কারো নম্বর দেওয়া হয়নি।</p>';
+  h+='<div class="card" style="max-width:none"><h3>🏆 মেধা তালিকা — '+esc(ex.name)+'</h3>'
+  +(highest?'<p style="margin-top:4px">শ্রেণিতে সর্বোচ্চ নম্বর: <b>'+esc(highest.student.name)+'</b> — '+bn(highest.total)+' নম্বর</p>':"")
+  +'<div class="twrap" style="margin-top:10px"><table><tr><th>মেধা স্থান</th><th>শিক্ষার্থী</th><th>মোট নম্বর</th><th>GPA</th><th>গ্রেড</th><th>ফলাফল</th><th>মার্কশিট</th></tr>'
+  +res.map(function(r,i){
+    return '<tr><td><b>'+bn(r.rank)+'</b></td><td><b>'+esc(r.student.name)+'</b><br><span style="font-size:12.5px;color:var(--muted)">'+esc(r.student.code)+'</span></td><td>'+bn(r.total)+' / '+bn(r.fullTotal)+'</td><td>'+bn(r.gpa.toFixed(2))+'</td><td>'+esc(r.overall)+'</td><td>'+(r.hasF?'<span class="pill red">ফেল</span>':'<span class="pill">পাস</span>')+'</td><td><button class="btn small gold" type="button" onclick="printMarksheetFromResult(\''+r.student.id+'\')">মার্কশিট</button></td></tr>';
+  }).join("")+'</table></div></div>';
+  return h;
+}
+function printMarksheetFromResult(stuId){
+  var stu=studentById(stuId);if(!stu)return;
+  var cls=classById(stu.classId);var res=classResults(cls,UI.resultExamId);
+  var r=res.find(function(x){return x.student.id===stuId;});if(!r)return;
+  printDoc(marksheetHTML(stu,{exam:examById(UI.resultExamId),rows:r.rows,total:r.total,fullTotal:r.fullTotal,gpa:r.gpa,hasF:r.hasF,overall:r.overall}));
+}
+/* ---- Progress (পড়া) tab ---- */
+function cwProgress(inst,cls,ro){
+  var subs=subjectsOfClass(cls.id).filter(function(s){return s.is_active;});
+  var list=activeStudentsOfClass(cls.id);
+  var h='<div class="toolbar"><label style="margin:0">তারিখ</label><input type="date" value="'+esc(UI.progDate)+'" style="width:auto" onchange="UI.progDate=this.value;route()"><label style="margin:0">বিষয়</label><select id="pgSubject" onchange="UI.progSubject=this.value;route()">'+subs.map(function(s){return '<option value="'+s.id+'" '+(UI.progSubject===s.id?"selected":"")+'>'+esc(s.name)+'</option>';}).join("")+'</select></div>';
+  if(!subs.length)return h+'<p class="loading">কোনো বিষয় নেই।</p>';
+  if(!UI.progSubject||!subs.some(function(s){return s.id===UI.progSubject;}))UI.progSubject=subs[0].id;
+  h+='<div class="twrap"><table><tr><th>শিক্ষার্থী</th><th>পড়ার অবস্থা</th></tr>'
+  +(list.length?list.map(function(st){
+    var p=S.progress.find(function(x){return x.studentId===st.id&&x.subjectId===UI.progSubject&&x.date===UI.progDate;});
+    var cur=p?p.result:"";
+    var pct=p&&p.percent!=null?p.percent:"";
+    return '<tr><td><b>'+esc(st.name)+'</b></td><td><div class="toolbar" style="margin:0">'
+    +'<button class="btn small attbtn '+(cur==="GOOD"?"on":"")+'" type="button" onclick="setProgress(\''+st.id+'\',\'GOOD\')" '+(ro?"disabled":"")+'>ভালো হয়েছে</button>'
+    +'<button class="btn small attbtn '+(cur==="NOT"?"on abs":"")+'" type="button" onclick="setProgress(\''+st.id+'\',\'NOT\')" '+(ro?"disabled":"")+'>হয়নি</button>'
+    +'<span style="display:flex;gap:6px;align-items:center"><input type="number" min="0" max="100" placeholder="%" value="'+pct+'" id="pgpct-'+st.id+'" style="width:80px" '+(ro?"disabled":"")+'><button class="btn small '+(cur==="PERCENT"?"":"ghost")+'" type="button" onclick="setProgressPct(\''+st.id+'\')" '+(ro?"disabled":"")+'>% সেট</button></span>'
+    +(cur?'<span class="tag gold">'+(cur==="GOOD"?"ভালো হয়েছে":(cur==="NOT"?"হয়নি":"আংশিক "+bn(pct)+"%"))+'</span>':"")
+    +'</div></td></tr>';
+  }).join(""):'<tr><td colspan="2">কোনো সক্রিয় শিক্ষার্থী নেই।</td></tr>')+'</table></div>';
+  return h;
+}
+function setProgress(stuId,result){
+  var cls=classById(UI.cwClassId);if(!cls)return;
+  var p=S.progress.find(function(x){return x.studentId===stuId&&x.subjectId===UI.progSubject&&x.date===UI.progDate;});
+  if(p){p.result=result;if(result!=="PERCENT")p.percent=null;}
+  else S.progress.push({id:uid("prg"),instId:cls.instId,classId:cls.id,studentId:stuId,subjectId:UI.progSubject,date:UI.progDate,result:result,percent:null});
+  save();route();
+}
+function setProgressPct(stuId){
+  var inp=$("pgpct-"+stuId);if(!inp)return;
+  var v=Math.max(0,Math.min(100,+inp.value||0));
+  var cls=classById(UI.cwClassId);if(!cls)return;
+  var p=S.progress.find(function(x){return x.studentId===stuId&&x.subjectId===UI.progSubject&&x.date===UI.progDate;});
+  if(p){p.result="PERCENT";p.percent=v;}
+  else S.progress.push({id:uid("prg"),instId:cls.instId,classId:cls.id,studentId:stuId,subjectId:UI.progSubject,date:UI.progDate,result:"PERCENT",percent:v});
+  save();route();
+}
+
+/* ================= STUDENT DETAIL ================= */
+function vStudentDetail(inst){
+  var stu=studentById(UI.cwStudentId);
+  var cls=classById(stu.classId);
+  var fees=S.fees.filter(function(f){return f.studentId===stu.id;});
+  var totalDue=fees.reduce(function(a,f){return a+Math.max(0,f.amount-f.paid);},0);
+  var h='<section class="view active"><button class="btn ghost small" type="button" onclick="UI.cwStudentId=null;UI.cwClassId=null;UI.dashTab=\'main\';route()">← ড্যাশবোর্ডে ফিরুন</button>'
+  +(cls?' <button class="btn small" type="button" onclick="openClass(\''+cls.id+'\')">শ্রেণি: '+esc(cls.name)+'</button>':"")
+  +'<div class="card" style="max-width:none;margin-top:12px"><div style="display:flex;gap:16px;flex-wrap:wrap">'+(stu.photo?'<img src="'+stu.photo+'" style="width:96px;height:116px;object-fit:cover;border-radius:10px" alt="">':'<div style="width:96px;height:116px;border:1.5px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px">ছবি নেই</div>')
+  +'<div><h3 style="font-size:21px">'+esc(stu.name)+'</h3><p>স্টুডেন্ট কোড: <b>'+esc(stu.code)+'</b> • রোল: '+esc(stu.roll||"—")+' • শ্রেণি: '+esc(cls?cls.name:"")+' ('+esc(BRANCH_LABEL[cls?cls.branch:""]||"")+')</p><p>পিতা: '+esc(stu.father||"—")+' • অভিভাবক: '+esc(stu.guardian_name||"—")+' ('+esc(stu.guardian_mobile)+')</p><p>ঠিকানা: '+esc(stu.address||"—")+'</p><p>অবস্থা: '+(stu.active?'<span class="pill">সক্রিয়</span>':'<span class="pill grey">নিষ্ক্রিয়</span>')+'</p></div></div>'+brandFoot(inst)+'</div>'
+  +'<div class="msg" id="sdMsg"></div>'
+  +'<form class="card" style="max-width:none;margin-top:14px" onsubmit="saveStudentEdit(event)"><h3>✏️ তথ্য সম্পাদনা</h3><div class="fgrid">'
+  +'<div><label>নাম <span class="req">*</span></label><input id="seName" required value="'+esc(stu.name)+'"></div>'
+  +'<div><label>রোল</label><input id="seRoll" value="'+esc(stu.roll||"")+'"></div>'
+  +'<div><label>পিতার নাম</label><input id="seFather" value="'+esc(stu.father||"")+'"></div>'
+  +'<div><label>অভিভাবকের নাম</label><input id="seGuardian" value="'+esc(stu.guardian_name||"")+'"></div>'
+  +'<div><label>অভিভাবকের মোবাইল</label><input id="seMobile" value="'+esc(stu.guardian_mobile)+'"></div>'
+  +'<div><label>ঠিকানা</label><input id="seAddress" value="'+esc(stu.address||"")+'"></div>'
+  +'<div><label>ছবি (নতুন আপলোড)</label><input type="file" accept="image/*" onchange="handlePhoto(this,\'se\',\'sePrev\')"><img id="sePrev" src="'+(stu.photo||"")+'" style="display:'+(stu.photo?"block":"none")+';width:60px;height:72px;object-fit:cover;border-radius:8px;margin-top:6px" alt=""></div>'
+  +'</div><p style="margin-top:12px"><button class="btn gold" type="submit">সংরক্ষণ করুন</button></p></form>'
+  +'<div class="card" style="max-width:none;margin-top:14px"><h3>💰 ফি রেকর্ড</h3><div class="msg" id="feeMsg"></div>'
+  +(fees.length?'<div class="twrap"><table><tr><th>খাত</th><th>তারিখ</th><th>পরিমাণ</th><th>পরিশোধ</th><th>অবস্থা</th><th>পদক্ষেপ</th></tr>'+fees.map(function(f){return '<tr><td>'+esc(f.title)+'</td><td>'+esc(f.date)+'</td><td>৳'+bn(f.amount)+'</td><td>৳'+bn(f.paid)+'</td><td>'+feeStatusBn(f)+'</td><td><button class="btn small ghost" type="button" onclick="editFee(\''+f.id+'\')">সম্পাদনা</button> <button class="btn small red" type="button" onclick="delFee(\''+f.id+'\')">মুছুন</button></td></tr>';}).join("")+'</table></div><p style="margin-top:8px"><b>মোট বকেয়া: ৳'+bn(totalDue)+'</b></p>':'<p style="font-size:14px;color:var(--muted)">কোনো ফি রেকর্ড নেই।</p>')
+  +'<form class="toolbar" onsubmit="addFee(event)"><input id="feeTitle" required placeholder="ফির খাত, যেমন: মাসিক বেতন" style="width:auto;max-width:220px"><input id="feeAmount" required type="number" min="0" placeholder="পরিমাণ ৳" style="width:auto;max-width:130px"><input id="feePaid" type="number" min="0" placeholder="পরিশোধ ৳" style="width:auto;max-width:130px"><button class="btn small" type="submit">ফি যোগ করুন</button></form></div>'
+  +'<div class="card" style="max-width:none;margin-top:14px;border-color:#f0b3ae"><h3>⚠️ বিপজ্জনক কাজ</h3><div class="toolbar">'
+  +(stu.active?'<button class="btn ghost" type="button" onclick="toggleStudentActive(false)">নিষ্ক্রিয় করুন (soft)</button>':'<button class="btn" type="button" onclick="toggleStudentActive(true)">আবার সক্রিয় করুন</button>')
+  +'<button class="btn red" type="button" onclick="removeStudentPermanent()">স্থায়ীভাবে মুছে ফেলুন</button></div>'
+  +'<p style="font-size:13px;color:var(--muted)">স্থায়ী মুছে ফেললে শিক্ষার্থীর হাজিরা, নম্বর, পড়া ও ফি — সব রেকর্ড চিরতরে মুছে যাবে।</p></div></section>';
+  return h;
+}
+function saveStudentEdit(ev){
+  ev.preventDefault();var stu=studentById(UI.cwStudentId);if(!stu)return;
+  stu.name=$("seName").value.trim();stu.roll=$("seRoll").value.trim();stu.father=$("seFather").value.trim();stu.guardian_name=$("seGuardian").value.trim();stu.guardian_mobile=$("seMobile").value.trim();stu.address=$("seAddress").value.trim();
+  if(photoStore.se){stu.photo=photoStore.se;photoStore.se=null;}
+  save();route();showMsg("sdMsg","তথ্য সংরক্ষণ হয়েছে।","ok");
+}
+function toggleStudentActive(on){var stu=studentById(UI.cwStudentId);if(!stu)return;stu.active=on;save();route();}
+function removeStudentPermanent(){
+  var stu=studentById(UI.cwStudentId);if(!stu)return;
+  if(!confirm("“"+stu.name+"”-কে স্থায়ীভাবে মুছে ফেলবেন? হাজিরা, নম্বর, পড়া ও ফিসহ সব রেকর্ড মুছে যাবে। এই কাজ ফেরানো যাবে না।"))return;
+  var id=stu.id;
+  S.students=S.students.filter(function(s){return s.id!==id;});
+  S.marks=S.marks.filter(function(m){return m.studentId!==id;});
+  S.fees=S.fees.filter(function(f){return f.studentId!==id;});
+  S.progress=S.progress.filter(function(p){return p.studentId!==id;});
+  S.attendance.forEach(function(a){delete a.records[id];});
+  UI.cwStudentId=null;UI.dashTab="main";save();route();
+}
+function addFee(ev){
+  ev.preventDefault();var stu=studentById(UI.cwStudentId);if(!stu)return;
+  var amt=+($("feeAmount").value||0),paid=Math.min(amt,+($("feePaid").value||0));
+  S.fees.push({id:uid("fee"),studentId:stu.id,title:$("feeTitle").value.trim(),amount:amt,paid:paid,date:todayStr(),note:""});
+  save();route();showMsg("sdMsg","ফি রেকর্ড যোগ হয়েছে।","ok");
+}
+function editFee(id){
+  var f=S.fees.find(function(x){return x.id===id;});if(!f)return;
+  var t=prompt("ফির খাত:",f.title);if(t===null)return;
+  var a=prompt("পরিমাণ (৳):",f.amount);if(a===null)return;
+  var p=prompt("পরিশোধ (৳):",f.paid);if(p===null)return;
+  f.title=t.trim()||f.title;f.amount=Math.max(0,+a||0);f.paid=Math.max(0,Math.min(f.amount,+p||0));
+  save();route();
+}
+function delFee(id){if(!confirm("ফি রেকর্ডটি মুছে ফেলবেন?"))return;S.fees=S.fees.filter(function(x){return x.id!==id;});save();route();}
+
+/* ================= DASHBOARD SUB-PAGES ================= */
+function dashAllStudents(inst){
+  var list=S.students.filter(function(s){return s.instId===inst.id;});
+  if(UI.branchFilter&&UI.branchFilter!=="ALL")list=list.filter(function(s){var c=classById(s.classId);return c&&c.branch===UI.branchFilter;});
+  return '<div class="card" style="max-width:none"><h3>👨‍🎓 সকল শিক্ষার্থী ('+bn(list.length)+' জন)</h3>'
+  +'<div class="toolbar"><span style="font-weight:700">শাখা:</span>'+["ALL","BOYS","GIRLS","BOTH"].map(function(b){return '<button class="btn small '+(UI.branchFilter===b?"gold":"ghost")+'" type="button" onclick="UI.branchFilter=\''+b+'\';route()">'+(b==="ALL"?"সব":BRANCH_LABEL[b])+'</button>';}).join("")+'</div>'
+  +'<div class="twrap"><table><tr><th>নাম / কোড</th><th>শ্রেণি</th><th>শাখা</th><th>অভিভাবক</th><th>অবস্থা</th><th></th></tr>'
+  +(list.length?list.map(function(s){var c=classById(s.classId);return '<tr><td><b>'+esc(s.name)+'</b><br><span style="font-size:12.5px;color:var(--muted)">'+esc(s.code)+'</span></td><td>'+esc(c?c.name:"")+'</td><td>'+esc(BRANCH_LABEL[c?c.branch:""]||"")+'</td><td>'+esc(s.guardian_mobile)+'</td><td>'+(s.active?'<span class="pill">সক্রিয়</span>':'<span class="pill grey">নিষ্ক্রিয়</span>')+'</td><td><button class="btn small" type="button" onclick="openStudent(\''+s.id+'\')">বিস্তারিত</button></td></tr>';}).join(""):'<tr><td colspan="6">কোনো শিক্ষার্থী নেই।</td></tr>')+'</table></div></div>';
+}
+var TCH_EDIT=null;
+function dashTeachers(inst){
+  var list=S.teachers.filter(function(t){return t.instId===inst.id;});
+  var ed=TCH_EDIT?list.find(function(t){return t.id===TCH_EDIT;}):null;
+  var h='<div class="card" style="max-width:none"><h3>👨‍🏫 সকল শিক্ষক ('+bn(list.length)+' জন)</h3><div class="msg" id="tchMsg"></div>'
+  +'<form class="card" style="max-width:none;box-shadow:none" onsubmit="saveTeacher(event)"><h4 style="margin-bottom:8px">'+(ed?"শিক্ষক সম্পাদনা":"নতুন শিক্ষক যোগ করুন")+'</h4><div class="fgrid">'
+  +'<div><label>নাম <span class="req">*</span></label><input id="tcName" required value="'+esc(ed?ed.name:"")+'"></div>'
+  +'<div><label>পদবি</label><input id="tcDesig" value="'+esc(ed?ed.designation:"")+'" placeholder="যেমন: সহকারী শিক্ষক"></div>'
+  +'<div><label>বিষয়</label><input id="tcSubject" value="'+esc(ed?ed.subject:"")+'"></div>'
+  +'<div><label>মোবাইল</label><input id="tcMobile" value="'+esc(ed?ed.mobile:"")+'" inputmode="tel"></div>'
+  +'<div><label>ইমেইল</label><input id="tcEmail" type="email" value="'+esc(ed?ed.email:"")+'"></div>'
+  +'<div><label>ছবি (আপলোড)</label><input type="file" accept="image/*" onchange="handlePhoto(this,\'tc\',\'tcPrev\')"><img id="tcPrev" src="'+(ed&&ed.photo?ed.photo:"")+'" style="display:'+(ed&&ed.photo?"block":"none")+';width:52px;height:62px;object-fit:cover;border-radius:8px;margin-top:6px" alt=""></div>'
+  +'</div><p style="margin-top:12px"><button class="btn small" type="submit">সংরক্ষণ করুন</button>'+(ed?' <button class="btn small ghost" type="button" onclick="TCH_EDIT=null;route()">বাতিল</button>':"")+'</p><p style="font-size:13px;color:var(--muted)">ডেমোতে সর্বোচ্চ ৫ জন শিক্ষক যোগ করা যায়।</p></form>'
+  +'<div class="twrap" style="margin-top:12px"><table><tr><th>ছবি</th><th>নাম</th><th>পদবি</th><th>বিষয়</th><th>মোবাইল</th><th>পদক্ষেপ</th></tr>'
+  +(list.length?list.map(function(t){return '<tr><td>'+(t.photo?'<img src="'+t.photo+'" style="width:36px;height:44px;object-fit:cover;border-radius:6px" alt="">':"—")+'</td><td><b>'+esc(t.name)+'</b></td><td>'+esc(t.designation||"—")+'</td><td>'+esc(t.subject||"—")+'</td><td>'+esc(t.mobile||"—")+'</td><td><button class="btn small ghost" type="button" onclick="TCH_EDIT=\''+t.id+'\';route()">সম্পাদনা</button> <button class="btn small red" type="button" onclick="delTeacher(\''+t.id+'\')">মুছুন</button></td></tr>';}).join(""):'<tr><td colspan="6">কোনো শিক্ষক নেই।</td></tr>')+'</table></div></div>';
+  return h;
+}
+function saveTeacher(ev){
+  ev.preventDefault();var inst=myInst();if(!inst)return;
+  if(TCH_EDIT){
+    var t=S.teachers.find(function(x){return x.id===TCH_EDIT;});
+    if(t){t.name=$("tcName").value.trim();t.designation=$("tcDesig").value.trim();t.subject=$("tcSubject").value.trim();t.mobile=$("tcMobile").value.trim();t.email=$("tcEmail").value.trim();if(photoStore.tc)t.photo=photoStore.tc;}
+    TCH_EDIT=null;
+  }else{
+    if(limitCheck(S.teachers.filter(function(x){return x.instId===inst.id;}).length,"tchMsg"))return;
+    S.teachers.push({id:uid("tch"),instId:inst.id,name:$("tcName").value.trim(),designation:$("tcDesig").value.trim(),subject:$("tcSubject").value.trim(),mobile:$("tcMobile").value.trim(),email:$("tcEmail").value.trim(),photo:photoStore.tc||null});
+  }
+  photoStore.tc=null;save();route();
+}
+function delTeacher(id){if(!confirm("শিক্ষককে মুছে ফেলবেন?"))return;S.teachers=S.teachers.filter(function(x){return x.id!==id;});if(TCH_EDIT===id)TCH_EDIT=null;save();route();}
+function dashNotices(inst){
+  var list=S.notices.filter(function(n){return n.instId===inst.id;});
+  return '<div class="card" style="max-width:none"><h3>📢 নোটিশ ('+bn(list.length)+'টি)</h3><div class="msg" id="ntcMsg"></div>'
+  +'<form class="toolbar" onsubmit="addNotice(event)"><input id="ntTitle" required placeholder="নোটিশের শিরোনাম" style="width:auto;max-width:280px;flex:1"><input id="ntBody" required placeholder="বিস্তারিত লিখুন" style="width:auto;max-width:380px;flex:1"><button class="btn small" type="submit">নোটিশ যোগ করুন</button></form>'
+  +'<p style="font-size:13px;color:var(--muted)">ডেমোতে সর্বোচ্চ ৫টি নোটিশ রাখা যায়। নোটিশ অভিভাবক প্যানেল ও ভর্তি পেজে দেখা যায়।</p>'
+  +(list.length?list.map(function(n){return '<div style="border-top:1px dashed var(--line);padding:10px 0"><b>'+esc(n.title)+'</b> <span style="color:var(--muted);font-size:12.5px">('+esc(n.date)+')</span><br><span style="font-size:14px">'+esc(n.body)+'</span> <button class="btn small red" type="button" onclick="delNotice(\''+n.id+'\')">মুছুন</button></div>';}).join(""):'<p class="loading">কোনো নোটিশ নেই।</p>')+'</div>';
+}
+function addNotice(ev){
+  ev.preventDefault();var inst=myInst();if(!inst)return;
+  if(limitCheck(S.notices.filter(function(n){return n.instId===inst.id;}).length,"ntcMsg"))return;
+  S.notices.push({id:uid("ntc"),instId:inst.id,title:$("ntTitle").value.trim(),body:$("ntBody").value.trim(),date:todayStr()});
+  save();route();
+}
+function delNotice(id){S.notices=S.notices.filter(function(x){return x.id!==id;});save();route();}
+function dashAdmApps(inst){
+  var list=S.admApps.filter(function(a){return a.instId===inst.id;});
+  var stBn={PENDING:"অপেক্ষমাণ",ACCEPTED:"গৃহীত",REJECTED:"বাতিল",ENROLLED:"ভর্তি সম্পন্ন"};
+  return '<div class="card" style="max-width:none"><h3>📥 ভর্তি আবেদনসমূহ ('+bn(list.length)+'টি)</h3><div class="msg" id="aaMsg"></div>'
+  +'<div class="twrap"><table><tr><th>শিক্ষার্থী</th><th>Tracking ID</th><th>শ্রেণি / শাখা</th><th>অভিভাবক</th><th>অবস্থা</th><th>পদক্ষেপ</th></tr>'
+  +(list.length?list.map(function(a){
+    var acts="";
+    if(a.status==="PENDING")acts='<button class="btn small" type="button" onclick="admAppAction(\''+a.id+'\',\'ACCEPTED\')">গ্রহণ</button> <button class="btn small red" type="button" onclick="admAppAction(\''+a.id+'\',\'REJECTED\')">বাতিল</button>';
+    else if(a.status==="ACCEPTED")acts='<button class="btn small gold" type="button" onclick="admEnroll(\''+a.id+'\')">ভর্তি সম্পন্ন করুন</button>';
+    return '<tr><td><b>'+esc(a.student_name)+'</b></td><td>'+esc(a.tracking_id)+'</td><td>'+esc(a.class_name||"")+'<br><span style="font-size:12.5px">'+esc(BRANCH_LABEL[a.branch]||"")+'</span></td><td>'+esc(a.guardian_name||"")+'<br><span style="font-size:12.5px">'+esc(a.guardian_mobile)+'</span></td><td><span class="pill '+(a.status==="REJECTED"?"red":(a.status==="PENDING"?"gold":""))+'">'+stBn[a.status]+'</span></td><td><div class="toolbar" style="margin:0">'+acts+' <button class="btn small ghost" type="button" onclick="showAdmitCard(\''+a.id+'\')">এডমিট কার্ড</button></div></td></tr>';
+  }).join(""):'<tr><td colspan="6">কোনো ভর্তি আবেদন নেই।</td></tr>')+'</table></div></div>';
+}
+function admAppAction(id,st){var a=S.admApps.find(function(x){return x.id===id;});if(!a)return;a.status=st;save();route();}
+function admEnroll(id){
+  var a=S.admApps.find(function(x){return x.id===id;});if(!a)return;
+  var cls=classById(a.classId);
+  if(cls&&studentsOfClass(cls.id).length>=LIMIT){showMsg("aaMsg",limitMsgHTML(),"demo-limit");return;}
+  var n=nextSeq("stu");var code="DM-2026-"+String(n).padStart(3,"0");
+  while(S.students.some(function(s){return s.code===code;})){n=nextSeq("stu");code="DM-2026-"+String(n).padStart(3,"0");}
+  S.students.push({id:uid("stu"),instId:a.instId,classId:a.classId,code:code,name:a.student_name,roll:"",father:a.father_name||"",guardian_name:a.guardian_name,guardian_mobile:a.guardian_mobile,address:a.address||"",photo:a.photo||null,active:true,admAppId:a.id});
+  a.status="ENROLLED";save();route();showMsg("aaMsg","ভর্তি সম্পন্ন হয়েছে। নতুন স্টুডেন্ট কোড: "+code,"ok");
+}
+function dashGdMsgs(inst){
+  var list=S.gdMessages.filter(function(m){return m.instId===inst.id;}).slice().reverse();
+  var stBn={NEW:"নতুন",READ:"পড়া হয়েছে",RESOLVED:"সমাধান হয়েছে"};
+  return '<div class="card" style="max-width:none"><h3>✉️ অভিভাবকের বার্তা ('+bn(list.length)+'টি)</h3>'
+  +(list.length?list.map(function(m){
+    return '<div style="border-top:1px dashed var(--line);padding:10px 0"><b>'+esc(m.studentName)+'</b> <span style="font-size:12.5px;color:var(--muted)">'+esc(m.mobile)+' • '+esc(m.created)+'</span> <span class="pill '+(m.status==="NEW"?"gold":"")+'">'+stBn[m.status]+'</span><br><span style="font-size:14.5px">'+esc(m.message)+'</span><div class="toolbar" style="margin:6px 0 0">'+(m.status==="NEW"?'<button class="btn small ghost" type="button" onclick="gdMsgStatus(\''+m.id+'\',\'READ\')">পড়া হয়েছে করুন</button>':"")+(m.status!=="RESOLVED"?'<button class="btn small" type="button" onclick="gdMsgStatus(\''+m.id+'\',\'RESOLVED\')">সমাধান হয়েছে</button>':"")+'</div></div>';
+  }).join(""):'<p class="loading">কোনো বার্তা নেই।</p>')+'</div>';
+}
+function gdMsgStatus(id,st){var m=S.gdMessages.find(function(x){return x.id===id;});if(m){m.status=st;save();route();}}
+function idCardHTML(inst,stu){
+  var cls=classById(stu.classId);
+  return '<div class="idc-card"><div class="idc-frame"></div><span class="idc-corner tl"></span><span class="idc-corner tr"></span><span class="idc-corner bl"></span><span class="idc-corner br"></span><div class="idc-in">'
+  +'<div class="idc-crest">'+instLogoHTML(inst,"idc-logo")+'</div>'
+  +'<div class="idc-iname">'+esc(inst.name_bn)+'</div><div class="idc-ename">'+esc(inst.name_en||"")+'</div>'
+  +'<div class="idc-ribbon">শিক্ষার্থী আইডি কার্ড</div>'
+  +(stu.photo?'<img class="idc-photo" src="'+stu.photo+'" alt="">':'<div class="idc-photo ph"><span>ছবি নেই</span></div>')
+  +'<div class="idc-sname">'+esc(stu.name)+'</div><div class="idc-div"><span></span><i></i><span></span></div>'
+  +'<div class="idc-rows">'
+  +'<div class="idc-row"><span class="k">স্টুডেন্ট কোড</span><span class="v">'+esc(stu.code)+'</span></div>'
+  +'<div class="idc-row"><span class="k">শ্রেণি</span><span class="v">'+esc(cls?cls.name:"")+'</span></div>'
+  +'<div class="idc-row"><span class="k">শাখা</span><span class="v">'+esc(BRANCH_LABEL[cls?cls.branch:""]||"")+'</span></div>'
+  +'<div class="idc-row"><span class="k">রোল</span><span class="v">'+esc(stu.roll||"—")+'</span></div>'
+  +'<div class="idc-row"><span class="k">অভিভাবকের মোবাইল</span><span class="v">'+esc(stu.guardian_mobile)+'</span></div>'
+  +'</div>'
+  +'<div class="idc-signrow"><div class="idc-sign"><div class="sigline">প্রতিষ্ঠান প্রধানের স্বাক্ষর</div></div><div class="idc-seal">OA</div></div>'
+  +'<div class="idc-foot">Powered by ONLINE ADMISSION</div>'
+  +'</div></div>';
+}
+function dashIdCards(inst){
+  var yr=currentYear(inst.id);
+  var classes=classesOf(inst.id,yr?yr.id:null);
+  return '<div class="card" style="max-width:none"><h3>🪪 আইডি কার্ড (শ্রেণিভিত্তিক)</h3><p style="font-size:14px;color:var(--muted)">শ্রেণি বেছে সব শিক্ষার্থীর আইডি কার্ড একসাথে প্রিন্ট করুন (Classic Crest ডিজাইন)।</p>'
+  +'<div class="toolbar">'+classes.map(function(c){return '<button class="btn small" type="button" onclick="printIdCards(\''+c.id+'\')">'+esc(c.name)+' — আইডি কার্ড প্রিন্ট</button>';}).join("")+'</div>'
+  +(UI.idcPreview?'<div class="idc-grid">'+UI.idcPreview+'</div>':"")+'</div>';
+}
+function printIdCards(classId){
+  var inst=myInst();if(!inst)return;
+  var list=activeStudentsOfClass(classId);
+  if(!list.length){alert("এই শ্রেণিতে কোনো সক্রিয় শিক্ষার্থী নেই।");return;}
+  printDoc('<div class="idc-grid">'+list.map(function(s){return idCardHTML(inst,s);}).join("")+'</div>');
+}
+
+/* ================= INIT ================= */
+load();
+route();
+</script>
+</body>
+</html>
