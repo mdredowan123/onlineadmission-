@@ -904,6 +904,23 @@ table.ms-scale-mini-t{font-size:8.5px;width:100%}
         <div class="msg" id="membersMsg"></div>
       </div>
 
+      <div class="card" id="noticesCard" style="display:none;margin-bottom:14px">
+        <h3 style="margin-bottom:8px">📢 নোটিশ ব্যবস্থাপনা</h3>
+        <p style="color:var(--muted);font-size:13.5px;margin:0 0 10px">এখানে দেওয়া নোটিশ প্রতিষ্ঠানের ভর্তি পেজে ও অভিভাবক প্যানেলে সবাই দেখতে পাবেন।</p>
+        <div id="noticesList"><p class="loading">লোড হচ্ছে…</p></div>
+        <h4 style="margin:16px 0 6px">নতুন নোটিশ যোগ করুন</h4>
+        <div style="display:flex;flex-direction:column;gap:8px;max-width:560px">
+          <input id="ntcTitle" type="text" placeholder="নোটিশের শিরোনাম (আবশ্যক)">
+          <textarea id="ntcBody" rows="3" placeholder="নোটিশের বিবরণ (ঐচ্ছিক)"></textarea>
+          <div class="toolbar" style="margin-top:0">
+            <label style="margin:0">তারিখ:</label>
+            <input id="ntcDate" type="date" style="width:auto">
+            <button class="btn" type="button" id="ntcAddBtn">নোটিশ যোগ করুন</button>
+          </div>
+        </div>
+        <div class="msg" id="noticesMsg"></div>
+      </div>
+
       <div class="card" style="margin-bottom:14px">
         <h3 style="margin-bottom:8px">শাখা বেছে নিন</h3>
         <div class="branchbtns">
@@ -2412,13 +2429,13 @@ function fillInstEditForm(inst, mm){
 }
 /* ===== সদস্য ও লগইন অ্যাক্সেস (Part 31; শুধু Owner/Admin) ===== */
 const ROLE_BN = { OWNER: "মালিক (Owner)", ADMIN: "প্রশাসক (Admin)", PRINCIPAL: "প্রতিষ্ঠান প্রধান", ADMISSION_OFFICER: "ভর্তি কর্মকর্তা", TEACHER: "শিক্ষক", EXAM_CONTROLLER: "পরীক্ষা নিয়ন্ত্রক", DATA_OPERATOR: "ডাটা অপারেটর", STAFF: "স্টাফ" };
-let membersLoadedFor = null, membersCache = [];
+let membersLoadedFor = null, membersCache = [], editingMemberId = null;
 function fillMembersCard(inst, mm){
   const card = $("#membersCard"); if(!card) return;
   const can = !!(mm && (mm.role === "OWNER" || mm.role === "ADMIN"));
   card.style.display = can ? "block" : "none";
   if(!can) return;
-  if(membersLoadedFor !== inst.id){ membersLoadedFor = inst.id; hideMsg("membersMsg"); loadMembersList(); }
+  if(membersLoadedFor !== inst.id){ membersLoadedFor = inst.id; editingMemberId = null; hideMsg("membersMsg"); loadMembersList(); }
 }
 async function loadMembersList(){
   const inst = activeInstitution; if(!inst) return;
@@ -2427,16 +2444,75 @@ async function loadMembersList(){
   const r = await sb.rpc("list_institution_members", { p_institution_id: inst.id });
   if(r.error){ membersCache = []; wrap.innerHTML = '<p style="color:var(--muted);font-size:13.5px">সদস্য তালিকা লোড করা যায়নি — সার্ভার আপডেট (Part 31) বাকি থাকতে পারে।</p>'; return; }
   membersCache = r.data || [];
+  renderMembersList();
+}
+const MEM_EDIT_ROLES = [["TEACHER", "শিক্ষক"], ["ADMIN", "প্রশাসক (অ্যাডমিন)"], ["PRINCIPAL", "প্রতিষ্ঠান প্রধান"], ["ADMISSION_OFFICER", "ভর্তি কর্মকর্তা"], ["EXAM_CONTROLLER", "পরীক্ষা নিয়ন্ত্রক"], ["DATA_OPERATOR", "ডাটা অপারেটর"]];
+function renderMembersList(){
+  const inst = activeInstitution; if(!inst) return;
+  const wrap = $("#membersList"); if(!wrap) return;
   if(!membersCache.length){ wrap.innerHTML = '<p style="color:var(--muted);font-size:13.5px">এখনো কোনো সদস্য নেই।</p>'; return; }
+  const myMm = myMemberships.find(x => x.institution_id === inst.id);
+  const viewerIsOwner = !!(myMm && myMm.role === "OWNER");
   wrap.innerHTML = '<div class="twrap"><table><thead><tr><th>নাম</th><th>ইমেইল</th><th>ভূমিকা</th><th>অবস্থা</th><th>পদক্ষেপ</th></tr></thead><tbody>' +
     membersCache.map(mrow => {
       const isOwner = mrow.role === "OWNER";
-      const isSelf = currentUser && mrow.user_id === currentUser.id;
-      const btn = (isOwner || isSelf) ? '<span style="color:var(--muted);font-size:12.5px">—</span>'
-        : '<button class="btn small red" type="button" data-mem-remove="' + mrow.membership_id + '">সরান</button>';
-      return "<tr><td>" + esc(mrow.full_name || "—") + (isSelf ? ' <span class="tag">আপনি</span>' : "") + "</td><td>" + esc(mrow.email || "—") + "</td><td>" + esc(ROLE_BN[mrow.role] || mrow.role) + "</td><td>" + (mrow.is_active ? "সক্রিয়" : "নিষ্ক্রিয়") + "</td><td>" + btn + "</td></tr>";
+      const isSelf = !!(currentUser && mrow.user_id === currentUser.id);
+      const canEdit = !isSelf && (!isOwner || viewerIsOwner);
+      const nameCell = esc(mrow.full_name || "—") + (isSelf ? ' <span class="tag">আপনি</span>' : "");
+      const mailCell = esc(mrow.email || "—");
+      if(editingMemberId === mrow.membership_id && canEdit){
+        let opts = MEM_EDIT_ROLES.slice();
+        if(!opts.some(o => o[0] === mrow.role)) opts = [[mrow.role, ROLE_BN[mrow.role] || mrow.role]].concat(opts);
+        const roleSel = '<select id="memRole-' + mrow.membership_id + '" style="width:auto;max-width:160px">' +
+          opts.map(o => '<option value="' + o[0] + '"' + (o[0] === mrow.role ? " selected" : "") + ">" + o[1] + "</option>").join("") + "</select>";
+        const actSel = '<select id="memActive-' + mrow.membership_id + '" style="width:auto">' +
+          '<option value="1"' + (mrow.is_active ? " selected" : "") + ">সক্রিয়</option>" +
+          '<option value="0"' + (!mrow.is_active ? " selected" : "") + ">নিষ্ক্রিয়</option></select>";
+        const acts = '<button class="btn small" type="button" data-mem-save="' + mrow.membership_id + '">সংরক্ষণ</button> ' +
+          '<button class="btn small ghost" type="button" data-mem-cancel="1">বাতিল</button>';
+        return "<tr><td>" + nameCell + "</td><td>" + mailCell + "</td><td>" + roleSel + "</td><td>" + actSel + "</td><td style=\"white-space:nowrap\">" + acts + "</td></tr>";
+      }
+      let acts;
+      if(isSelf){
+        acts = '<button class="btn small" type="button" disabled>সম্পাদনা</button> <span style="color:var(--muted);font-size:12.5px">নিজের সারি বদলানো যাবে না</span>';
+      } else if(isOwner && !viewerIsOwner){
+        acts = '<span style="color:var(--muted);font-size:12.5px">শুধু মালিক বদলাতে পারবেন</span>';
+      } else {
+        acts = '<button class="btn small" type="button" data-mem-edit="' + mrow.membership_id + '">সম্পাদনা</button>';
+        /* আগের নিয়মই: Owner সারিতে "সরান" বোতাম থাকে না */
+        if(!isOwner) acts += ' <button class="btn small red" type="button" data-mem-remove="' + mrow.membership_id + '">সরান</button>';
+      }
+      return "<tr><td>" + nameCell + "</td><td>" + mailCell + "</td><td>" + esc(ROLE_BN[mrow.role] || mrow.role) + "</td><td>" + (mrow.is_active ? "সক্রিয়" : "নিষ্ক্রিয়") + "</td><td style=\"white-space:nowrap\">" + acts + "</td></tr>";
     }).join("") + "</tbody></table></div>";
   $$("#membersList button[data-mem-remove]").forEach(b => b.addEventListener("click", () => removeMember(b.getAttribute("data-mem-remove"))));
+  $$("#membersList button[data-mem-edit]").forEach(b => b.addEventListener("click", () => { editingMemberId = b.getAttribute("data-mem-edit"); hideMsg("membersMsg"); renderMembersList(); }));
+  $$("#membersList button[data-mem-cancel]").forEach(b => b.addEventListener("click", () => { editingMemberId = null; renderMembersList(); }));
+  $$("#membersList button[data-mem-save]").forEach(b => b.addEventListener("click", () => saveMemberEdit(b.getAttribute("data-mem-save"))));
+}
+async function saveMemberEdit(membershipId){
+  const inst = activeInstitution; if(!inst) return;
+  const target = membersCache.find(x => x.membership_id === membershipId);
+  if(!target) return;
+  const roleSel = document.getElementById("memRole-" + membershipId);
+  const actSel = document.getElementById("memActive-" + membershipId);
+  if(!roleSel || !actSel) return;
+  const newRole = roleSel.value;
+  const newActive = actSel.value === "1";
+  /* সুরক্ষা — Part 31-এর সার্ভার নিয়মের প্রতিচ্ছবি */
+  if(currentUser && target.user_id === currentUser.id){ showMsg("membersMsg", "err", "নিজের ভূমিকা বা অবস্থা বদলানো যাবে না।"); return; }
+  const myMm = myMemberships.find(x => x.institution_id === inst.id);
+  const viewerIsOwner = !!(myMm && myMm.role === "OWNER");
+  if((target.role === "OWNER" || newRole === "OWNER") && !viewerIsOwner){ showMsg("membersMsg", "err", "মালিকের সদস্যপদ শুধু মালিক নিজে বদলাতে পারবেন।"); return; }
+  if(target.role === "OWNER" && target.is_active && (newRole !== "OWNER" || !newActive)){
+    const owners = membersCache.filter(x => x.role === "OWNER" && x.is_active).length;
+    if(owners <= 1){ showMsg("membersMsg", "err", "শেষ সক্রিয় মালিকের ভূমিকা বদলানো বা তাঁকে নিষ্ক্রিয় করা যাবে না।"); return; }
+  }
+  if(newRole === target.role && newActive === !!target.is_active){ editingMemberId = null; renderMembersList(); return; }
+  const r = await sb.from("memberships").update({ role: newRole, is_active: newActive }).eq("id", membershipId).eq("institution_id", inst.id).select("id");
+  if(r.error || !r.data || !r.data.length){ showMsg("membersMsg", "err", "বদলানো যায়নি — অনুমতি নেই বা সার্ভার আপডেট (Part 31) বাকি থাকতে পারে।" + (r.error ? " (" + friendlyError(r.error) + ")" : "")); return; }
+  editingMemberId = null;
+  showMsg("membersMsg", "ok", newActive ? "সদস্যের ভূমিকা/অবস্থা হালনাগাদ হয়েছে।" : "সদস্য নিষ্ক্রিয় করা হয়েছে — তিনি এখন আর এই প্রতিষ্ঠানে ঢুকতে পারবেন না।");
+  loadMembersList();
 }
 async function removeMember(membershipId){
   const target = membersCache.find(x => x.membership_id === membershipId);
@@ -2468,6 +2544,101 @@ $("#memAddBtn").addEventListener("click", async () => {
     else if(r.data === "already_member"){ showMsg("membersMsg", "err", "ইনি ইতিমধ্যে এই প্রতিষ্ঠানের সদস্য"); }
     else { showMsg("membersMsg", "err", "যুক্ত করা যায়নি — আবার চেষ্টা করুন।"); }
   } finally { btn.disabled = false; btn.textContent = "যুক্ত করুন"; }
+});
+/* ===== নোটিশ ব্যবস্থাপনা (Part 9 টেবিল; লেখার অনুমতি Part 32 ছকে Owner/Admin/Principal) =====
+   এখান থেকে যোগ/বদল/মোছা নোটিশ ভর্তি পেজ ও অভিভাবক প্যানেলে
+   list_institution_notices RPC দিয়েই দেখা যাবে — আলাদা কিছু লাগে না। */
+let noticesLoadedFor = null, noticesCache = [], editingNoticeId = null;
+function ntcToday(){ const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function fillNoticesCard(inst){
+  const card = $("#noticesCard"); if(!card) return;
+  const can = cap("notices");
+  card.style.display = can ? "block" : "none";
+  if(!can) return;
+  if(noticesLoadedFor !== inst.id){
+    noticesLoadedFor = inst.id; editingNoticeId = null; hideMsg("noticesMsg");
+    const dt = $("#ntcDate"); if(dt && !dt.value) dt.value = ntcToday();
+    loadNoticesList();
+  }
+}
+async function loadNoticesList(){
+  const inst = activeInstitution; if(!inst) return;
+  const wrap = $("#noticesList"); if(!wrap) return;
+  wrap.innerHTML = '<p class="loading">লোড হচ্ছে…</p>';
+  const r = await sb.from("notices").select("*").eq("institution_id", inst.id).order("notice_date", { ascending: false }).order("created_at", { ascending: false });
+  if(r.error){ noticesCache = []; wrap.innerHTML = '<p style="color:var(--muted);font-size:13.5px">নোটিশ তালিকা লোড করা যায়নি। (' + esc(friendlyError(r.error)) + ")</p>"; return; }
+  noticesCache = r.data || [];
+  renderNoticesList();
+}
+function renderNoticesList(){
+  const wrap = $("#noticesList"); if(!wrap) return;
+  if(!noticesCache.length){ wrap.innerHTML = '<p style="color:var(--muted);font-size:13.5px">এখনো কোনো নোটিশ নেই।</p>'; return; }
+  wrap.innerHTML = noticesCache.map(n => {
+    if(editingNoticeId === n.id){
+      return '<div style="border-bottom:1px dashed var(--line);padding:9px 0">'
+        + '<div style="display:flex;flex-direction:column;gap:8px;max-width:560px">'
+        + '<input id="ntcETitle-' + n.id + '" type="text" value="' + esc(n.title || "") + '" placeholder="শিরোনাম (আবশ্যক)">'
+        + '<textarea id="ntcEBody-' + n.id + '" rows="3" placeholder="বিবরণ (ঐচ্ছিক)">' + esc(n.body || "") + "</textarea>"
+        + '<div class="toolbar" style="margin-top:0"><label style="margin:0">তারিখ:</label>'
+        + '<input id="ntcEDate-' + n.id + '" type="date" style="width:auto" value="' + esc(n.notice_date || "") + '">'
+        + '<button class="btn small" type="button" data-ntc-save="' + n.id + '">সংরক্ষণ</button> '
+        + '<button class="btn small ghost" type="button" data-ntc-cancel="1">বাতিল</button>'
+        + "</div></div></div>";
+    }
+    const dateTxt = n.notice_date ? new Date(n.notice_date).toLocaleDateString("bn-BD") : "";
+    return '<div style="border-bottom:1px dashed var(--line);padding:9px 0">'
+      + "<b>" + esc(n.title || "") + '</b> <span style="color:var(--muted);font-size:12.5px">' + esc(dateTxt) + "</span>"
+      + (n.body ? '<p style="font-size:14px;margin-top:2px">' + esc(n.body) + "</p>" : "")
+      + '<p style="margin-top:6px"><button class="btn small" type="button" data-ntc-edit="' + n.id + '">সম্পাদনা</button> '
+      + '<button class="btn small red" type="button" data-ntc-remove="' + n.id + '">সরান</button></p></div>';
+  }).join("");
+  $$("#noticesList button[data-ntc-edit]").forEach(b => b.addEventListener("click", () => { editingNoticeId = b.getAttribute("data-ntc-edit"); hideMsg("noticesMsg"); renderNoticesList(); }));
+  $$("#noticesList button[data-ntc-cancel]").forEach(b => b.addEventListener("click", () => { editingNoticeId = null; renderNoticesList(); }));
+  $$("#noticesList button[data-ntc-save]").forEach(b => b.addEventListener("click", () => saveNoticeEdit(b.getAttribute("data-ntc-save"))));
+  $$("#noticesList button[data-ntc-remove]").forEach(b => b.addEventListener("click", () => removeNotice(b.getAttribute("data-ntc-remove"))));
+}
+async function saveNoticeEdit(noticeId){
+  const inst = activeInstitution; if(!inst) return;
+  const tEl = document.getElementById("ntcETitle-" + noticeId);
+  const bEl = document.getElementById("ntcEBody-" + noticeId);
+  const dEl = document.getElementById("ntcEDate-" + noticeId);
+  if(!tEl || !dEl) return;
+  const title = (tEl.value || "").trim();
+  if(!title){ showMsg("noticesMsg", "err", "শিরোনাম লিখুন।"); return; }
+  const body = bEl ? (bEl.value || "").trim() : "";
+  const ndate = dEl.value || ntcToday();
+  const r = await sb.from("notices").update({ title: title, body: body || null, notice_date: ndate }).eq("id", noticeId).eq("institution_id", inst.id).select("id");
+  if(r.error || !r.data || !r.data.length){ showMsg("noticesMsg", "err", "বদলানো যায়নি — অনুমতি নেই বা সার্ভার সমস্যা।" + (r.error ? " (" + friendlyError(r.error) + ")" : "")); return; }
+  editingNoticeId = null;
+  showMsg("noticesMsg", "ok", "নোটিশ হালনাগাদ হয়েছে।");
+  loadNoticesList();
+}
+async function removeNotice(noticeId){
+  const inst = activeInstitution; if(!inst) return;
+  const target = noticesCache.find(x => x.id === noticeId);
+  if(!target) return;
+  if(!confirm("“" + (target.title || "") + "” নোটিশটি মুছে দেবেন?")) return;
+  const r = await sb.from("notices").delete().eq("id", noticeId).eq("institution_id", inst.id).select("id");
+  if(r.error || !r.data || !r.data.length){ showMsg("noticesMsg", "err", "মোছা যায়নি — অনুমতি নেই বা সার্ভার সমস্যা।" + (r.error ? " (" + friendlyError(r.error) + ")" : "")); return; }
+  if(editingNoticeId === noticeId) editingNoticeId = null;
+  showMsg("noticesMsg", "ok", "নোটিশ মোছা হয়েছে।");
+  loadNoticesList();
+}
+$("#ntcAddBtn").addEventListener("click", async () => {
+  const inst = activeInstitution; if(!inst) return;
+  if(!cap("notices")){ showMsg("noticesMsg", "err", "আপনার ভূমিকায় নোটিশ দেওয়ার অনুমতি নেই।"); return; }
+  const title = ($("#ntcTitle").value || "").trim();
+  if(!title){ showMsg("noticesMsg", "err", "শিরোনাম লিখুন।"); return; }
+  const body = ($("#ntcBody").value || "").trim();
+  const ndate = $("#ntcDate").value || ntcToday();
+  const btn = $("#ntcAddBtn"); btn.disabled = true; btn.textContent = "যোগ হচ্ছে…";
+  try{
+    const r = await sb.from("notices").insert({ institution_id: inst.id, title: title, body: body || null, notice_date: ndate }).select("id");
+    if(r.error || !r.data || !r.data.length){ showMsg("noticesMsg", "err", "যোগ করা যায়নি — অনুমতি নেই বা সার্ভার সমস্যা।" + (r.error ? " (" + friendlyError(r.error) + ")" : "")); return; }
+    $("#ntcTitle").value = ""; $("#ntcBody").value = ""; $("#ntcDate").value = ntcToday();
+    showMsg("noticesMsg", "ok", "নোটিশ যোগ হয়েছে — ভর্তি পেজ ও অভিভাবক প্যানেলে এখন দেখা যাবে।");
+    loadNoticesList();
+  } finally { btn.disabled = false; btn.textContent = "নোটিশ যোগ করুন"; }
 });
 async function renderDashboard(){
   const inst = activeInstitution; if(!inst) return;
@@ -2511,6 +2682,8 @@ async function renderDashboard(){
   fillInstEditForm(inst, mm);
   /* সদস্য ও লগইন অ্যাক্সেস (শুধু Owner/Admin) */
   fillMembersCard(inst, mm);
+  /* নোটিশ ব্যবস্থাপনা (Owner/Admin/Principal) */
+  fillNoticesCard(inst);
   $("#admitInstName").textContent = inst.name_bn;
   $("#admitInstAddr").textContent = [inst.address, inst.upazila, inst.district].filter(Boolean).join(", ");
   $("#admitBrandInst").textContent = inst.name_bn;
