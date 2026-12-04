@@ -464,6 +464,18 @@ table.ms-scale-mini-t{font-size:8.5px;width:100%}
 #classWorkspace.capx-exams #cwExamNewBtn,#classWorkspace.capx-exams #cwExamRenameBtn,#classWorkspace.capx-exams #cwExamPublishBtn,#classWorkspace.capx-exams #cwExamFormWrap{display:none!important}
 #classWorkspace.capx-subjects #cwSubjAddBar{display:none!important}
 #classWorkspace.capx-results #cwTabResultBtn,#classWorkspace.capx-results #cwTabResult{display:none!important}
+.notice-board{background:linear-gradient(135deg,#fffbe8,#fdf3d0);border:1.5px solid var(--gold);border-left:6px solid var(--gold);border-radius:var(--radius);padding:14px 18px;margin-bottom:14px;box-shadow:0 4px 14px rgba(201,162,39,.18)}
+.notice-board h3{margin:0 0 8px;color:var(--green-dark);font-size:17px}
+.notice-board .nb-item{padding:8px 0;border-top:1px dashed rgba(160,130,30,.35)}
+.notice-board .nb-item:first-of-type{border-top:none;padding-top:2px}
+.notice-board .nb-latest{background:rgba(255,255,255,.65);border:1px solid rgba(201,162,39,.55);border-radius:10px;padding:10px 12px;margin-bottom:6px}
+.notice-board .nb-date{color:#8a6d1a;font-size:12.5px;font-weight:600}
+.notice-board .nb-title{font-weight:700;font-size:15.5px}
+.notice-board .nb-body{font-size:14px;margin-top:2px;white-space:pre-wrap}
+.notif-item{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:8px;cursor:pointer;font:inherit}
+.notif-item:hover{border-color:var(--gold);background:#fffdf2}
+.notif-item .ni-meta{font-size:12.5px;color:var(--muted);margin-top:2px}
+.notif-badge{background:var(--red);color:#fff;border-radius:999px;padding:1px 8px;font-size:12.5px;font-weight:700;margin-left:4px}
 </style>
 </head>
 <body>
@@ -837,6 +849,10 @@ table.ms-scale-mini-t{font-size:8.5px;width:100%}
           <div id="dashInstMeta" class="inst-banner-meta"></div>
         </div>
       </div>
+      <div id="dashNoticeBoard" class="notice-board" style="display:none">
+        <h3>📢 প্রতিষ্ঠানের নোটিশ</h3>
+        <div id="dashNoticeBoardList"></div>
+      </div>
       <div class="card" id="dashCertStrip" style="display:none;margin-bottom:14px;border-left:5px solid var(--gold);align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
         <div style="font-size:15.5px">স্বীকৃতি নম্বর: <b id="dashCertNo" style="color:var(--green-dark)">—</b>
           <div style="font-size:13px;color:var(--muted);margin-top:2px">এই প্ল্যাটফর্ম থেকে প্রাপ্ত আপনার প্রতিষ্ঠানের স্বীকৃতি পত্র — যেকোনো সময় এখান থেকে ডাউনলোড করতে পারবেন।</div>
@@ -970,6 +986,7 @@ table.ms-scale-mini-t{font-size:8.5px;width:100%}
       </div>
 
       <div class="toolbar" style="margin-top:0">
+        <button class="btn gold" type="button" id="dashNotifBtn" style="display:none">🔔 নোটিফিকেশন <span class="notif-badge" id="dashNotifBadge" style="display:none"></span></button>
         <button class="btn" type="button" id="dashAllStudentsBtn">সকল শিক্ষার্থী</button>
         <button class="btn" type="button" id="dashTeachersBtn">সকল শিক্ষক</button>
         <button class="btn" type="button" id="dashGdMsgBtn">অভিভাবকের বার্তা <span class="tag gold" id="dashGdMsgCount" style="display:none"></span></button>
@@ -979,6 +996,11 @@ table.ms-scale-mini-t{font-size:8.5px;width:100%}
         </span>
       </div>
       <div class="msg" id="dashToolsMsg"></div>
+
+      <div class="card" id="dashNotifPanel" style="display:none;margin-bottom:14px">
+        <h3 style="margin-bottom:8px">🔔 নোটিফিকেশন</h3>
+        <div id="dashNotifList"><p class="loading">লোড হচ্ছে…</p></div>
+      </div>
 
       <div class="card" style="margin-bottom:14px">
         <h3>আমার ভর্তি লিংক</h3>
@@ -2640,6 +2662,107 @@ $("#ntcAddBtn").addEventListener("click", async () => {
     loadNoticesList();
   } finally { btn.disabled = false; btn.textContent = "নোটিশ যোগ করুন"; }
 });
+/* ===== হাইলাইট নোটিশ বোর্ড — ড্যাশবোর্ডের একদম উপরে, সব সদস্যের জন্য =====
+   ব্যবস্থাপনা কার্ড শুধু Owner/Admin/Principal-এর; এই বোর্ড শুধু
+   দেখার — শিক্ষকসহ সব সদস্যই প্রতিষ্ঠানের সক্রিয় নোটিশ দেখবেন। */
+async function fillNoticeBoard(inst){
+  const board = $("#dashNoticeBoard"), list = $("#dashNoticeBoardList");
+  if(!board || !list) return;
+  const r = await sb.from("notices").select("*").eq("institution_id", inst.id).eq("is_active", true)
+    .order("notice_date", { ascending: false }).order("created_at", { ascending: false }).limit(5);
+  if(r.error || !r.data || !r.data.length){ board.style.display = "none"; list.innerHTML = ""; return; }
+  list.innerHTML = r.data.map((n, i) => {
+    const dateTxt = n.notice_date ? new Date(n.notice_date).toLocaleDateString("bn-BD") : "";
+    const inner = '<div class="nb-title">' + esc(n.title || "") + (dateTxt ? ' <span class="nb-date">' + esc(dateTxt) + "</span>" : "") + "</div>"
+      + (n.body ? '<div class="nb-body">' + esc(n.body) + "</div>" : "");
+    return '<div class="nb-item' + (i === 0 ? " nb-latest" : "") + '">' + inner + "</div>";
+  }).join("");
+  board.style.display = "block";
+}
+/* ===== নোটিফিকেশন বার — নতুন আবেদন + অভিভাবকের নতুন বার্তা =====
+   আবেদন: status = 'SUBMITTED' (এখনো গৃহীত/বাতিল/ভর্তি হয়নি)।
+   অভিভাবক বার্তা: Part 15-এর status ছকই পুনর্ব্যবহার — 'NEW' মানেই
+   অদেখা; ইনবক্সে পঠিত/সমাধান করলেই এখান থেকে সরে যাবে, আলাদা
+   কোনো পতাকা-ব্যবস্থা নয়। ভূমিকা: আবেদন cap("students") ছকে
+   (Owner/Admin/Admission Officer/Data Operator), বার্তা cap("guardian")
+   ছকে (Owner/Admin/Principal) — দুটোর একটাও না পারলে ঘণ্টাই লুকানো। */
+let notifApps = [], notifAppsTotal = 0, notifGd = [], notifGdTotal = 0, notifGdStudents = {}, notifPanelOpen = false;
+async function loadDashNotifications(){
+  const inst = activeInstitution; if(!inst) return;
+  const btn = $("#dashNotifBtn"), badge = $("#dashNotifBadge");
+  const canA = cap("students"), canG = cap("guardian");
+  if(!canA && !canG){
+    if(btn) btn.style.display = "none";
+    const p = $("#dashNotifPanel"); if(p) p.style.display = "none";
+    notifPanelOpen = false;
+    return;
+  }
+  if(btn) btn.style.display = "";
+  notifApps = []; notifAppsTotal = 0; notifGd = []; notifGdTotal = 0; notifGdStudents = {};
+  if(canA){
+    const r = await sb.from("admission_applications").select("id,tracking_id,applicant_name_bn,form_data,created_at", { count: "exact" })
+      .eq("institution_id", inst.id).eq("status", "SUBMITTED").order("created_at", { ascending: false }).limit(8);
+    if(!r.error){ notifApps = r.data || []; notifAppsTotal = (r.count != null ? r.count : notifApps.length); }
+  }
+  if(canG){
+    const r = await sb.from("guardian_messages").select("*", { count: "exact" })
+      .eq("institution_id", inst.id).eq("status", "NEW").order("created_at", { ascending: false }).limit(8);
+    if(!r.error){
+      notifGd = r.data || []; notifGdTotal = (r.count != null ? r.count : notifGd.length);
+      const ids = [...new Set(notifGd.map(m => m.student_id).filter(Boolean))];
+      if(ids.length){
+        const sr = await sb.from("students").select("id,name_bn,student_code").eq("institution_id", inst.id).in("id", ids);
+        if(!sr.error) (sr.data || []).forEach(x => { notifGdStudents[x.id] = x; });
+      }
+    }
+  }
+  const total = notifAppsTotal + notifGdTotal;
+  if(badge){ badge.textContent = total ? String(total) : ""; badge.style.display = total ? "" : "none"; }
+  if(notifPanelOpen) renderDashNotifications();
+}
+function renderDashNotifications(){
+  const box = $("#dashNotifList"); if(!box) return;
+  let h = "";
+  if(cap("students")){
+    h += '<h4 style="margin:4px 0 6px">নতুন আবেদন' + (notifAppsTotal ? ' <span class="tag gold">' + notifAppsTotal + "টি</span>" : "") + "</h4>";
+    h += notifApps.length ? notifApps.map(a => {
+      const when = a.created_at ? new Date(a.created_at).toLocaleString("bn-BD") : "";
+      const cls = (a.form_data && a.form_data.class_name) || "—";
+      return '<button type="button" class="notif-item" data-notif-app="' + a.id + '"><b>' + esc(a.applicant_name_bn || "আবেদনকারী") + "</b>"
+        + '<div class="ni-meta">শ্রেণি: ' + esc(cls) + (a.tracking_id ? " • " + esc(a.tracking_id) : "") + (when ? " • " + esc(when) : "") + "</div></button>";
+    }).join("") : '<p style="color:var(--muted);font-size:13.5px">কোনো নতুন আবেদন নেই।</p>';
+  }
+  if(cap("guardian")){
+    h += '<h4 style="margin:14px 0 6px">অভিভাবকদের মতামত / অভিযোগ' + (notifGdTotal ? ' <span class="tag gold">' + notifGdTotal + "টি নতুন</span>" : "") + "</h4>";
+    h += notifGd.length ? notifGd.map(m => {
+      const st = m.student_id ? notifGdStudents[m.student_id] : null;
+      const when = m.created_at ? new Date(m.created_at).toLocaleString("bn-BD") : "";
+      const raw = m.message || "";
+      const snip = raw.length > 90 ? raw.slice(0, 90) + "…" : raw;
+      return '<button type="button" class="notif-item" data-notif-gd="' + m.id + '"><b>' + esc(m.guardian_name || "অভিভাবক") + "</b>"
+        + (st ? ' <span style="font-size:13px;color:var(--muted)">(' + esc(st.name_bn) + " • " + esc(st.student_code) + ")</span>" : "")
+        + (snip ? '<div style="font-size:14px;margin-top:2px">' + esc(snip) + "</div>" : "")
+        + (when ? '<div class="ni-meta">' + esc(when) + "</div>" : "") + "</button>";
+    }).join("") : '<p style="color:var(--muted);font-size:13.5px">কোনো নতুন বার্তা নেই।</p>';
+  }
+  box.innerHTML = h || '<p style="color:var(--muted);font-size:13.5px">কোনো নোটিফিকেশন নেই।</p>';
+  $$("#dashNotifList button[data-notif-app]").forEach(b => b.addEventListener("click", () => {
+    toggleNotifPanel(false);
+    const t = $("#dashAppsTable"); if(t) t.scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
+  $$("#dashNotifList button[data-notif-gd]").forEach(b => b.addEventListener("click", async () => {
+    toggleNotifPanel(false);
+    if(toggleDashPanel("dashGdMessages")) await loadGuardianMessages();
+    const p = $("#dashGdMessages"); if(p) p.scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
+}
+function toggleNotifPanel(force){
+  const p = $("#dashNotifPanel"); if(!p) return;
+  notifPanelOpen = (typeof force === "boolean") ? force : (p.style.display === "none");
+  p.style.display = notifPanelOpen ? "block" : "none";
+  if(notifPanelOpen){ renderDashNotifications(); loadDashNotifications(); }
+}
+$("#dashNotifBtn").addEventListener("click", () => toggleNotifPanel());
 async function renderDashboard(){
   const inst = activeInstitution; if(!inst) return;
   if(cwInstId && cwInstId !== inst.id) closeClassWorkspace(true);
@@ -2684,6 +2807,9 @@ async function renderDashboard(){
   fillMembersCard(inst, mm);
   /* নোটিশ ব্যবস্থাপনা (Owner/Admin/Principal) */
   fillNoticesCard(inst);
+  /* হাইলাইট নোটিশ বোর্ড (সব সদস্য) + নোটিফিকেশন বার */
+  fillNoticeBoard(inst);
+  loadDashNotifications();
   $("#admitInstName").textContent = inst.name_bn;
   $("#admitInstAddr").textContent = [inst.address, inst.upazila, inst.district].filter(Boolean).join(", ");
   $("#admitBrandInst").textContent = inst.name_bn;
