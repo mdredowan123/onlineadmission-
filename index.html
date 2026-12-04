@@ -1215,7 +1215,7 @@ table.ms-scale-mini-t{font-size:8.5px;width:100%}
         <thead><tr><th>আইডি</th><th>শিক্ষার্থী</th><th>অবস্থা</th></tr></thead>
         <tbody id="attTable"><tr><td colspan="3">তারিখ ও শ্রেণি বেছে লোড করুন।</td></tr></tbody>
       </table></div>
-      <div class="toolbar"><button class="btn" type="button" id="attSaveBtn" style="display:none">হাজিরা সংরক্ষণ করুন</button></div>
+      <div class="toolbar"><button class="btn" type="button" id="attSaveBtn" style="display:none">হাজিরা সংরক্ষণ করুন</button><button class="btn ghost" type="button" id="attNotifyBtn" style="display:none">📲 অভিভাবকদের জানান</button></div>
     </div>
 
     <!-- ============ শ্রেণি ওয়ার্কস্পেস ============ -->
@@ -1287,7 +1287,7 @@ table.ms-scale-mini-t{font-size:8.5px;width:100%}
           <thead><tr><th>আইডি</th><th>শিক্ষার্থী</th><th>অবস্থা</th></tr></thead>
           <tbody id="cwAttTable"><tr><td colspan="3">তারিখ বেছে লোড করুন।</td></tr></tbody>
         </table></div>
-        <div class="toolbar"><button class="btn ro-hide" type="button" id="cwAttSaveBtn" style="display:none">হাজিরা সংরক্ষণ করুন</button></div>
+        <div class="toolbar"><button class="btn ro-hide" type="button" id="cwAttSaveBtn" style="display:none">হাজিরা সংরক্ষণ করুন</button><button class="btn ghost ro-hide" type="button" id="cwAttNotifyBtn" style="display:none">📲 অভিভাবকদের জানান</button></div>
 
         <div class="card" style="margin-top:16px">
           <h4 style="margin:0 0 4px">হাজিরা রিপোর্ট (সাপ্তাহিক / মাসিক / বাৎসরিক)</h4>
@@ -1454,6 +1454,24 @@ table.ms-scale-mini-t{font-size:8.5px;width:100%}
     <input id="oaaInput" type="text" placeholder="আপনার প্রশ্ন লিখুন…" autocomplete="off">
     <button type="submit" class="btn gold">পাঠান</button>
   </form>
+</div>
+
+<div id="waNotifyPanel" class="noprint" style="display:none;position:fixed;inset:0;background:rgba(6,40,28,.55);z-index:12000;overflow-y:auto;padding:14px">
+  <div class="card" style="max-width:660px;margin:18px auto;padding:18px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+      <h3 style="margin:0">📲 অভিভাবকদের জানান (ফ্রি — WhatsApp)</h3>
+      <button class="btn small ghost" type="button" id="waNotifyClose">বন্ধ করুন</button>
+    </div>
+    <p id="waNotifyMeta" style="color:var(--muted);font-size:13.5px;margin:8px 0 4px"></p>
+    <div id="waNotifyCounter" style="font-weight:700;margin:4px 0 10px"></div>
+    <div class="tabs" style="margin-bottom:10px">
+      <button class="tab" type="button" id="waNotifyTabPresent">উপস্থিত (০)</button>
+      <button class="tab" type="button" id="waNotifyTabLate">দেরি (০)</button>
+      <button class="tab" type="button" id="waNotifyTabAbsent">অনুপস্থিত (০)</button>
+    </div>
+    <div id="waNotifyList"></div>
+    <p style="color:var(--muted);font-size:12.5px;margin:10px 0 0">প্রতিটি অভিভাবকের জন্য আলাদা করে বোতামে চাপ দিন — WhatsApp খুললে সেখানে পাঠান (Send) চাপলেই মেসেজ যাবে। এই প্যানেলে শুধু "খোলা হয়েছে" হিসাব রাখা হয়; মেসেজ আসলেই পৌঁছেছে কিনা এখান থেকে নিশ্চিত করা যায় না।</p>
+  </div>
 </div>
 
 <div id="printRoot" style="display:none">
@@ -3710,7 +3728,7 @@ function renderAttTable(){
   const tb = $("#attTable"); if(!tb) return;
   if(!attRows.length){
     tb.innerHTML = '<tr><td colspan="3">এই শ্রেণিতে কোনো সক্রিয় শিক্ষার্থী নেই।</td></tr>';
-    $("#attSaveBtn").style.display = "none"; renderAttSummary(); return;
+    $("#attSaveBtn").style.display = "none"; $("#attNotifyBtn").style.display = "none"; renderAttSummary(); return;
   }
   tb.innerHTML = attRows.map((x, i) =>
     "<tr><td><b>" + esc(x.code) + "</b></td><td>" + esc(x.name) + "</td><td style='white-space:nowrap'>" +
@@ -3724,6 +3742,7 @@ function renderAttTable(){
   }));
   if(dashAttRO) $$("#attTable button[data-ai]").forEach(b => { b.disabled = true; });
   $("#attSaveBtn").style.display = dashAttRO ? "none" : "";
+  $("#attNotifyBtn").style.display = dashAttRO ? "none" : "";
   renderAttSummary();
 }
 async function loadAttendance(){
@@ -3732,7 +3751,7 @@ async function loadAttendance(){
   const cid = $("#attClass").value, date = $("#attDate").value;
   if(!date) return showMsg("attMsg", "err", "তারিখ বাছুন।");
   if(!cid) return showMsg("attMsg", "err", "আগে শ্রেণি বাছুন।");
-  let q = sb.from("students").select("id, student_code, name_bn, section_id")
+  let q = sb.from("students").select("id, student_code, name_bn, section_id, guardian_mobile")
     .eq("institution_id", activeInstitution.id).eq("class_id", cid).eq("is_active", true).order("student_code");
   const secId = $("#attSection").value;
   if(secId) q = q.eq("section_id", secId);
@@ -3747,7 +3766,7 @@ async function loadAttendance(){
     if(att.error) return showMsg("attMsg", "err", friendlyError(att.error));
     (att.data || []).forEach(r => { saved[r.student_id] = r.status; });
   }
-  attRows = list.map(s => ({ id: s.id, code: s.student_code, name: s.name_bn, section_id: s.section_id, status: saved[s.id] || "PRESENT" }));
+  attRows = list.map(s => ({ id: s.id, code: s.student_code, name: s.name_bn, section_id: s.section_id, mobile: s.guardian_mobile || "", status: saved[s.id] || "PRESENT" }));
   renderAttTable();
   if(list.length) showMsg("attMsg", "info", date + " তারিখের হাজিরা লোড হয়েছে। অবস্থা বদলালে সংরক্ষণ করুন।");
 }
@@ -3767,6 +3786,7 @@ async function saveAttendance(){
   if(r.error) return showMsg("attMsg", "err", friendlyError(r.error));
   showMsg("attMsg", "ok", "হাজিরা সংরক্ষণ করা হয়েছে (" + rows.length + " জন, তারিখ: " + date + ")।");
   renderAttSummary();
+  openWaNotify("dash");
 }
 $("#attLoadBtn").addEventListener("click", loadAttendance);
 $("#attSaveBtn").addEventListener("click", saveAttendance);
@@ -3775,6 +3795,7 @@ $("#attClass").addEventListener("change", () => {
   attRows = [];
   $("#attTable").innerHTML = '<tr><td colspan="3">তারিখ ও শ্রেণি বেছে লোড করুন।</td></tr>';
   $("#attSaveBtn").style.display = "none";
+  $("#attNotifyBtn").style.display = "none";
   $("#attSummary").textContent = "";
   hideMsg("attMsg");
 });
@@ -4204,7 +4225,7 @@ function renderCwAttTable(){
   const tb = $("#cwAttTable"); if(!tb) return;
   if(!cwAttRows.length){
     tb.innerHTML = '<tr><td colspan="3">এই শ্রেণিতে কোনো সক্রিয় শিক্ষার্থী নেই।</td></tr>';
-    $("#cwAttSaveBtn").style.display = "none"; renderCwAttSummary(); return;
+    $("#cwAttSaveBtn").style.display = "none"; $("#cwAttNotifyBtn").style.display = "none"; renderCwAttSummary(); return;
   }
   tb.innerHTML = cwAttRows.map((x, i) =>
     "<tr><td><b>" + esc(x.code) + "</b></td><td>" + esc(x.name) + "</td><td style='white-space:nowrap'>" +
@@ -4217,6 +4238,7 @@ function renderCwAttTable(){
     renderCwAttTable();
   }));
   $("#cwAttSaveBtn").style.display = "";
+  $("#cwAttNotifyBtn").style.display = "";
   renderCwAttSummary();
   applyCwReadOnly();
 }
@@ -4225,7 +4247,7 @@ async function loadCwAttendance(){
   if(!activeInstitution || !cwClassId) return;
   const date = $("#cwAttDate").value;
   if(!date) return showMsg("cwAttMsg", "err", "তারিখ বাছুন।");
-  let q = sb.from("students").select("id, student_code, name_bn, section_id")
+  let q = sb.from("students").select("id, student_code, name_bn, section_id, guardian_mobile")
     .eq("institution_id", activeInstitution.id).eq("class_id", cwClassId).eq("is_active", true).order("student_code");
   const secId = $("#cwAttSection").value;
   if(secId) q = q.eq("section_id", secId);
@@ -4240,7 +4262,7 @@ async function loadCwAttendance(){
     if(att.error) return showMsg("cwAttMsg", "err", friendlyError(att.error));
     (att.data || []).forEach(r => { saved[r.student_id] = r.status; });
   }
-  cwAttRows = list.map(s => ({ id: s.id, code: s.student_code, name: s.name_bn, section_id: s.section_id, status: saved[s.id] || "PRESENT" }));
+  cwAttRows = list.map(s => ({ id: s.id, code: s.student_code, name: s.name_bn, section_id: s.section_id, mobile: s.guardian_mobile || "", status: saved[s.id] || "PRESENT" }));
   renderCwAttTable();
   if(list.length) showMsg("cwAttMsg", "info", date + " তারিখের হাজিরা লোড হয়েছে (" + cwClassName + ")। অবস্থা বদলালে সংরক্ষণ করুন।");
 }
@@ -4260,9 +4282,106 @@ async function saveCwAttendance(){
   if(r.error) return showMsg("cwAttMsg", "err", friendlyError(r.error));
   showMsg("cwAttMsg", "ok", "হাজিরা সংরক্ষণ করা হয়েছে (" + rows.length + " জন, তারিখ: " + date + ")।");
   renderCwAttSummary();
+  openWaNotify("cw");
 }
 $("#cwAttLoadBtn").addEventListener("click", loadCwAttendance);
 $("#cwAttSaveBtn").addEventListener("click", saveCwAttendance);
+
+/* ===== হাজিরার পর অভিভাবকদের জানান — ফ্রি এক-ট্যাপ WhatsApp তালিকা =====
+   সম্পূর্ণ অটো SMS/WhatsApp পাঠানোর কোনো ফ্রি পথ নেই; তাই হাজিরা সেভ হলেই এই
+   প্যানেল আসে — প্রতিটি অভিভাবকের বোতামে চাপ দিলে তৈরি-লেখা মেসেজসহ WhatsApp
+   খোলে, সেখানে Send চাপলেই মেসেজ যায়। একসাথে অনেক ট্যাব অটো খোলা হয় না
+   (ব্রাউজার আটকে দেয় ও স্প্যাম হয়) — এক ট্যাপ = একজন অভিভাবক, এটাই নিয়ম। */
+let waNotifyCtx = null;        /* { src, className, dateISO, instName, group, rows:[{id,name,code,status,mobile}] } */
+const waNotifyOpened = {};     /* "তারিখ|শ্রেণি|studentId" -> true — শুধু এই সেশনে, পুনরায় খুললেও হিসাব থাকে */
+function waNotifyNumber(raw){
+  const d = bnDigitsToEn(String(raw == null ? "" : raw)).replace(/\D/g, "");
+  if(/^01\d{9}$/.test(d)) return "880" + d.slice(1);
+  if(/^8801\d{9}$/.test(d)) return d;
+  return "";
+}
+function waNotifyMessage(status, name, className, dateISO, instName){
+  const head = "আসসালামু আলাইকুম। আপনার সন্তান " + name + " (" + className + ") আজ " + certBnDate(dateISO) + " " + instName + "-এ ";
+  if(status === "ABSENT") return head + "অনুপস্থিত রয়েছে। অনুগ্রহ করে খোঁজ নিন। — " + instName;
+  if(status === "LATE") return head + "দেরিতে উপস্থিত হয়েছে। — " + instName;
+  return head + "উপস্থিত হয়েছে। — " + instName;
+}
+function waNotifyKey(r){
+  return (waNotifyCtx ? waNotifyCtx.dateISO : "") + "|" + (waNotifyCtx ? waNotifyCtx.className : "") + "|" + r.id;
+}
+function openWaNotify(src){
+  const isCw = src === "cw";
+  const rowsSrc = isCw ? cwAttRows : attRows;
+  const dateEl = isCw ? $("#cwAttDate") : $("#attDate");
+  const dateISO = dateEl ? dateEl.value : "";
+  let className = "";
+  if(isCw) className = cwClassName || "";
+  else { const sel = $("#attClass"); if(sel && sel.selectedIndex >= 0) className = sel.options[sel.selectedIndex].textContent.trim(); }
+  if(!rowsSrc || !rowsSrc.length || !dateISO){
+    return showMsg(isCw ? "cwAttMsg" : "attMsg", "err", "আগে এই শ্রেণির হাজিরা লোড বা সংরক্ষণ করুন।");
+  }
+  waNotifyCtx = {
+    src: src, className: className, dateISO: dateISO, group: "present",
+    instName: activeInstitution ? (activeInstitution.name_bn || activeInstitution.name_en || "প্রতিষ্ঠান") : "প্রতিষ্ঠান",
+    rows: rowsSrc.map(x => ({ id: x.id, name: x.name, code: x.code, status: x.status, mobile: x.mobile || "" }))
+  };
+  renderWaNotify();
+  const p = $("#waNotifyPanel"); if(p){ p.style.display = "block"; p.scrollTop = 0; }
+}
+function waNotifyCounts(){
+  const rows = waNotifyCtx ? waNotifyCtx.rows : [];
+  const valid = rows.filter(r => waNotifyNumber(r.mobile));
+  return {
+    total: valid.length,
+    opened: valid.filter(r => waNotifyOpened[waNotifyKey(r)]).length,
+    invalid: rows.length - valid.length,
+    present: rows.filter(r => r.status === "PRESENT").length,
+    late: rows.filter(r => r.status === "LATE").length,
+    absent: rows.filter(r => r.status === "ABSENT").length
+  };
+}
+function renderWaNotify(){
+  if(!waNotifyCtx) return;
+  const c = waNotifyCounts();
+  $("#waNotifyMeta").textContent = waNotifyCtx.instName + " • শ্রেণি: " + waNotifyCtx.className + " • তারিখ: " + certBnDate(waNotifyCtx.dateISO) + (c.invalid ? " • " + certBnDigits(c.invalid) + " জনের মোবাইল নম্বর ঠিক নেই" : "");
+  $("#waNotifyCounter").textContent = "মোট " + certBnDigits(c.total) + " জনের মধ্যে " + certBnDigits(c.opened) + " জনকে খোলা হয়েছে";
+  const tp = $("#waNotifyTabPresent"), tl = $("#waNotifyTabLate"), ta = $("#waNotifyTabAbsent");
+  tp.textContent = "উপস্থিত (" + certBnDigits(c.present) + ")";
+  tl.textContent = "দেরি (" + certBnDigits(c.late) + ")";
+  ta.textContent = "অনুপস্থিত (" + certBnDigits(c.absent) + ")";
+  tp.classList.toggle("active", waNotifyCtx.group === "present");
+  tl.classList.toggle("active", waNotifyCtx.group === "late");
+  ta.classList.toggle("active", waNotifyCtx.group === "absent");
+  const list = waNotifyCtx.rows.filter(r => waNotifyCtx.group === "absent" ? r.status === "ABSENT" : waNotifyCtx.group === "late" ? r.status === "LATE" : r.status === "PRESENT");
+  const box = $("#waNotifyList"); if(!box) return;
+  if(!list.length){ box.innerHTML = '<p style="color:var(--muted)">এই তালিকায় কেউ নেই।</p>'; return; }
+  box.innerHTML = list.map(r => {
+    const chip = r.status === "ABSENT" ? '<span style="color:#b3261e;font-weight:700">অনুপস্থিত</span>'
+      : r.status === "LATE" ? '<span style="color:#b26a00;font-weight:700">দেরি</span>'
+      : '<span style="color:#0b6e4f;font-weight:700">উপস্থিত</span>';
+    const head = '<div style="flex:1;min-width:170px"><b>' + esc(r.name) + '</b> <span style="color:var(--muted);font-size:12.5px">(' + esc(r.code || "") + ')</span><br><span style="font-size:13px">' + chip + ' • শ্রেণি: ' + esc(waNotifyCtx.className) + '<br>অভিভাবক: ' + esc(r.mobile || "—") + '</span></div>';
+    const num = waNotifyNumber(r.mobile);
+    if(!num) return '<div style="display:flex;gap:10px;align-items:center;padding:9px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;opacity:.55;background:#f3f3f3">' + head + '<span style="font-size:12.5px;font-weight:600">নম্বর ঠিক নেই — পাঠানো যাবে না</span></div>';
+    const url = "https://wa.me/" + num + "?text=" + encodeURIComponent(waNotifyMessage(r.status, r.name, waNotifyCtx.className, waNotifyCtx.dateISO, waNotifyCtx.instName));
+    const opened = !!waNotifyOpened[waNotifyKey(r)];
+    return '<div style="display:flex;gap:10px;align-items:center;padding:9px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px">' + head +
+      '<div style="text-align:right;flex:none"><a class="btn small" target="_blank" rel="noopener" href="' + url + '" data-waopen="' + esc(r.id) + '" style="background:#25d366;color:#fff;border-color:#1eb856">WhatsApp-এ পাঠান</a>' +
+      (opened ? '<div style="font-size:12px;color:#0b6e4f;font-weight:600;margin-top:4px">✓ পাঠানোর জন্য খোলা হয়েছে</div>' : "") + '</div></div>';
+  }).join("");
+  $$("#waNotifyList a[data-waopen]").forEach(a => a.addEventListener("click", () => {
+    if(!waNotifyCtx) return;
+    const row = waNotifyCtx.rows.find(r => String(r.id) === a.getAttribute("data-waopen"));
+    if(row){ waNotifyOpened[waNotifyKey(row)] = true; setTimeout(renderWaNotify, 60); }
+  }));
+}
+function closeWaNotify(){ const p = $("#waNotifyPanel"); if(p) p.style.display = "none"; }
+$("#waNotifyClose").addEventListener("click", closeWaNotify);
+$("#waNotifyPanel").addEventListener("click", e => { if(e.target === e.currentTarget) closeWaNotify(); });
+$("#waNotifyTabPresent").addEventListener("click", () => { if(waNotifyCtx){ waNotifyCtx.group = "present"; renderWaNotify(); } });
+$("#waNotifyTabLate").addEventListener("click", () => { if(waNotifyCtx){ waNotifyCtx.group = "late"; renderWaNotify(); } });
+$("#waNotifyTabAbsent").addEventListener("click", () => { if(waNotifyCtx){ waNotifyCtx.group = "absent"; renderWaNotify(); } });
+$("#attNotifyBtn").addEventListener("click", () => openWaNotify("dash"));
+$("#cwAttNotifyBtn").addEventListener("click", () => openWaNotify("cw"));
 
 /* ----- হাজিরা রিপোর্ট (সাপ্তাহিক / মাসিক / বাৎসরিক) ----- */
 function cwAttRepRange(){
