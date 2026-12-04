@@ -476,6 +476,22 @@ table.ms-scale-mini-t{font-size:8.5px;width:100%}
 .notif-item:hover{border-color:var(--gold);background:#fffdf2}
 .notif-item .ni-meta{font-size:12.5px;color:var(--muted);margin-top:2px}
 .notif-badge{background:var(--red);color:#fff;border-radius:999px;padding:1px 8px;font-size:12.5px;font-weight:700;margin-left:4px}
+.hbell-wrap{margin-left:auto;position:relative;display:flex;align-items:center;gap:2px}
+.hbell-btn{position:relative;background:transparent;border:none;color:#fff;font-size:20px;cursor:pointer;padding:6px 8px;border-radius:10px;line-height:1}
+.hbell-btn:hover{background:rgba(255,255,255,.14)}
+.hbell-badge{position:absolute;top:0;right:0;background:var(--red);color:#fff;border-radius:999px;padding:0 6px;font-size:11.5px;font-weight:700;line-height:1.5;border:2px solid var(--green-dark)}
+.hbell-panel{position:absolute;right:0;top:calc(100% + 10px);width:min(370px,92vw);background:#fff;color:#20302a;border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.28);z-index:90;padding:14px;max-height:62vh;overflow:auto;text-align:left}
+.hbell-panel h3{margin-bottom:10px;font-size:16.5px;color:var(--green-dark)}
+.hnotice-item{border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:8px;background:#fff}
+.hnotice-item .hn-inst{font-size:12.5px;font-weight:700;color:var(--green)}
+.hnotice-item .hn-date{color:var(--muted);font-weight:400}
+.hnotice-item .hn-title{font-weight:700;font-size:15px;margin-top:1px}
+.hnotice-item .hn-body{font-size:13.5px;color:#41534a;margin-top:2px;white-space:pre-wrap}
+.home-notice-strip{background:linear-gradient(90deg,#ffd21a,#ffc400);color:#3d2c00;border:1.5px solid #d9a400;border-radius:14px;padding:12px 16px;margin-bottom:16px;cursor:pointer;box-shadow:0 6px 18px rgba(217,164,0,.35);font-size:15px}
+.home-notice-strip:hover{filter:brightness(1.04)}
+.home-notice-strip .hns-date{font-weight:400;font-size:13px}
+.home-notice-strip .hns-body{font-weight:400;margin-top:3px;font-size:14px;white-space:pre-wrap}
+.home-notice-strip .hns-more{margin-top:5px;font-size:13.5px;font-weight:700}
 </style>
 </head>
 <body>
@@ -498,12 +514,21 @@ table.ms-scale-mini-t{font-size:8.5px;width:100%}
       <a href="#/dashboard" data-nav="dashboard" id="navDash" style="display:none">ড্যাশবোর্ড</a>
       <a href="#" id="navLogout" style="display:none">লগআউট</a>
     </nav>
+    <div class="hbell-wrap">
+      <button type="button" class="hbell-btn" id="soundToggleBtn" title="নোটিফিকেশন শব্দ চালু/বন্ধ">🔊</button>
+      <button type="button" class="hbell-btn" id="headerBellBtn" aria-label="সর্বশেষ নোটিশ">🔔<span class="hbell-badge" id="headerBellBadge" style="display:none"></span></button>
+      <div class="hbell-panel" id="headerBellPanel" style="display:none">
+        <h3>🔔 সর্বশেষ নোটিশ</h3>
+        <div id="headerBellList"><p style="color:var(--muted);font-size:14px">লোড হচ্ছে…</p></div>
+      </div>
+    </div>
   </div>
 </header>
 
 <main>
   <!-- ============ HOME ============ -->
   <section class="view" id="view-home">
+    <div class="home-notice-strip" id="homeNoticeStrip" style="display:none" role="button" tabindex="0" title="সব নোটিশ দেখুন"></div>
     <div class="hero">
       <img class="hero-logo" alt="">
       <h2>সব শিক্ষাপ্রতিষ্ঠানের জন্য ডিজিটাল ভর্তি প্ল্যাটফর্ম</h2>
@@ -1581,7 +1606,149 @@ async function loadHome(){
   if(res.error){ $("#homeInstitutions").innerHTML = '<p class="loading">' + esc(friendlyError(res.error)) + "</p>"; $("#statApproved").textContent = "—"; return; }
   $("#statApproved").textContent = String(res.data.length);
   $("#homeInstitutions").innerHTML = res.data.length ? res.data.slice(0, 6).map(instCard).join("") : '<p class="loading">এখনো কোনো অনুমোদিত প্রতিষ্ঠান নেই — প্রথমটি হতে আবেদন করুন!</p>';
+  loadHomeNotices(res.data);
 }
+
+/* ===== হেডার ঘণ্টা + হোম নোটিশ স্ট্রিপ + নোটিফিকেশন শব্দ =====
+   ঘণ্টা: সব অনুমোদিত প্রতিষ্ঠানের নোটিশ list_institution_notices RPC
+   দিয়ে একত্র করে দেখায় — ব্যাজ = শেষ ৭ দিনে প্রকাশিত নোটিশের
+   সংখ্যা, প্যানেল = শেষ ৩০ দিনের সর্বশেষ ১০টি। স্ট্রিপ: সবচেয়ে
+   সাম্প্রতিক নোটিশটি হোমের একদম উপরে হলুদ হাইলাইটে।
+   শব্দ: WebAudio দুই-সুরের চাইম — গণনা বাড়লেই বাজে (হেডার ঘণ্টা ও
+   ড্যাশবোর্ড ঘণ্টা দুটোতেই)। শেষ-দেখা গণনা localStorage-এ থাকে এবং
+   চাইমের সিদ্ধান্তের পরেই তা হালনাগাদ হয় — তাই লগইনের পর
+   অপেক্ষমাণ নোটিফিকেশন থাকলে শব্দ নির্ভরযোগ্যভাবে একবার বাজে। */
+let homeNoticesAll = [], homeNoticesLoadedAt = 0, homeNoticesLoading = false, headerBellOpen = false;
+function noticeTs(n){
+  const t = n.created_at ? Date.parse(n.created_at) : (n.notice_date ? Date.parse(n.notice_date) : 0);
+  return isNaN(t) ? 0 : t;
+}
+async function loadHomeNotices(insts){
+  if(homeNoticesLoading) return;
+  if(homeNoticesLoadedAt && (Date.now() - homeNoticesLoadedAt) < 60000){ renderHomeNotices(); return; }
+  homeNoticesLoading = true;
+  try{
+    let list = insts;
+    if(!list){
+      const r = await sb.from("institutions").select("id,name_bn,name_en").in("status", ["APPROVED", "REACTIVATED"]);
+      if(r.error || !r.data){ homeNoticesLoading = false; return; }
+      list = r.data;
+    }
+    const merged = [];
+    await Promise.all((list || []).slice(0, 30).map(async inst => {
+      try{
+        const nr = await sb.rpc("list_institution_notices", { p_institution_id: inst.id });
+        if(!nr.error && nr.data) nr.data.forEach(n => merged.push({
+          instName: inst.name_bn || inst.name_en || "",
+          title: n.title || "", body: n.body || "",
+          notice_date: n.notice_date || null, created_at: n.created_at || null
+        }));
+      }catch(e){ /* একটি প্রতিষ্ঠান ব্যর্থ হলেও বাকিগুলো চলবে */ }
+    }));
+    merged.sort((a, b) => noticeTs(b) - noticeTs(a));
+    homeNoticesAll = merged; homeNoticesLoadedAt = Date.now();
+    renderHomeNotices();
+  }catch(e){ /* ঘণ্টা ব্যর্থ হলেও হেডার ভাঙবে না */ }
+  homeNoticesLoading = false;
+}
+function renderHomeNotices(){
+  const badge = $("#headerBellBadge"), listEl = $("#headerBellList"), strip = $("#homeNoticeStrip");
+  const now = Date.now();
+  const within = days => homeNoticesAll.filter(n => { const t = noticeTs(n); return t && (now - t) <= days * 86400000 && t <= now + 86400000; });
+  const newOnes = within(7), recent = within(30);
+  if(badge){ badge.textContent = newOnes.length ? String(newOnes.length) : ""; badge.style.display = newOnes.length ? "" : "none"; }
+  if(listEl){
+    const items = recent.slice(0, 10);
+    listEl.innerHTML = items.length ? items.map(n =>
+      '<div class="hnotice-item"><div class="hn-inst">' + esc(n.instName) +
+      (n.notice_date ? ' <span class="hn-date">• ' + esc(new Date(n.notice_date).toLocaleDateString("bn-BD")) + "</span>" : "") +
+      '</div><div class="hn-title">' + esc(n.title) + "</div>" +
+      (n.body ? '<div class="hn-body">' + esc(n.body.length > 160 ? n.body.slice(0, 160) + "…" : n.body) + "</div>" : "") +
+      "</div>").join("")
+      : '<p style="color:var(--muted);font-size:14px">কোনো নতুন নোটিশ নেই।</p>';
+  }
+  if(strip){
+    const latest = recent[0];
+    if(!latest){ strip.style.display = "none"; strip.innerHTML = ""; }
+    else{
+      let h = "📢 <b>" + esc(latest.instName) + "</b> — " + esc(latest.title) +
+        (latest.notice_date ? ' <span class="hns-date">(' + esc(new Date(latest.notice_date).toLocaleDateString("bn-BD")) + ")</span>" : "");
+      if(latest.body) h += '<div class="hns-body">' + esc(latest.body.length > 140 ? latest.body.slice(0, 140) + "…" : latest.body) + "</div>";
+      if(newOnes.length > 1) h += '<div class="hns-more">আরও ' + String(newOnes.length - 1) + "টি নতুন নোটিশ — 🔔 আইকনে দেখুন</div>";
+      strip.innerHTML = h; strip.style.display = "block";
+    }
+  }
+  notifSoundCheck("home", newOnes.length);
+}
+function toggleHeaderBell(force){
+  const p = $("#headerBellPanel"); if(!p) return;
+  headerBellOpen = (typeof force === "boolean") ? force : !headerBellOpen;
+  p.style.display = headerBellOpen ? "block" : "none";
+  if(headerBellOpen) loadHomeNotices();
+}
+$("#headerBellBtn").addEventListener("click", e => { e.stopPropagation(); toggleHeaderBell(); });
+document.addEventListener("click", e => { if(headerBellOpen && !(e.target.closest && e.target.closest(".hbell-wrap"))) toggleHeaderBell(false); });
+const homeStripEl = $("#homeNoticeStrip");
+if(homeStripEl) homeStripEl.addEventListener("click", () => { window.scrollTo(0, 0); toggleHeaderBell(true); });
+
+/* ===== নোটিফিকেশন শব্দ (WebAudio দুই-সুরের চাইম) =====
+   AudioContext প্রথম ব্যবহারকারী-ইন্টারঅ্যাকশনে (ট্যাপ/ক্লিক/কী)
+   অলসভাবে তৈরি হয় — ব্রাউজার autoplay নীতি মেনে। লগইন ট্যাপও
+   সেই ইন্টারঅ্যাকশন: লগইন হ্যান্ডলারেও armNotifAudio() ডাকা হয়,
+   যাতে ড্যাশবোর্ড লোড শেষে অপেক্ষমাণ নোটিফিকেশনের চাইম বাজে। */
+let _audioCtx = null, _audioArmed = false, _pendingChime = false, _lastChimeAt = 0;
+function notifSoundOn(){ try{ return localStorage.getItem("oa_notif_sound") !== "0"; }catch(e){ return true; } }
+function armNotifAudio(){
+  try{
+    if(!_audioCtx){ const AC = window.AudioContext || window.webkitAudioContext; if(AC) _audioCtx = new AC(); }
+    if(_audioCtx && _audioCtx.state === "suspended") _audioCtx.resume();
+    _audioArmed = true;
+    if(_pendingChime){ _pendingChime = false; playNotifChime(); }
+  }catch(e){ /* শব্দ না হলেও অ্যাপ চলবে */ }
+}
+function playNotifChime(){
+  try{
+    if(!notifSoundOn() || !_audioCtx) return;
+    const now = Date.now(); if(now - _lastChimeAt < 1500) return; _lastChimeAt = now;
+    if(_audioCtx.state === "suspended") _audioCtx.resume();
+    const t0 = _audioCtx.currentTime + 0.03;
+    notifTone(1318.5, t0, 0.16); notifTone(1760, t0 + 0.14, 0.26);
+  }catch(e){ /* নীরব ব্যর্থতা */ }
+}
+function notifTone(freq, start, dur){
+  const o = _audioCtx.createOscillator(), g = _audioCtx.createGain();
+  o.type = "sine"; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, start);
+  g.gain.exponentialRampToValueAtTime(0.16, start + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  o.connect(g); g.connect(_audioCtx.destination);
+  o.start(start); o.stop(start + dur + 0.05);
+}
+function notifSoundCheck(key, count){
+  try{
+    const sk = "oa_notif_seen_" + key;
+    let base = 0;
+    try{ const v = localStorage.getItem(sk); const p = (v === null ? NaN : parseInt(v, 10)); base = isNaN(p) ? 0 : p; }catch(e){}
+    if(count > base && notifSoundOn()){
+      if(_audioArmed) playNotifChime(); else _pendingChime = true;
+    }
+    /* সিদ্ধান্তের পরেই শেষ-দেখা গণনা সংরক্ষণ */
+    try{ localStorage.setItem(sk, String(count)); }catch(e){}
+  }catch(e){ /* নীরব ব্যর্থতা */ }
+}
+["pointerdown", "keydown", "touchstart"].forEach(ev => window.addEventListener(ev, armNotifAudio, { passive: true }));
+const soundBtn = $("#soundToggleBtn");
+if(soundBtn){
+  soundBtn.textContent = notifSoundOn() ? "🔊" : "🔇";
+  soundBtn.addEventListener("click", e => {
+    e.stopPropagation();
+    const on = !notifSoundOn();
+    try{ localStorage.setItem("oa_notif_sound", on ? "1" : "0"); }catch(err){}
+    soundBtn.textContent = on ? "🔊" : "🔇";
+    if(on){ armNotifAudio(); playNotifChime(); }
+  });
+}
+loadHomeNotices();
 
 /* ===== Institutions list ===== */
 let allInstitutions = [];
@@ -2052,6 +2219,7 @@ $("#bnavLogout").addEventListener("click", async e => { e.preventDefault(); awai
 
 $("#loginForm").addEventListener("submit", async e => {
   e.preventDefault(); hideMsg("authMsg");
+  armNotifAudio(); /* লগইন ট্যাপই অডিও আনলক — ড্যাশবোর্ড লোড শেষে অপেক্ষমাণ নোটিফিকেশনের চাইম বাজবে */
   const d = formObj(e.target);
   const res = await sb.auth.signInWithPassword({ email: d.email, password: d.password });
   if(res.error){ showMsg("authMsg", "err", "লগইন হয়নি: " + res.error.message); return; }
@@ -2718,6 +2886,7 @@ async function loadDashNotifications(){
   }
   const total = notifAppsTotal + notifGdTotal;
   if(badge){ badge.textContent = total ? String(total) : ""; badge.style.display = total ? "" : "none"; }
+  notifSoundCheck("dash", total);
   if(notifPanelOpen) renderDashNotifications();
 }
 function renderDashNotifications(){
