@@ -357,6 +357,24 @@ table.ms-scale-mini-t{font-size:8.5px;width:100%}
 @media print and (orientation:portrait){.cert-sheet{zoom:.52}}
 @media print and (orientation:landscape){.cert-sheet{zoom:.92}}
 @media print{.admit{break-inside:avoid;page-break-inside:avoid}.idc-card{break-inside:avoid;page-break-inside:avoid}}
+/* ===== ছাত্রের মেধা সনদ (merit certificate) — .cert-sheet কাঠামোর উপর; শুধু প্রতিষ্ঠানের নিজের ব্র্যান্ডিং, প্ল্যাটফর্মের কোনো লোগো/সিল/ফুটার নেই ===== */
+.mc-watermark{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:430px;max-width:72%;opacity:.12;pointer-events:none;z-index:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.mc-content{position:relative;z-index:1}
+.mc-logobox{background:#fff;border:2px solid var(--gold);border-radius:12px;padding:7px;width:fit-content;margin:0 auto 10px}
+.mc-logobox img{height:96px;width:auto;max-width:230px;object-fit:contain;display:block}
+.mc-iname{font-family:"Noto Serif Bengali","Hind Siliguri",serif;font-size:36px;font-weight:800;color:var(--green);line-height:1.3}
+.mc-inameen{color:#a07d14;font-weight:700;letter-spacing:1.4px;font-size:16px;text-transform:uppercase;margin-top:2px}
+.mc-iaddr{font-size:16px;color:var(--muted);margin-top:4px}
+.mc-title{font-family:"Noto Serif Bengali","Hind Siliguri",serif;font-size:54px;font-weight:800;color:var(--green);margin-top:16px;line-height:1.25}
+.mc-student{font-family:"Noto Serif Bengali","Hind Siliguri",serif;font-size:38px;font-weight:800;color:var(--green);line-height:1.35;display:inline-block;padding:0 20px 4px;border-bottom:3px solid var(--gold)}
+.mc-parents{font-size:16.5px;font-weight:700;margin-top:14px}
+.mc-sealcircle{width:108px;height:108px;border:2.5px solid var(--gold);border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center}
+.mc-sealcircle span{display:block;width:88px;height:88px;border:1.2px solid #e9c96a;border-radius:50%}
+.mc-sig{text-align:center;min-width:240px}
+.mc-sigline{border-top:1.5px solid #44584f;padding-top:6px}
+.mc-signame{font-weight:800;color:var(--green);font-size:16.5px}
+.mc-sigrole{font-size:13.5px;color:var(--muted);margin-top:1px}
+@media(max-width:640px){.mc-title{font-size:36px}.mc-student{font-size:26px}.mc-iname{font-size:25px}.mc-watermark{width:300px}}
 .branchbtns{display:flex;gap:10px;flex-wrap:wrap}
 .progbtn.on.good{background:var(--green);color:#fff;box-shadow:none}
 .progbtn.on.none{background:var(--red);color:#fff;box-shadow:none}
@@ -1385,6 +1403,7 @@ table.ms-scale-mini-t{font-size:8.5px;width:100%}
         <div class="msg" id="cwResMsg"></div>
         <div id="cwResultSheet" class="print-area" style="display:none"></div>
         <div id="cwMarksheet" class="print-area" style="display:none"></div>
+        <div id="cwMeritCert" class="print-area" style="display:none"></div>
       </div>
     </div>
     <form class="card" id="changePwForm" style="margin-top:16px;max-width:520px">
@@ -3838,6 +3857,7 @@ function openClassWorkspace(classId, className){
   const dt = $("#cwAttDate"); if(dt) dt.value = attToday();
   $("#cwResultSheet").style.display = "none"; $("#cwResultSheet").innerHTML = "";
   $("#cwMarksheet").style.display = "none"; $("#cwMarksheet").innerHTML = "";
+  $("#cwMeritCert").style.display = "none"; $("#cwMeritCert").innerHTML = "";
   window.scrollTo(0, 0);
   switchCwTab("students");
   loadCwSections().then(loadCwStudents);
@@ -4867,6 +4887,7 @@ async function generateCwResult(){
   hideMsg("cwResMsg");
   $("#cwMarksheet").style.display = "none"; $("#cwMarksheet").innerHTML = "";
   $("#cwResultSheet").style.display = "none"; $("#cwResultSheet").innerHTML = "";
+  $("#cwMeritCert").style.display = "none"; $("#cwMeritCert").innerHTML = "";
   $("#cwResPrintBtn").style.display = "none";
   cwResult = null;
   if(!activeInstitution || !cwClassId) return;
@@ -4958,17 +4979,19 @@ function renderCwResultSheet(){
   const summaryLine = '<p style="font-weight:700;margin:12px 0 0">সর্বোচ্চ মোট নম্বর: ' + fmtNum(highest) + " • গড় মোট নম্বর: " + fmtNum(avgTotal) + " • মোট শিক্ষার্থী: " + cwResult.rows.length + " জন</p>";
   const th = "<tr><th>রোল (মেধা অনুযায়ী)</th><th>শিক্ষার্থীর নাম</th><th>আইডি/রোল</th>" +
     cwResult.subjects.map(s => "<th>" + esc(s) + "</th>").join("") +
-    "<th>মোট নাম্বার</th><th>গড় নাম্বার</th><th>জিপিএ (GPA)</th><th>লেটার গ্রেড</th><th>ফলাফল</th></tr>";
+    "<th>মোট নাম্বার</th><th>গড় নাম্বার</th><th>জিপিএ (GPA)</th><th>লেটার গ্রেড</th><th>ফলাফল</th><th class=\"noprint\">মেধা সনদ</th></tr>";
   const trs = cwResult.rows.map(r =>
     '<tr data-cwres="' + r.student.id + '" style="cursor:pointer" title="মার্কশিট দেখতে চাপ দিন"><td><b>' + r.position + "</b></td><td>" + esc(r.student.name_bn) + "</td><td>" + esc(r.student.student_code) + "</td>" +
     cwResult.subjects.map(sub => { const p = r.per[sub]; if(!p) return "<td>—</td>"; if(p.absent) return '<td class="absx" title="অনুপস্থিত">✗</td>'; return "<td>" + fmtNum(p.obtained) + "</td>"; }).join("") +
     "<td><b>" + fmtNum(r.total) + "</b></td><td>" + fmtNum(r.avg) + "</td><td>" + r.gpa.toFixed(2) + "</td><td>" + esc(r.grade) + "</td><td>" +
-    (r.pass ? '<span class="pill">পাস</span>' : '<span class="pill red">ফেল</span>' + (r.hasAbsent ? '<div style="font-size:11.5px;color:var(--red);margin-top:2px">✗ ' + r.absentCount + "টি বিষয়ে অনুপস্থিত</div>" : "")) + "</td></tr>").join("");
+    (r.pass ? '<span class="pill">পাস</span>' : '<span class="pill red">ফেল</span>' + (r.hasAbsent ? '<div style="font-size:11.5px;color:var(--red);margin-top:2px">✗ ' + r.absentCount + "টি বিষয়ে অনুপস্থিত</div>" : "")) + "</td>" +
+    '<td class="noprint"><button type="button" class="btn small gold" data-cwcert="' + r.student.id + '" title="এই শিক্ষার্থীর মেধা সনদ">🏆 মেধা সনদ</button></td></tr>').join("");
   box.innerHTML = head + summaryLine + '<div class="twrap" style="margin-top:12px"><table><thead>' + th + "</thead><tbody>" + trs + "</tbody></table></div>" +
-    '<p class="noprint" style="color:var(--muted);font-size:13px;margin-top:8px">যেকোনো শিক্ষার্থীর সারিতে চাপ দিলে তার আলাদা মার্কশিট দেখা যাবে। প্রথম কলামের রোল নম্বর মেধা (মোট নম্বর) অনুযায়ী নির্ধারিত।</p>';
+    '<p class="noprint" style="color:var(--muted);font-size:13px;margin-top:8px">যেকোনো শিক্ষার্থীর সারিতে চাপ দিলে তার আলাদা মার্কশিট দেখা যাবে। প্রথম কলামের রোল নম্বর মেধা (মোট নম্বর) অনুযায়ী নির্ধারিত। পাস করা শিক্ষার্থীর জন্য 🏆 মেধা সনদ বোতামে তার মেধা সনদ তৈরি করা যাবে।</p>';
   box.style.display = "block";
   $("#cwResPrintBtn").style.display = "";
   $$("#cwResultSheet tr[data-cwres]").forEach(tr => tr.addEventListener("click", () => openCwMarksheet(tr.getAttribute("data-cwres"))));
+  $$("#cwResultSheet button[data-cwcert]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); openCwMeritCert(b.getAttribute("data-cwcert")); }));
 }
 function openCwMarksheet(studentId){
   if(!cap("results")) return;
@@ -5021,13 +5044,89 @@ function openCwMarksheet(studentId){
     '<div class="ms-sigbox"><div class="ms-sigline">প্রধান শিক্ষক / প্রিন্সিপালের স্বাক্ষর</div></div></div>' +
     '<div class="ms-foot">Powered by ONLINE ADMISSION • CREATED BY REDOWAN</div>' +
     "</div></div></div>" +
-    '<div class="toolbar noprint" style="justify-content:center;margin-top:14px"><button type="button" class="btn small" id="cwMsPrintBtn">প্রিন্ট / PDF</button><button type="button" class="btn small ghost" id="cwMsBackBtn">রেজাল্ট শিটে ফিরুন</button></div>';
+    '<div class="toolbar noprint" style="justify-content:center;margin-top:14px"><button type="button" class="btn small" id="cwMsPrintBtn">প্রিন্ট / PDF</button><button type="button" class="btn small gold" id="cwMsCertBtn">🏆 মেধা সনদ</button><button type="button" class="btn small ghost" id="cwMsBackBtn">রেজাল্ট শিটে ফিরুন</button></div>';
   $("#cwResultSheet").style.display = "none";
   $("#cwResPrintBtn").style.display = "none";
+  $("#cwMeritCert").style.display = "none"; $("#cwMeritCert").innerHTML = "";
   $("#cwMarksheet").style.display = "block";
   $("#cwMsPrintBtn").addEventListener("click", () => printOnly($("#cwMarksheet .ms-sheet") || $("#cwMarksheet"), "portrait"));
+  const _cwMsCertBtn = $("#cwMsCertBtn"); if(_cwMsCertBtn) _cwMsCertBtn.addEventListener("click", () => openCwMeritCert(studentId));
   $("#cwMsBackBtn").addEventListener("click", () => {
     $("#cwMarksheet").style.display = "none"; $("#cwMarksheet").innerHTML = "";
+    $("#cwResultSheet").style.display = "block";
+    $("#cwResPrintBtn").style.display = "";
+  });
+}
+/* ===== ছাত্রের মেধা সনদ (merit certificate) — রেজাল্ট ট্যাব থেকে, শুধু পাস করা শিক্ষার্থীর জন্য।
+   তথ্য আসে তৈরি-করা রেজাল্ট (cwResult) থেকেই — জিপিএ/মোট/মেধা অবস্থান আলাদা করে হিসাব হয় না।
+   ডিজাইন: অনুমোদিত নমুনা (মেধা সনদ) — প্রতিষ্ঠানের নিজের লোগো উপরে-মাঝখানে + পেছনে হালকা জলছাপ,
+   খালি সিলের ঘর প্রতিষ্ঠানের নিজের সিলের জন্য। এই সনদে প্ল্যাটফর্মের কোনো লোগো/সিল/ব্র্যান্ডিং
+   থাকে না (ব্যবহারকারীর সিদ্ধান্ত) — তাই OA_LOGO_DATA/OA_SEAL_DATA এখানে ব্যবহার হয় না। ===== */
+function bnOrdinalWord(n){
+  const w = { 1: "প্রথম", 2: "দ্বিতীয়", 3: "তৃতীয়", 4: "চতুর্থ", 5: "পঞ্চম", 6: "ষষ্ঠ", 7: "সপ্তম", 8: "অষ্টম", 9: "নবম", 10: "দশম" };
+  return w[n] || (certBnDigits(n) + "তম");
+}
+function buildMeritCertHtml(r){
+  const inst = activeInstitution, s = r.student;
+  let addr = inst ? [inst.address, inst.upazila, inst.district].filter(Boolean).join(", ") : "";
+  if(inst && inst.division) addr += (addr ? " — " : "") + inst.division + (String(inst.division).indexOf("বিভাগ") < 0 ? " বিভাগ" : "");
+  const yearTxt = cwResult.yearName ? certBnDigits(cwResult.yearName) : "";
+  const posTxt = bnOrdinalWord(r.position);
+  const parents = [];
+  if(s.father_name) parents.push("পিতা: " + esc(s.father_name));
+  if(s.mother_name) parents.push("মাতা: " + esc(s.mother_name));
+  parents.push("শিক্ষার্থী কোড: " + esc(s.student_code || ""));
+  const achieve = "সে " + (yearTxt ? yearTxt + " শিক্ষাবর্ষে " : "") + esc(cwResult.examName || "") + " পরীক্ষায় কৃতিত্বের সাথে " + posTxt + " স্থান অধিকার করেছে। তার এই সাফল্যের স্বীকৃতিস্বরূপ তাকে এই মেধা সনদ প্রদান করা হলো। আমরা তার উজ্জ্বল ভবিষ্যৎ ও সার্বিক সফলতা কামনা করি।";
+  const chip = (lb, vl) => '<div class="cert-chip"><div class="lb">' + lb + '</div><div class="vl">' + esc(vl) + "</div></div>";
+  const sig = (name, role) => '<div class="mc-sig"><div class="mc-sigline">' + (name ? '<div class="mc-signame">' + esc(name) + "</div>" : "") + '<div class="mc-sigrole">' + esc(role) + "</div></div></div>";
+  return '<div class="cert-sheet"><div class="cert-frame2"><div class="cert-frame3">' +
+    '<span class="cert-corner cert-c-tl"><i></i></span><span class="cert-corner cert-c-tr"><i></i></span><span class="cert-corner cert-c-bl"><i></i></span><span class="cert-corner cert-c-br"><i></i></span>' +
+    (inst && inst.logo_url ? '<img class="mc-watermark" src="' + esc(inst.logo_url) + '" alt="" onerror="this.style.display=\'none\'">' : "") +
+    '<div class="mc-content">' +
+    (inst && inst.logo_url ? '<div class="mc-logobox"><img src="' + esc(inst.logo_url) + '" alt="" onerror="this.parentNode.style.display=\'none\'"></div>' : "") +
+    (yearTxt ? '<div class="cert-regbox"><div class="lb">শিক্ষাবর্ষ</div><div class="vl">' + esc(yearTxt) + "</div></div>" : "") +
+    '<div class="mc-iname">' + esc(inst ? inst.name_bn : "প্রতিষ্ঠান") + "</div>" +
+    (inst && inst.name_en ? '<div class="mc-inameen">' + esc(inst.name_en) + "</div>" : "") +
+    (addr ? '<div class="mc-iaddr">' + esc(addr) + "</div>" : "") +
+    '<div class="mc-title">মেধা সনদ</div>' +
+    '<div class="cert-orn"><span class="ln"></span><span class="dm"></span><span class="ln"></span></div>' +
+    '<div class="cert-sub">CERTIFICATE OF MERIT</div>' +
+    '<div class="cert-muted">এই মর্মে প্রত্যয়ন করা যাচ্ছে যে</div>' +
+    '<div style="margin-top:10px"><span class="mc-student">' + esc(s.name_bn || "") + "</span></div>" +
+    '<div class="mc-parents">' + parents.join(" &nbsp;•&nbsp; ") + "</div>" +
+    '<p class="cert-body">' + achieve + "</p>" +
+    '<div class="cert-chips">' +
+    chip("শ্রেণি", cwClassName || "—") + chip("প্রাপ্ত জিপিএ", certBnDigits(r.gpa.toFixed(2))) + chip("মেধা স্থান", posTxt) + chip("তারিখ", certBnDate(todayDhakaStr())) +
+    "</div>" +
+    '<div class="cert-bottom">' +
+    '<div class="cert-sealwrap"><div class="mc-sealcircle"><span></span></div><div class="cert-sealcap">সিলমোহর</div></div>' +
+    sig("শ্রেণি শিক্ষক", "শ্রেণি শিক্ষকের স্বাক্ষর") +
+    sig(inst && inst.principal_name ? inst.principal_name : "", "অধ্যক্ষ") +
+    "</div>" +
+    "</div>" +
+    "</div></div></div>";
+}
+function openCwMeritCert(studentId){
+  if(!cap("results")) return;
+  if(!cwResult) return;
+  const r = cwResult.rows.find(x => x.student.id === studentId);
+  if(!r) return;
+  if(!r.pass){
+    showMsg("cwResMsg", "err", "এই শিক্ষার্থী এই পরীক্ষায় পাস করেনি — মেধা সনদ শুধু পাস করা শিক্ষার্থীদের জন্য দেওয়া হয়।");
+    const m = $("#cwResMsg"); if(m) m.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  hideMsg("cwResMsg");
+  const box = $("#cwMeritCert");
+  box.innerHTML = buildMeritCertHtml(r) +
+    '<div class="toolbar noprint" style="justify-content:center;margin-top:14px"><button type="button" class="btn small" id="cwCertPrintBtn">প্রিন্ট / PDF</button><button type="button" class="btn small ghost" id="cwCertBackBtn">রেজাল্ট শিটে ফিরুন</button></div>';
+  $("#cwResultSheet").style.display = "none";
+  $("#cwMarksheet").style.display = "none"; $("#cwMarksheet").innerHTML = "";
+  $("#cwResPrintBtn").style.display = "none";
+  box.style.display = "block";
+  $("#cwCertPrintBtn").addEventListener("click", () => printOnly($("#cwMeritCert .cert-sheet") || box, "landscape"));
+  $("#cwCertBackBtn").addEventListener("click", () => {
+    box.style.display = "none"; box.innerHTML = "";
     $("#cwResultSheet").style.display = "block";
     $("#cwResPrintBtn").style.display = "";
   });
