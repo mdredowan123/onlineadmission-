@@ -305,6 +305,32 @@ table.ms-scale-mini-t{font-size:8.5px;width:100%}
 #printRootContent .ms-sheet.ms-fill table.ms-table{flex:1}
 #printRootContent .rs-fill .twrap{flex:1;min-height:0}
 #printRootContent .rs-fill .twrap table{height:100%}
+/* ===== ট্যাবুলেশন শিট (tabulation): পুরো শ্রেণির ফল এক ছকে — কমপ্যাক্ট টেবিল, বিষয় বেশি হলে ধাপে ধাপে ছোট ফন্ট ===== */
+.tab-sheet{background:#fff;border:1.5px solid var(--green-dark);padding:18px 20px 14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.tab-head{display:flex;align-items:center;justify-content:center;gap:14px}
+.tab-logo{flex:none}
+.tab-logo img{width:64px;height:64px;object-fit:contain;display:block}
+.tab-hmain{text-align:center}
+.tab-iname{font-size:24px;font-weight:800;color:var(--green-dark);line-height:1.25}
+.tab-inameen{font-size:12.5px;letter-spacing:1.2px;color:var(--muted)}
+.tab-iaddr{font-size:12.5px;color:var(--muted)}
+.tab-title{text-align:center;font-size:20px;font-weight:800;color:var(--green-dark);margin-top:10px;text-decoration:underline;text-underline-offset:4px}
+.tab-meta{text-align:center;font-size:13.5px;font-weight:600;margin-top:4px}
+table.tab-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+.tab-table th{background:#eef4ef;color:var(--green-dark);border:1px solid #b9cfbc;padding:5px 6px;text-align:center;line-height:1.3}
+.tab-table td{border:1px solid #cfdccf;padding:4px 6px;text-align:center;line-height:1.3}
+.tab-table td.l,.tab-table th.l{text-align:left}
+.tab-table tbody tr:nth-child(even) td{background:#f7faf7}
+.tab-summary{margin-top:12px;font-weight:700;font-size:13.5px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#f2f8f4;text-align:center}
+.tab-sigrow{display:flex;justify-content:space-between;gap:24px;margin-top:46px}
+.tab-sig{flex:1;max-width:230px;text-align:center;border-top:1.5px solid #333;padding-top:5px;font-size:13px;font-weight:600}
+.tab-foot{text-align:center;font-size:11.5px;color:var(--muted);margin-top:14px}
+.tab-sheet.tab-compact .tab-iname{font-size:20px}
+.tab-sheet.tab-compact table.tab-table{font-size:11.5px}
+.tab-sheet.tab-compact .tab-table th,.tab-sheet.tab-compact .tab-table td{padding:3px 4px}
+.tab-sheet.tab-xcompact table.tab-table{font-size:10px}
+.tab-sheet.tab-xcompact .tab-table th,.tab-sheet.tab-xcompact .tab-table td{padding:2px 3px}
+
 /* ===== স্বীকৃতি সনদ (certificate — premium design) ===== */
 @page certLandscape{size:A4 landscape;margin:7mm}
 .cert-sheet{page:certLandscape;max-width:1000px;margin:0 auto;background:#fdfbf2;border:9px solid var(--green-dark);padding:5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -1419,11 +1445,13 @@ table.ms-scale-mini-t{font-size:8.5px;width:100%}
           <select id="cwResExamSel"><option value="">কোনো পরীক্ষা নেই</option></select>
           <button class="btn small" type="button" id="cwResGenBtn">রেজাল্ট তৈরি করুন</button>
           <button class="btn small ghost noprint" type="button" id="cwResPrintBtn" style="display:none">প্রিন্ট / PDF</button>
+          <button class="btn small gold noprint" type="button" id="cwTabSheetBtn" style="display:none">📋 ট্যাবুলেশন শিট</button>
         </div>
         <div class="msg" id="cwResMsg"></div>
         <div id="cwResultSheet" class="print-area" style="display:none"></div>
         <div id="cwMarksheet" class="print-area" style="display:none"></div>
         <div id="cwMeritCert" class="print-area" style="display:none"></div>
+        <div id="cwTabulation" class="print-area" style="display:none"></div>
       </div>
 
       <!-- বেতন ট্যাব (Part 33: মাসিক বেতন নির্ধারণ, আদায় ও আলাদা নম্বরের রশিদ) -->
@@ -3953,6 +3981,7 @@ function openClassWorkspace(classId, className){
   $("#cwResultSheet").style.display = "none"; $("#cwResultSheet").innerHTML = "";
   $("#cwMarksheet").style.display = "none"; $("#cwMarksheet").innerHTML = "";
   $("#cwMeritCert").style.display = "none"; $("#cwMeritCert").innerHTML = "";
+  $("#cwTabulation").style.display = "none"; $("#cwTabulation").innerHTML = "";
   window.scrollTo(0, 0);
   switchCwTab("students");
   loadCwSections().then(loadCwStudents);
@@ -5085,7 +5114,9 @@ async function generateCwResult(){
   $("#cwMarksheet").style.display = "none"; $("#cwMarksheet").innerHTML = "";
   $("#cwResultSheet").style.display = "none"; $("#cwResultSheet").innerHTML = "";
   $("#cwMeritCert").style.display = "none"; $("#cwMeritCert").innerHTML = "";
+  $("#cwTabulation").style.display = "none"; $("#cwTabulation").innerHTML = "";
   $("#cwResPrintBtn").style.display = "none";
+  $("#cwTabSheetBtn").style.display = "none";
   cwResult = null;
   if(!activeInstitution || !cwClassId) return;
   const examId = $("#cwResExamSel").value;
@@ -5187,6 +5218,7 @@ function renderCwResultSheet(){
     '<p class="noprint" style="color:var(--muted);font-size:13px;margin-top:8px">যেকোনো শিক্ষার্থীর সারিতে চাপ দিলে তার আলাদা মার্কশিট দেখা যাবে। প্রথম কলামের রোল নম্বর মেধা (মোট নম্বর) অনুযায়ী নির্ধারিত। পাস করা শিক্ষার্থীর জন্য 🏆 মেধা সনদ বোতামে তার মেধা সনদ তৈরি করা যাবে।</p>';
   box.style.display = "block";
   $("#cwResPrintBtn").style.display = "";
+  $("#cwTabSheetBtn").style.display = "";
   $$("#cwResultSheet tr[data-cwres]").forEach(tr => tr.addEventListener("click", () => openCwMarksheet(tr.getAttribute("data-cwres"))));
   $$("#cwResultSheet button[data-cwcert]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); openCwMeritCert(b.getAttribute("data-cwcert")); }));
 }
@@ -5244,6 +5276,7 @@ function openCwMarksheet(studentId){
     '<div class="toolbar noprint" style="justify-content:center;margin-top:14px"><button type="button" class="btn small" id="cwMsPrintBtn">প্রিন্ট / PDF</button><button type="button" class="btn small gold" id="cwMsCertBtn">🏆 মেধা সনদ</button><button type="button" class="btn small ghost" id="cwMsBackBtn">রেজাল্ট শিটে ফিরুন</button></div>';
   $("#cwResultSheet").style.display = "none";
   $("#cwResPrintBtn").style.display = "none";
+  $("#cwTabSheetBtn").style.display = "none";
   $("#cwMeritCert").style.display = "none"; $("#cwMeritCert").innerHTML = "";
   $("#cwMarksheet").style.display = "block";
   $("#cwMsPrintBtn").addEventListener("click", () => printOnly($("#cwMarksheet .ms-sheet") || $("#cwMarksheet"), "portrait"));
@@ -5252,6 +5285,7 @@ function openCwMarksheet(studentId){
     $("#cwMarksheet").style.display = "none"; $("#cwMarksheet").innerHTML = "";
     $("#cwResultSheet").style.display = "block";
     $("#cwResPrintBtn").style.display = "";
+    $("#cwTabSheetBtn").style.display = "";
   });
 }
 /* ===== ছাত্রের মেধা সনদ (merit certificate) — রেজাল্ট ট্যাব থেকে, শুধু পাস করা শিক্ষার্থীর জন্য।
@@ -5320,12 +5354,77 @@ function openCwMeritCert(studentId){
   $("#cwResultSheet").style.display = "none";
   $("#cwMarksheet").style.display = "none"; $("#cwMarksheet").innerHTML = "";
   $("#cwResPrintBtn").style.display = "none";
+  $("#cwTabSheetBtn").style.display = "none";
   box.style.display = "block";
   $("#cwCertPrintBtn").addEventListener("click", () => printOnly($("#cwMeritCert .cert-sheet") || box, "landscape"));
   $("#cwCertBackBtn").addEventListener("click", () => {
     box.style.display = "none"; box.innerHTML = "";
     $("#cwResultSheet").style.display = "block";
     $("#cwResPrintBtn").style.display = "";
+    $("#cwTabSheetBtn").style.display = "";
+  });
+}
+
+/* ===== ট্যাবুলেশন শিট (tabulation sheet) — পুরো শ্রেণির সম্পূর্ণ রেজাল্ট এক ছকে: প্রতিটা সক্রিয়
+   বিষয়ের কলাম, সারি মেধা অনুযায়ী। তথ্য আসে তৈরি-করা রেজাল্ট (cwResult) থেকেই — মোট/জিপিএ/
+   গ্রেড/মেধা অবস্থান আলাদা করে হিসাব হয় না, তাই রেজাল্ট শিট ও মার্কশিটের সঙ্গে হুবহু মেলে।
+   অনুপস্থিত বিষয়ে লাল ✗ (Part 20 নিয়ম — cwResult-এর per[sub].absent)। ===== */
+function buildTabulationHtml(){
+  const inst = activeInstitution;
+  const rows = cwResult.rows, subjects = cwResult.subjects;
+  const bn = v => certBnDigits(fmtNum(v));
+  let addr = inst ? [inst.address, inst.upazila, inst.district].filter(Boolean).join(", ") : "";
+  if(inst && inst.division) addr += (addr ? " — " : "") + inst.division + (String(inst.division).indexOf("বিভাগ") < 0 ? " বিভাগ" : "");
+  const totalStudents = rows.length;
+  const passCount = rows.filter(r => r.pass).length;
+  const failCount = totalStudents - passCount;
+  const passRate = totalStudents ? Math.round((passCount / totalStudents) * 1000) / 10 : 0;
+  const passRateTxt = certBnDigits(Number.isInteger(passRate) ? String(passRate) : passRate.toFixed(1));
+  const highest = totalStudents ? Math.max.apply(null, rows.map(r => r.total)) : 0;
+  const meta = ["পরীক্ষা: " + esc(cwResult.examName || "—"), "শ্রেণি: " + esc(cwClassName || "—")];
+  if(cwClassBranch) meta.push("শাখা: " + esc(branchBn(cwClassBranch)));
+  if(cwResult.yearName) meta.push("শিক্ষাবর্ষ: " + esc(cwResult.yearName));
+  const th = "<tr><th>মেধা স্থান</th><th class=\"l\">শিক্ষার্থীর নাম</th><th>কোড</th>" +
+    subjects.map(s => "<th>" + esc(s) + "</th>").join("") +
+    "<th>মোট</th><th>জিপিএ</th><th>গ্রেড</th><th>মন্তব্য</th></tr>";
+  const trs = rows.map(r =>
+    "<tr><td><b>" + certBnDigits(r.position) + "</b></td><td class=\"l\">" + esc(r.student.name_bn) + "</td><td>" + esc(r.student.student_code) + "</td>" +
+    subjects.map(sub => { const p = r.per[sub]; if(!p) return "<td>—</td>"; if(p.absent) return '<td class="absx" title="অনুপস্থিত">✗</td>'; return "<td>" + bn(p.obtained) + "</td>"; }).join("") +
+    "<td><b>" + bn(r.total) + "</b></td><td>" + certBnDigits(r.gpa.toFixed(2)) + "</td><td>" + esc(r.grade) + "</td><td>" +
+    (r.pass ? "পাস" : ("ফেল" + (r.hasAbsent ? '<div style="font-size:10.5px;color:var(--red)">✗ ' + certBnDigits(r.absentCount) + "টি বিষয়ে অনুপস্থিত</div>" : ""))) + "</td></tr>").join("");
+  return '<div class="tab-sheet">' +
+    '<div class="tab-head">' +
+    (inst && inst.logo_url ? '<div class="tab-logo"><img src="' + esc(inst.logo_url) + '" alt="" onerror="this.parentNode.style.display=\'none\'"></div>' : "") +
+    '<div class="tab-hmain"><div class="tab-iname">' + esc(inst ? inst.name_bn : "প্রতিষ্ঠান") + "</div>" +
+    (inst && inst.name_en ? '<div class="tab-inameen">' + esc(inst.name_en) + "</div>" : "") +
+    (addr ? '<div class="tab-iaddr">' + esc(addr) + "</div>" : "") + "</div></div>" +
+    '<div class="tab-title">ট্যাবুলেশন শিট</div>' +
+    '<div class="tab-meta">' + meta.join(" • ") + "</div>" +
+    '<div class="twrap"><table class="tab-table"><thead>' + th + "</thead><tbody>" + trs + "</tbody></table></div>" +
+    '<div class="tab-summary">মোট শিক্ষার্থী: ' + certBnDigits(totalStudents) + " জন • পাস: " + certBnDigits(passCount) + " জন • ফেল: " + certBnDigits(failCount) + " জন • পাসের হার: " + passRateTxt + "% • সর্বোচ্চ মোট নম্বর: " + bn(highest) + "</div>" +
+    '<div class="tab-sigrow"><div class="tab-sig">শ্রেণি শিক্ষক</div><div class="tab-sig">পরীক্ষা নিয়ন্ত্রক</div><div class="tab-sig">অধ্যক্ষ</div></div>' +
+    '<div class="tab-foot">Powered by <b>ONLINE ADMISSION</b></div>' +
+    "</div>";
+}
+function openCwTabulation(){
+  if(!cap("results")) return;
+  if(!cwResult) return;
+  hideMsg("cwResMsg");
+  const box = $("#cwTabulation");
+  box.innerHTML = buildTabulationHtml() +
+    '<div class="toolbar noprint" style="justify-content:center;margin-top:14px"><button type="button" class="btn small" id="cwTabPrintBtn">প্রিন্ট / PDF</button><button type="button" class="btn small ghost" id="cwTabBackBtn">রেজাল্ট শিটে ফিরুন</button></div>';
+  $("#cwResultSheet").style.display = "none";
+  $("#cwMarksheet").style.display = "none"; $("#cwMarksheet").innerHTML = "";
+  $("#cwMeritCert").style.display = "none"; $("#cwMeritCert").innerHTML = "";
+  $("#cwResPrintBtn").style.display = "none";
+  $("#cwTabSheetBtn").style.display = "none";
+  box.style.display = "block";
+  $("#cwTabPrintBtn").addEventListener("click", () => printOnly($("#cwTabulation"), "landscape"));
+  $("#cwTabBackBtn").addEventListener("click", () => {
+    box.style.display = "none"; box.innerHTML = "";
+    $("#cwResultSheet").style.display = "block";
+    $("#cwResPrintBtn").style.display = "";
+    $("#cwTabSheetBtn").style.display = "";
   });
 }
 
@@ -6524,6 +6623,28 @@ function fitResultSheetToPage(content, clone, orientation){
   clone.style.zoom = z;
   clone.style.height = (printableH / z) + "px";
 }
+
+/* ট্যাবুলেশন শিটের ফিট (প্রস্থ-ভিত্তিক): ক্লোনকে বাছাই করা দিকের ছাপার-যোগ্য প্রস্থে বসিয়ে বিষয়-সংখ্যা
+   অনুযায়ী compact ধাপ বসে (বিষয় >৮ হলে tab-compact, >১২ হলে আরও tab-xcompact); তবু টেবিল প্রস্থ
+   ছাড়ালে zoom দিয়ে প্রস্থে আটকানো হয় (মেঝে ০.৪৫)। উচ্চতা এক পৃষ্ঠায় জোর করা হয় না — সারি বেশি
+   হলে শিট পরের পৃষ্ঠায় গড়ায়, যা ট্যাবুলেশন শিটের স্বাভাবিক রূপ। */
+function fitTabulationToPage(content, clone, orientation){
+  const d = printDims(orientation);
+  content.style.width = d.wMm + "mm";
+  const sheet = clone.querySelector(".tab-sheet") || clone;
+  const thCount = clone.querySelectorAll(".tab-table thead th").length;
+  const subjects = Math.max(0, thCount - 7);
+  if(subjects > 8) sheet.classList.add("tab-compact");
+  if(subjects > 12) sheet.classList.add("tab-xcompact");
+  const printableW = d.wMm * PR_PXMM;
+  const tbl = clone.querySelector(".tab-table");
+  const w = Math.max(clone.scrollWidth || 0, tbl ? (tbl.scrollWidth || tbl.offsetWidth || 0) : 0);
+  if(w > printableW){
+    let z = printableW / w;
+    z = Math.max(z, 0.45);
+    clone.style.zoom = z;
+  }
+}
 function updatePrintOrientBar(){
   const st = _printState; if(!st) return;
   const p = $("#poPortraitBtn"), l = $("#poLandscapeBtn");
@@ -6557,6 +6678,7 @@ function renderPrintClone(){
   ps.textContent = "@page{size:A4 " + st.orientation + ";margin:6mm}";
   if(st.kind === "idcard") fitIdCardsToPage(content, clone, st.orientation);
   else if(st.kind === "result") fitResultSheetToPage(content, clone, st.orientation);
+  else if(st.kind === "tabulation") fitTabulationToPage(content, clone, st.orientation);
   else if(st.kind === "marksheet"){
     const sheet = clone.classList && clone.classList.contains("ms-sheet") ? clone : clone.querySelector(".ms-sheet");
     if(sheet) fitMarksheetToPage(content, sheet, st.orientation);
@@ -6588,6 +6710,7 @@ function printOnly(el, mode){
   if(mode === "idcard"){ kind = "idcard"; natural = "portrait"; }
   else if((el.classList && el.classList.contains("rcp-sheet")) || (el.querySelector && el.querySelector(".rcp-sheet"))){ kind = "receipt"; natural = "portrait"; }
   else if(el.id === "cwResultSheet"){ kind = "result"; natural = "portrait"; }
+  else if(el.id === "cwTabulation"){ kind = "tabulation"; natural = "landscape"; }
   else if((el.classList && el.classList.contains("cert-sheet")) || (el.querySelector && el.querySelector(".cert-sheet"))){ kind = "certificate"; natural = "landscape"; }
   else if((el.classList && el.classList.contains("ms-sheet")) || (el.querySelector && el.querySelector(".ms-sheet"))){ kind = "marksheet"; natural = "portrait"; }
   _printState = { el: el, kind: kind, orientation: natural };
@@ -6610,6 +6733,7 @@ const _printDoBtn = $("#printDoBtn"); if(_printDoBtn) _printDoBtn.addEventListen
 function cwPrint(el, mode){ printOnly(el, mode); }
 $("#cwResGenBtn").addEventListener("click", generateCwResult);
 $("#cwResPrintBtn").addEventListener("click", () => printOnly($("#cwResultSheet"), "portrait"));
+$("#cwTabSheetBtn").addEventListener("click", openCwTabulation);
 
 async function dashAppAction(act, id, apps){
   const a = apps.find(x => x.id === id); if(!a || !activeInstitution) return;
