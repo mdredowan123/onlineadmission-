@@ -514,7 +514,7 @@ table.ms-scale-mini-t{font-size:8.5px;width:100%}
       <a href="#/dashboard" data-nav="dashboard" id="navDash" style="display:none">ড্যাশবোর্ড</a>
       <a href="#" id="navLogout" style="display:none">লগআউট</a>
     </nav>
-    <div class="hbell-wrap">
+    <div class="hbell-wrap" id="headerBellWrap" style="display:none">
       <button type="button" class="hbell-btn" id="soundToggleBtn" title="নোটিফিকেশন শব্দ চালু/বন্ধ">🔊</button>
       <button type="button" class="hbell-btn" id="headerBellBtn" aria-label="সর্বশেষ নোটিশ">🔔<span class="hbell-badge" id="headerBellBadge" style="display:none"></span></button>
       <div class="hbell-panel" id="headerBellPanel" style="display:none">
@@ -1614,16 +1614,35 @@ async function loadHome(){
    দিয়ে একত্র করে দেখায় — ব্যাজ = শেষ ৭ দিনে প্রকাশিত নোটিশের
    সংখ্যা, প্যানেল = শেষ ৩০ দিনের সর্বশেষ ১০টি। স্ট্রিপ: সবচেয়ে
    সাম্প্রতিক নোটিশটি হোমের একদম উপরে হলুদ হাইলাইটে।
+   দৃশ্যমানতা: স্ট্রিপ ও ঘণ্টা শুধু লগইন করা ব্যবহারকারী দেখতে পায় —
+   লগইন ছাড়া দুটোই লুকানো থাকে এবং ফিডের কোনো RPC কল হয় না।
+   refreshSession() প্রতিটি অথ-পরিবর্তনে (বুট/লগইন/লগআউট)
+   updateHomeNoticeVisibility() ডেকে অবস্থা হালনাগাদ করে।
    শব্দ: WebAudio দুই-সুরের চাইম — গণনা বাড়লেই বাজে (হেডার ঘণ্টা ও
    ড্যাশবোর্ড ঘণ্টা দুটোতেই)। শেষ-দেখা গণনা localStorage-এ থাকে এবং
    চাইমের সিদ্ধান্তের পরেই তা হালনাগাদ হয় — তাই লগইনের পর
    অপেক্ষমাণ নোটিফিকেশন থাকলে শব্দ নির্ভরযোগ্যভাবে একবার বাজে। */
 let homeNoticesAll = [], homeNoticesLoadedAt = 0, homeNoticesLoading = false, headerBellOpen = false;
+/* হোম নোটিশ স্ট্রিপ + হেডার ঘণ্টা (ব্যাজ ও শব্দ-টগলসহ) শুধু লগইন
+   করা ব্যবহারকারীর জন্য। লগইন না থাকলে সব লুকিয়ে যায়; লগইন হলে
+   ঘণ্টা-র‍্যাপ ফিরে আসে (স্ট্রিপ renderHomeNotices() নিজে দেখায়)। */
+function updateHomeNoticeVisibility(){
+  const wrap = $("#headerBellWrap"), strip = $("#homeNoticeStrip"), badge = $("#headerBellBadge");
+  if(!currentUser){
+    if(wrap) wrap.style.display = "none";
+    if(strip){ strip.style.display = "none"; strip.innerHTML = ""; }
+    if(badge) badge.style.display = "none";
+    if(headerBellOpen) toggleHeaderBell(false);
+  } else {
+    if(wrap) wrap.style.display = "";
+  }
+}
 function noticeTs(n){
   const t = n.created_at ? Date.parse(n.created_at) : (n.notice_date ? Date.parse(n.notice_date) : 0);
   return isNaN(t) ? 0 : t;
 }
 async function loadHomeNotices(insts){
+  if(!currentUser){ updateHomeNoticeVisibility(); return; } /* লগইন ছাড়া ফিড লোডই হবে না */
   if(homeNoticesLoading) return;
   if(homeNoticesLoadedAt && (Date.now() - homeNoticesLoadedAt) < 60000){ renderHomeNotices(); return; }
   homeNoticesLoading = true;
@@ -1653,6 +1672,11 @@ async function loadHomeNotices(insts){
 }
 function renderHomeNotices(){
   const badge = $("#headerBellBadge"), listEl = $("#headerBellList"), strip = $("#homeNoticeStrip");
+  if(!currentUser){ /* লগইন ছাড়া স্ট্রিপ/ব্যাজ আঁকা হবে না, "home" চাইমও নয় */
+    if(badge) badge.style.display = "none";
+    if(strip){ strip.style.display = "none"; strip.innerHTML = ""; }
+    return;
+  }
   const now = Date.now();
   const within = days => homeNoticesAll.filter(n => { const t = noticeTs(n); return t && (now - t) <= days * 86400000 && t <= now + 86400000; });
   const newOnes = within(7), recent = within(30);
@@ -2212,6 +2236,10 @@ async function refreshSession(){
     }
   }
   ["Login","Logout","Admin","Dash"].forEach(k => { const b = $("#bnav" + k), t = $("#nav" + k); if(b && t) b.style.display = t.style.display; });
+  /* হোম নোটিশ স্ট্রিপ + হেডার ঘণ্টা: শুধু লগইন থাকলে দেখা যাবে —
+     লগইনে ফিড লোড হয়, লগআউটে রিফ্রেশ ছাড়াই লুকিয়ে যায় */
+  updateHomeNoticeVisibility();
+  if(currentUser) loadHomeNotices();
   return currentUser;
 }
 $("#navLogout").addEventListener("click", async e => { e.preventDefault(); await sb.auth.signOut(); await refreshSession(); location.hash = "#/"; route(); });
