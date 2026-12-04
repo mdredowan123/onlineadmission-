@@ -889,8 +889,8 @@ table.ms-scale-mini-t{font-size:8.5px;width:100%}
 
     <h3 style="margin:24px 0 8px">সব প্রতিষ্ঠান</h3>
     <div class="twrap"><table>
-      <thead><tr><th>প্রতিষ্ঠান</th><th>ধরন</th><th>জেলা</th><th>স্ট্যাটাস</th><th>পদক্ষেপ</th></tr></thead>
-      <tbody id="adminInstTable"><tr><td colspan="5">লোড হচ্ছে…</td></tr></tbody>
+      <thead><tr><th>প্রতিষ্ঠান</th><th>ধরন</th><th>জেলা</th><th>স্ট্যাটাস</th><th>সীমা ও মেয়াদ</th><th>পদক্ষেপ</th></tr></thead>
+      <tbody id="adminInstTable"><tr><td colspan="6">লোড হচ্ছে…</td></tr></tbody>
     </table></div>
 
     <h3 style="margin:24px 0 8px">সাম্প্রতিক Audit Log (সর্বশেষ ২০)</h3>
@@ -915,6 +915,13 @@ table.ms-scale-mini-t{font-size:8.5px;width:100%}
       <p style="margin-top:10px">প্রতিষ্ঠান অনুমোদনের পরও আপনার অ্যাকাউন্ট যুক্ত না হলে অ্যাডমিনের সাথে যোগাযোগ করুন:</p>
       <p style="margin-top:8px"><a class="btn wa" id="dashEmptyWaBtn" href="#" target="_blank" rel="noopener" style="display:none">💬 অ্যাডমিনের সাথে যোগাযোগ করুন</a></p>
     </div>
+    <div id="dashLock" class="card" style="display:none;text-align:center;padding:30px 18px;margin-bottom:14px">
+      <div style="font-size:46px;line-height:1">⏰</div>
+      <h3 style="margin:10px 0 6px">এই প্রতিষ্ঠানের ব্যবহারের মেয়াদ শেষ</h3>
+      <p id="dashLockRange" style="color:var(--muted);margin:4px 0"></p>
+      <p style="margin:8px 0 0">মেয়াদ বাড়াতে অ্যাডমিনের সঙ্গে যোগাযোগ করুন। আপনার প্রতিষ্ঠানের সব তথ্য নিরাপদে সংরক্ষিত আছে — মেয়াদ বাড়ালেই আগের মতো সব ফিরে পাবেন।</p>
+      <p style="margin-top:14px"><a class="btn wa" id="dashLockWaBtn" href="#" target="_blank" rel="noopener" style="display:none">💬 WhatsApp-এ অ্যাডমিনের সঙ্গে যোগাযোগ করুন</a></p>
+    </div>
     <div id="dashBody" style="display:none">
       <div id="dashInstBanner" class="inst-banner" style="display:none">
         <img id="dashInstLogo" alt="" style="display:none">
@@ -932,6 +939,7 @@ table.ms-scale-mini-t{font-size:8.5px;width:100%}
       <div class="card" id="dashCertStrip" style="display:none;margin-bottom:14px;border-left:5px solid var(--gold);align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
         <div style="font-size:15.5px">স্বীকৃতি নম্বর: <b id="dashCertNo" style="color:var(--green-dark)">—</b>
           <div style="font-size:13px;color:var(--muted);margin-top:2px">এই প্ল্যাটফর্ম থেকে প্রাপ্ত আপনার প্রতিষ্ঠানের স্বীকৃতি পত্র — যেকোনো সময় এখান থেকে ডাউনলোড করতে পারবেন।</div>
+          <div id="dashStudentInfo" style="font-size:13.5px;color:var(--green-dark);margin-top:4px;display:none"></div>
         </div>
         <button class="btn gold" type="button" id="dashCertStripBtn">স্বীকৃতি পত্র (সনদ) দেখুন / ডাউনলোড</button>
       </div>
@@ -1030,6 +1038,7 @@ table.ms-scale-mini-t{font-size:8.5px;width:100%}
           <label style="margin:0">শিক্ষাবর্ষ:</label>
           <select id="dashYearSel" style="width:auto"></select>
           <span class="tag gold" id="dashYearPastNote" style="display:none">পুরনো শিক্ষাবর্ষ — শুধু দেখার জন্য</span>
+          <span class="tag gold" id="dashAccessNote" style="display:none">এই শিক্ষাবর্ষটি আপনার প্রতিষ্ঠানের মেয়াদের বাইরে — শুধু দেখা ও প্রিন্ট করা যাবে</span>
           <button class="btn gold" type="button" id="dashNewYearBtn" style="display:none">📅 নতুন শিক্ষাবর্ষ শুরু করুন</button>
         </div>
         <p style="color:var(--muted);font-size:13px;margin-top:6px">পুরনো শিক্ষাবর্ষ বাছলে সেই বছরের শ্রেণি, হাজিরা, নম্বর ও ফলাফল শুধু দেখা যাবে — বদলানো যাবে না। নতুন ভর্তি ও নতুন তথ্য শুধু চলমান শিক্ষাবর্ষেই হবে।</p>
@@ -2561,21 +2570,90 @@ async function adminAppAction(act, id, all){
   await loadAdmin();
   if(afterMsg) showMsg("adminMsg", afterMsg.type, afterMsg.text);
 }
+/* Part 24: SA প্যানেলে শিক্ষার্থী সীমা ও ব্যবহারের মেয়াদের ঘর।
+   দ্রষ্টব্য: Part 4-এর গোপনীয়তা নীতিতে Super Admin কোনো প্রতিষ্ঠানের
+   শিক্ষার্থী পড়তে পারেন না — তাই এখানে শিক্ষার্থীর সংখ্যা দেখানো হয়
+   না, শুধু সীমা ও মেয়াদের মান ও নিয়ন্ত্রণ। */
+function saLimitCell(i){
+  const lim = instStudentLimit(i);
+  const limTxt = lim === null ? "আনলিমিটেড" : ("সর্বোচ্চ " + lim + " জন");
+  const per = accessPeriodText(i);
+  return "<div style='font-size:13px'>শিক্ষার্থী সীমা: <b>" + esc(limTxt) + "</b></div>" +
+    "<div style='display:flex;gap:4px;margin:5px 0;align-items:center;flex-wrap:wrap'>" +
+      "<input type='number' min='0' step='1' placeholder='সংখ্যা' data-slimit='" + i.id + "' value='" + (lim === null ? "" : lim) + "' style='width:80px;padding:4px 6px'>" +
+      '<button class="btn small" data-sact="setlimit" data-id="' + i.id + '">সীমা বসান</button>' +
+      (lim !== null ? '<button class="btn small ghost" data-sact="unlimit" data-id="' + i.id + '">আনলিমিটেড করুন</button>' : "") +
+    "</div>" +
+    "<div style='font-size:13px'>মেয়াদ: <b>" + esc(per ? per : "আনলিমিটেড") + "</b></div>" +
+    "<div style='display:flex;gap:4px;margin-top:5px;align-items:center;flex-wrap:wrap'>" +
+      "<input type='date' data-pstart='" + i.id + "' value='" + esc(i.access_start_date ? String(i.access_start_date).slice(0, 10) : "") + "' style='padding:4px 6px' title='শুরুর তারিখ'>" +
+      "<input type='date' data-pend='" + i.id + "' value='" + esc(i.access_end_date ? String(i.access_end_date).slice(0, 10) : "") + "' style='padding:4px 6px' title='শেষের তারিখ'>" +
+      '<button class="btn small" data-sact="setperiod" data-id="' + i.id + '">মেয়াদ বসান</button>' +
+      (per ? '<button class="btn small ghost" data-sact="clearperiod" data-id="' + i.id + '">মেয়াদ তুলে দিন</button>' : "") +
+    "</div>";
+}
+async function saLimitAction(act, inst){
+  const id = inst.id;
+  const colErr = e => { const m = String((e && e.message) || ""); return m.indexOf("student_limit") >= 0 || m.indexOf("access_start_date") >= 0 || m.indexOf("access_end_date") >= 0 || m.indexOf("column") >= 0; };
+  const colErrMsg = "সংরক্ষণ করা যায়নি — এই সুবিধার জন্য আগে Supabase → SQL Editor-এ Part 24 SQL চালাতে হবে।";
+  let afterMsg = null;
+  if(act === "setlimit"){
+    const inp = document.querySelector("input[data-slimit='" + id + "']");
+    const raw = inp ? String(inp.value).trim() : "";
+    const val = Number(raw);
+    if(raw === "" || !isFinite(val) || val < 0 || Math.floor(val) !== val) return showMsg("adminMsg", "err", "সঠিক শিক্ষার্থী সংখ্যা লিখুন (০ বা তার বেশি পূর্ণ সংখ্যা)।");
+    const r = await sb.from("institutions").update({ student_limit: val }).eq("id", id);
+    if(r.error) return showMsg("adminMsg", "err", colErr(r.error) ? colErrMsg : friendlyError(r.error));
+    await audit("STUDENT_LIMIT_SET", id, inst.name_bn || "", { student_limit: val, previous: inst.student_limit == null ? null : inst.student_limit });
+    afterMsg = { type: "ok", text: "“" + (inst.name_bn || "") + "” — শিক্ষার্থী সীমা বসানো হয়েছে: সর্বোচ্চ " + val + " জন।" };
+  }
+  if(act === "unlimit"){
+    const r = await sb.from("institutions").update({ student_limit: null }).eq("id", id);
+    if(r.error) return showMsg("adminMsg", "err", colErr(r.error) ? colErrMsg : friendlyError(r.error));
+    await audit("STUDENT_LIMIT_SET", id, inst.name_bn || "", { student_limit: null, previous: inst.student_limit == null ? null : inst.student_limit });
+    afterMsg = { type: "ok", text: "“" + (inst.name_bn || "") + "” — শিক্ষার্থী সীমা আনলিমিটেড করা হয়েছে।" };
+  }
+  if(act === "setperiod"){
+    const sEl = document.querySelector("input[data-pstart='" + id + "']");
+    const eEl = document.querySelector("input[data-pend='" + id + "']");
+    const sv = sEl ? sEl.value : "";
+    const ev = eEl ? eEl.value : "";
+    if(!sv && !ev) return showMsg("adminMsg", "err", "অন্তত একটি তারিখ দিন — অথবা “মেয়াদ তুলে দিন” চাপুন।");
+    if(sv && ev && sv > ev) return showMsg("adminMsg", "err", "শুরুর তারিখ শেষের তারিখের পরে হতে পারবে না।");
+    const r = await sb.from("institutions").update({ access_start_date: sv || null, access_end_date: ev || null }).eq("id", id);
+    if(r.error) return showMsg("adminMsg", "err", colErr(r.error) ? colErrMsg : friendlyError(r.error));
+    await audit("ACCESS_PERIOD_SET", id, inst.name_bn || "", { access_start_date: sv || null, access_end_date: ev || null, previous_start: inst.access_start_date || null, previous_end: inst.access_end_date || null });
+    afterMsg = { type: "ok", text: "“" + (inst.name_bn || "") + "” — ব্যবহারের মেয়াদ বসানো হয়েছে: " + accessPeriodText({ access_start_date: sv || null, access_end_date: ev || null }) + "।" };
+  }
+  if(act === "clearperiod"){
+    const r = await sb.from("institutions").update({ access_start_date: null, access_end_date: null }).eq("id", id);
+    if(r.error) return showMsg("adminMsg", "err", colErr(r.error) ? colErrMsg : friendlyError(r.error));
+    await audit("ACCESS_PERIOD_SET", id, inst.name_bn || "", { access_start_date: null, access_end_date: null, previous_start: inst.access_start_date || null, previous_end: inst.access_end_date || null });
+    afterMsg = { type: "ok", text: "“" + (inst.name_bn || "") + "” — ব্যবহারের মেয়াদ তুলে দেওয়া হয়েছে (আনলিমিটেড)।" };
+  }
+  await loadAdmin();
+  if(afterMsg) showMsg("adminMsg", afterMsg.type, afterMsg.text);
+}
 function renderAdminInstTable(list){
   $("#adminInstTable").innerHTML = list.length ? list.map(i =>
     "<tr><td>" + esc(i.name_bn) + "</td><td>" + esc(i.type || "—") + "</td><td>" + esc(i.district || "—") + "</td>" +
     '<td><span class="' + pillClass(i.status) + '">' + esc(statusBn(i.status)) + "</span></td>" +
+    "<td>" + saLimitCell(i) + "</td>" +
     "<td style='white-space:nowrap'>" +
       (i.status !== "SUSPENDED" ? '<button class="btn small red" data-sact="suspend" data-id="' + i.id + '">স্থগিত</button> ' : "") +
       (i.status === "SUSPENDED" ? '<button class="btn small" data-sact="reactivate" data-id="' + i.id + '">পুনঃচালু</button> ' : "") +
       '<button class="btn small red" data-sact="remove" data-id="' + i.id + '">🗑 স্থায়ীভাবে রিমুভ</button>' +
     "</td></tr>").join("")
-    : '<tr><td colspan="5">কোনো প্রতিষ্ঠান নেই।</td></tr>';
+    : '<tr><td colspan="6">কোনো প্রতিষ্ঠান নেই।</td></tr>';
   $$("#adminInstTable button[data-sact]").forEach(b => b.addEventListener("click", async () => {
     const id = b.getAttribute("data-id"); const act = b.getAttribute("data-sact");
     if(act === "remove"){
       const inst = list.find(x => x.id === id); if(!inst) return;
       return adminRemoveInstitution(inst);
+    }
+    if(act === "setlimit" || act === "unlimit" || act === "setperiod" || act === "clearperiod"){
+      const inst = list.find(x => x.id === id); if(!inst) return;
+      return saLimitAction(act, inst);
     }
     const isSusp = act === "suspend";
     const reason = prompt(isSusp ? "স্থগিতের কারণ লিখুন:" : "পুনঃচালুর নোট (ঐচ্ছিক):"); if(reason === null) return;
@@ -2646,6 +2724,125 @@ $("#instSelector").addEventListener("change", e => {
 async function countOf(table, instId){
   const r = await sb.from(table).select("id", { count: "exact", head: true }).eq("institution_id", instId);
   return r.error ? "—" : String(r.count == null ? 0 : r.count);
+}
+
+/* ===== Part 24: শিক্ষার্থী সীমা ও ব্যবহারের মেয়াদ (Super Admin নির্ধারিত) =====
+   institutions.student_limit (NULL = আনলিমিটেড) এবং
+   access_start_date / access_end_date (NULL = ওই দিকে বাধা নেই)।
+   Part 24 SQL না চললে কলামগুলো থাকে না — তখন সব মান undefined
+   হয়ে "বাধা নেই" আচরণই হয় (graceful)। */
+function instStudentLimit(inst){
+  const v = inst ? inst.student_limit : null;
+  if(v === null || v === undefined || v === "") return null;
+  const n = Number(v);
+  return isNaN(n) ? null : n;
+}
+function studentLimitMsg(limit){
+  let msg = "এই প্রতিষ্ঠানের শিক্ষার্থী সীমা পূর্ণ (সর্বোচ্চ " + limit + " জন)। সীমা বাড়াতে Super Admin-এর সঙ্গে যোগাযোগ করুন।";
+  const wa = ownerWhatsApp();
+  if(wa) msg += " (WhatsApp: " + wa + ")";
+  return msg;
+}
+function isStudentLimitError(err){
+  return String((err && err.message) || "").indexOf("STUDENT_LIMIT_REACHED") >= 0;
+}
+async function studentLimitFull(inst){
+  const lim = instStudentLimit(inst);
+  if(lim === null) return false;
+  const r = await sb.from("students").select("id", { count: "exact", head: true }).eq("institution_id", inst.id).eq("is_active", true);
+  if(r.error) return false; /* যাচাই করা না গেলে সার্ভারের ট্রিগারই চূড়ান্ত বাধা দেবে */
+  return (r.count == null ? 0 : r.count) >= lim;
+}
+function instAccessPeriod(inst){
+  const norm = v => {
+    if(v === null || v === undefined || v === "") return null;
+    const s = String(v).slice(0, 10);
+    return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null;
+  };
+  return { start: norm(inst ? inst.access_start_date : null), end: norm(inst ? inst.access_end_date : null) };
+}
+function todayDhakaStr(ref){
+  try{
+    const d = ref ? new Date(ref) : new Date();
+    const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d);
+    const g = t => { const p = parts.find(x => x.type === t); return p ? p.value : ""; };
+    const out = g("year") + "-" + g("month") + "-" + g("day");
+    if(/^\d{4}-\d{2}-\d{2}$/.test(out)) return out;
+    throw new Error("bad");
+  }catch(e){
+    const d = ref ? new Date(ref) : new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+}
+function accessLockState(inst, todayStr){
+  const p = instAccessPeriod(inst);
+  if(!p.start && !p.end) return { locked: false, reason: null };
+  const t = todayStr || todayDhakaStr();
+  if(p.start && t < p.start) return { locked: true, reason: "before" };
+  if(p.end && t > p.end) return { locked: true, reason: "after" };
+  return { locked: false, reason: null };
+}
+function bnDateStr(iso){
+  if(!iso) return "";
+  const m = String(iso).slice(0, 10).split("-");
+  if(m.length !== 3) return String(iso);
+  const dt = new Date(Number(m[0]), Number(m[1]) - 1, Number(m[2]));
+  try{ return dt.toLocaleDateString("bn-BD", { day: "2-digit", month: "long", year: "numeric" }); }
+  catch(e){ return String(iso); }
+}
+function accessPeriodText(inst){
+  const p = instAccessPeriod(inst);
+  if(!p.start && !p.end) return "";
+  if(p.start && p.end) return bnDateStr(p.start) + " – " + bnDateStr(p.end);
+  if(p.start) return bnDateStr(p.start) + " থেকে";
+  return bnDateStr(p.end) + " পর্যন্ত";
+}
+/* শিক্ষাবর্ষের নাম থেকে ক্যালেন্ডার সালের ব্যাপ্তি (১ জানুয়ারি – ৩১ ডিসেম্বর);
+   নাম থেকে সাল বোঝা না গেলে null — তখন কোনো বাধা ধরা হয় না */
+function yearSpanOf(label){
+  const t = bnDigitsToEn(label == null ? "" : label).trim();
+  let y = null;
+  if(/^\d{4}$/.test(t)) y = Number(t);
+  else { const m = t.match(/(?:19|20)\d{2}/); if(m) y = Number(m[0]); }
+  if(!y) return null;
+  return { year: y, start: y + "-01-01", end: y + "-12-31" };
+}
+function spanOutsidePeriod(span, period){
+  if(!span || !period) return false;
+  if(period.end && span.start > period.end) return true;
+  if(period.start && span.end < period.start) return true;
+  return false;
+}
+function yearOutOfAccess(yearObj, inst){
+  const p = instAccessPeriod(inst);
+  if(!p.start && !p.end) return false;
+  const label = (yearObj && typeof yearObj === "object") ? yearObj.name : yearObj;
+  const span = yearSpanOf(label);
+  if(!span) return false;
+  return spanOutsidePeriod(span, p);
+}
+function dashSelYearOutOfAccess(){
+  if(!activeInstitution) return false;
+  const y = (typeof dashSelectedYear === "function") ? dashSelectedYear() : null;
+  return y ? yearOutOfAccess(y, activeInstitution) : false;
+}
+function cwYearOutOfAccess(){
+  if(!activeInstitution || !cwClassYearId) return false;
+  const y = (dashYears || []).find(x => x.id === cwClassYearId);
+  return y ? yearOutOfAccess(y, activeInstitution) : false;
+}
+async function setupDashLockWa(inst){
+  const a = $("#dashLockWaBtn"); if(!a) return;
+  await loadPlatformSettings();
+  const num = ownerWhatsApp();
+  if(num){
+    const text = "আসসালামু আলাইকুম, আমি ONLINE ADMISSION অ্যাডমিনের সঙ্গে যোগাযোগ করতে চাই। আমার প্রতিষ্ঠান '" + (inst.name_bn || "") + "'-এর ব্যবহারের মেয়াদ শেষ হয়ে গেছে — মেয়াদ বাড়াতে চাই।";
+    a.href = waLink(num, text);
+    a.style.display = "";
+  } else {
+    a.removeAttribute("href");
+    a.style.display = "none";
+  }
 }
 /* ===== প্রতিষ্ঠানের তথ্য সম্পাদনা (শুধু Owner/Admin) ===== */
 let ieColorCleared = false, ieFilledFor = null;
@@ -3032,6 +3229,24 @@ $("#dashNotifBtn").addEventListener("click", () => toggleNotifPanel());
 async function renderDashboard(){
   const inst = activeInstitution; if(!inst) return;
   if(cwInstId && cwInstId !== inst.id) closeClassWorkspace(true);
+  /* Part 24: ব্যবহারের মেয়াদ আজকের তারিখের (Asia/Dhaka) বাইরে হলে
+     পুরো ড্যাশবোর্ডের বদলে লক স্ক্রিন — কোনো তালিকা/ফরম/ওয়ার্কস্পেস
+     দেখা যাবে না; প্রতিষ্ঠান বদলালে (সিলেক্টর) আবার যাচাই হয় */
+  const lockEl = $("#dashLock");
+  if(accessLockState(inst).locked){
+    if(lockEl){
+      lockEl.style.display = "block";
+      const rg = $("#dashLockRange");
+      if(rg) rg.textContent = "আপনার প্রতিষ্ঠানের নির্ধারিত মেয়াদ: " + accessPeriodText(inst);
+      setupDashLockWa(inst);
+    }
+    const db0 = $("#dashBody"); if(db0) db0.style.display = "none";
+    const ws0 = $("#classWorkspace"); if(ws0) ws0.style.display = "none";
+    return;
+  }
+  if(lockEl) lockEl.style.display = "none";
+  const db1 = $("#dashBody"), ws1 = $("#classWorkspace");
+  if(db1 && (!ws1 || ws1.style.display === "none")) db1.style.display = "block";
   const mm = myMemberships.find(x => x.institution_id === inst.id);
   $("#myRole").textContent = "ভূমিকা: " + (mm ? mm.role : "—");
   /* প্রতিষ্ঠানের নাম ব্যানার + স্বীকৃতি স্ট্রিপ */
@@ -3052,6 +3267,19 @@ async function renderDashboard(){
     if(strip){
       strip.style.display = "flex";
       $("#dashCertNo").textContent = inst.registration_no ? inst.registration_no : "এখনো তৈরি হয়নি";
+    }
+    /* Part 24: শিক্ষার্থী সংখ্যা / সীমা / ব্যবহারের মেয়াদের তথ্য লাইন */
+    const si = $("#dashStudentInfo");
+    if(si){
+      const lim = instStudentLimit(inst);
+      const sc = await sb.from("students").select("id", { count: "exact", head: true }).eq("institution_id", inst.id).eq("is_active", true);
+      let txt = "";
+      if(!sc.error) txt = "শিক্ষার্থী: " + String(sc.count == null ? 0 : sc.count) + " জন";
+      if(lim !== null) txt += (txt ? " • " : "") + "শিক্ষার্থী সীমা: " + lim + " জন";
+      const per = accessPeriodText(inst);
+      if(per) txt += (txt ? " • " : "") + "ব্যবহারের মেয়াদ: " + per;
+      si.textContent = txt;
+      si.style.display = txt ? "" : "none";
     }
   }
   /* শাখা ফিল্টার বোতামের অবস্থা */
@@ -3098,8 +3326,8 @@ async function renderDashboard(){
     if(!ac.error) $("#dApps").textContent = String(ac.count == null ? 0 : ac.count);
   }
   const visCls = allCls.filter(c => classInSelectedYear(c) && (!dashBranch || c.branch === dashBranch));
-  dashAttRO = !dashIsCurrentSelected();
-  const cf = $("#classForm"); if(cf) cf.style.display = (dashIsCurrentSelected() && cap("classes")) ? "" : "none";
+  dashAttRO = !dashIsCurrentSelected() || dashSelYearOutOfAccess();
+  const cf = $("#classForm"); if(cf) cf.style.display = (dashIsCurrentSelected() && !dashSelYearOutOfAccess() && cap("classes")) ? "" : "none";
   /* Part 25: শাখা-ম্যাপ শুধু নির্বাচিত শিক্ষাবর্ষের শ্রেণি দিয়ে —
      অন্য বছরের একই নামের শ্রেণি দিয়ে শাখা মেলানো হবে না */
   const yrClsForBranch = allCls.filter(c => classInSelectedYear(c));
@@ -3278,6 +3506,7 @@ function fillDashYearBar(){
     : '<option value="">কোনো শিক্ষাবর্ষ নেই</option>';
   if(dashYearId) sel.value = dashYearId;
   const note = $("#dashYearPastNote"); if(note) note.style.display = dashIsCurrentSelected() ? "none" : "";
+  const anote = $("#dashAccessNote"); if(anote) anote.style.display = dashSelYearOutOfAccess() ? "" : "none";
   const nb = $("#dashNewYearBtn"); if(nb) nb.style.display = dashCanManageYear() ? "" : "none";
 }
 async function refreshDashClasses(){
@@ -3306,6 +3535,14 @@ async function createNewYear(){
   const label = $("#nyLabel").value.trim();
   if(!label) return showMsg("nyMsg", "err", "নতুন শিক্ষাবর্ষের নাম লিখুন।");
   if(dashYears.some(y => y.name === label)) return showMsg("nyMsg", "err", "“" + label + "” নামে শিক্ষাবর্ষ ইতিমধ্যে আছে।");
+  /* Part 24: নতুন শিক্ষাবর্ষের ক্যালেন্ডার-ব্যাপ্তি (১ জানুয়ারি – ৩১ ডিসেম্বর)
+     প্রতিষ্ঠানের মেয়াদের পুরোপুরি বাইরে হলে তৈরি করা যাবে না;
+     আংশিক মিল থাকলে চলবে; নাম থেকে সাল বোঝা না গেলে বাধা নেই */
+  const nySpan = yearSpanOf(label);
+  const nyPeriod = instAccessPeriod(activeInstitution);
+  if(nySpan && (nyPeriod.start || nyPeriod.end) && spanOutsidePeriod(nySpan, nyPeriod)){
+    return showMsg("nyMsg", "err", "এই প্রতিষ্ঠানের ব্যবহারের মেয়াদ " + accessPeriodText(activeInstitution) + " — এই মেয়াদের বাইরে নতুন শিক্ষাবর্ষ তৈরি করা যাবে না। মেয়াদ বাড়াতে Super Admin-এর সঙ্গে যোগাযোগ করুন।");
+  }
   const prev = dashCurrentYear();
   showMsg("nyMsg", "info", "নতুন শিক্ষাবর্ষ তৈরি হচ্ছে…");
   const ins = await sb.from("academic_years").insert({ institution_id: activeInstitution.id, name: label, is_current: true }).select("id").single();
@@ -3556,7 +3793,13 @@ function letterFromGpa(gpa){
 /* পুরনো শিক্ষাবর্ষের শ্রেণি: শুধু দেখা যাবে — যোগ/বদল/মোছার নিয়ন্ত্রণ লুকানো ও নিষ্ক্রিয় থাকে */
 function applyCwReadOnly(){
   const ws = $("#classWorkspace"); if(ws) ws.classList.toggle("cw-ro", !!cwReadOnly);
-  const note = $("#cwReadOnlyNote"); if(note) note.style.display = cwReadOnly ? "block" : "none";
+  const note = $("#cwReadOnlyNote");
+  if(note){
+    note.style.display = cwReadOnly ? "block" : "none";
+    if(cwReadOnly) note.textContent = cwYearOutOfAccess()
+      ? "🔒 এই শিক্ষাবর্ষটি আপনার প্রতিষ্ঠানের মেয়াদের বাইরে — শুধু দেখা ও প্রিন্ট করা যাবে। নতুন তথ্য যোগ বা বদলানো যাবে না।"
+      : "🔒 এটি পুরনো শিক্ষাবর্ষের শ্রেণি — শুধু দেখার জন্য। এই শিক্ষাবর্ষে নতুন তথ্য যোগ বা বদলানো যাবে না।";
+  }
   $$("#cwAttTable button[data-cai], #cwProgTable button[data-pgi]").forEach(b => { b.disabled = !!cwReadOnly; });
   $$("#cwProgTable input[data-pgp], #cwMarksTable input[data-mi], #cwGridBox input[data-gi]").forEach(i => { i.disabled = !!cwReadOnly; });
 }
@@ -3574,7 +3817,7 @@ function openClassWorkspace(classId, className){
   if(!activeInstitution) return;
   cwClassId = classId; cwClassName = className || ""; cwInstId = activeInstitution.id;
   const curY = dashCurrentYear();
-  cwReadOnly = !!(dashYearTableOk && dashYears.length && cwClassYearId && curY && cwClassYearId !== curY.id);
+  cwReadOnly = !!(dashYearTableOk && dashYears.length && cwClassYearId && curY && cwClassYearId !== curY.id) || cwYearOutOfAccess();
   applyCwReadOnly();
   applyCwCaps();
   cwExpandedId = null; cwEditing = false; cwAttRows = []; cwMarksRows = []; cwResult = null; cwExamsLoaded = false;
@@ -3918,8 +4161,10 @@ $("#cwStudentForm").addEventListener("submit", async e => {
     photo_url: cwStuPhotoData ? await storePhoto(cwStuPhotoData, "students") : null
   });
   if(!row.student_code || !row.name_bn) return showMsg("cwMsg", "err", "আইডি/রোল ও নাম (বাংলা) আবশ্যক।");
+  /* Part 24: শিক্ষার্থী সীমা পূর্ণ হলে আগেই বন্ধুসুলভ বার্তা (সার্ভারের ট্রিগারও আটকাবে) */
+  if(await studentLimitFull(activeInstitution)) return showMsg("cwMsg", "err", studentLimitMsg(instStudentLimit(activeInstitution)));
   const r = await sb.from("students").insert(row);
-  if(r.error) return showMsg("cwMsg", "err", friendlyError(r.error));
+  if(r.error) return showMsg("cwMsg", "err", isStudentLimitError(r.error) ? studentLimitMsg(instStudentLimit(activeInstitution)) : friendlyError(r.error));
   e.target.reset(); e.target.style.display = "none";
   cwStuPhotoData = null;
   const pv = $("#cwStuPhotoPrev"); if(pv) pv.style.display = "none";
@@ -4981,13 +5226,15 @@ async function dashAppAction(act, id, apps){
       village: a.village || null, post_office: a.post_office || null,
       thana: a.thana || null, district: a.district || null, previous_class: a.previous_class || null
     };
+    /* Part 24: শিক্ষার্থী সীমা পূর্ণ হলে enroll আগেই আটকানো (সার্ভারের ট্রিগারও আটকাবে) */
+    if(await studentLimitFull(activeInstitution)) return showMsg("dashMsg", "err", studentLimitMsg(instStudentLimit(activeInstitution)));
     let ins = await sb.from("students").insert(stuRow).select("id").single();
     if(ins.error && /student_type|guardian_name|guardian_nid|guardian_relation|village|post_office|thana|district|previous_class/.test(String(ins.error.message || ""))){
-      /* Part 24 SQL না চললে students-এ কলাম থাকে না — সেগুলো ছাড়াই আবার চেষ্টা */
+      /* Part 24 (admission-fields) SQL না চললে students-এ কলাম থাকে না — সেগুলো ছাড়াই আবার চেষ্টা */
       ["student_type", "guardian_name", "guardian_nid", "guardian_relation", "village", "post_office", "thana", "district", "previous_class"].forEach(k => delete stuRow[k]);
       ins = await sb.from("students").insert(stuRow).select("id").single();
     }
-    if(ins.error) return showMsg("dashMsg", "err", friendlyError(ins.error));
+    if(ins.error) return showMsg("dashMsg", "err", isStudentLimitError(ins.error) ? studentLimitMsg(instStudentLimit(activeInstitution)) : friendlyError(ins.error));
     const upd = await sb.from("admission_applications").update({ status: "ENROLLED", enrolled_student_id: ins.data.id }).eq("id", id);
     if(upd.error) return showMsg("dashMsg", "err", friendlyError(upd.error));
     showMsg("dashMsg", "ok", "ভর্তি সম্পন্ন হয়েছে। শিক্ষার্থী আইডি: " + code);
