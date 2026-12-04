@@ -106,7 +106,11 @@ th{background:#eef5f1;color:var(--green-dark);font-size:13px}
 .pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#e7f3ee;color:var(--green-dark)}
 .pill.red{background:#fdecea;color:#7a1a14}.pill.gold{background:var(--gold-soft);color:#5c4700}.pill.grey{background:#eceff1;color:#455a64}
 footer{background:var(--green-dark);color:#cfe8dc;margin-top:10px}
-.bottomnav{display:none}
+.bottomnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:999;background:#fff;border-top:1px solid #e3eae6;box-shadow:0 -4px 18px rgba(0,0,0,.10);padding:6px 2px calc(6px + env(safe-area-inset-bottom))}
+.bottomnav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0 3px;color:#5b6b62;text-decoration:none;font-size:10.5px;border-radius:10px;line-height:1.15;text-align:center;cursor:pointer}
+.bottomnav a svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bottomnav a.active{color:var(--green-dark);font-weight:700;background:#e9f7f0}
+body{padding-bottom:76px}
 @media(max-width:860px){
   #mainNav{display:none}
   body{padding-bottom:76px}
@@ -492,6 +496,36 @@ table.ms-scale-mini-t{font-size:8.5px;width:100%}
 .home-notice-strip .hns-date{font-weight:400;font-size:13px}
 .home-notice-strip .hns-body{font-weight:400;margin-top:3px;font-size:14px;white-space:pre-wrap}
 .home-notice-strip .hns-more{margin-top:5px;font-size:13.5px;font-weight:700}
+/* ===== স্মার্ট হেল্প অ্যাসিস্ট্যান্ট (ONLINE ADMISSION সহকারী) ===== */
+#oaAssistantPanel{position:fixed;right:16px;bottom:84px;width:min(384px,calc(100vw - 20px));height:min(600px,calc(100vh - 112px));background:#fff;border:1.5px solid var(--gold);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.30);z-index:1001;display:flex;flex-direction:column;overflow:hidden}
+.oaa-head{background:linear-gradient(135deg,var(--green-dark),var(--green));color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px;flex:none}
+.oaa-logo{width:38px;height:38px;border-radius:9px;background:#fff;object-fit:contain;padding:2px;flex:none}
+.oaa-head-txt{flex:1;min-width:0}
+.oaa-title{font-weight:800;font-size:15.5px;line-height:1.25}
+.oaa-sub{font-size:11.5px;color:var(--gold-soft);margin-top:2px;line-height:1.35}
+.oaa-close{background:rgba(255,255,255,.16);border:none;color:#fff;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:14px;flex:none;line-height:1}
+.oaa-close:hover{background:rgba(255,255,255,.30)}
+.oaa-msgs{flex:1;overflow-y:auto;padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.oaa-msg{max-width:88%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.oaa-msg.bot{background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px;align-self:flex-start}
+.oaa-msg.user{background:var(--green);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.oaa-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.oaa-act{display:inline-block;border:1.5px solid var(--gold);background:var(--gold-soft);color:#5c4700;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;text-decoration:none}
+.oaa-act:hover{background:var(--gold);color:#2c2100}
+.oaa-chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border-top:1px solid var(--line);background:#fff;max-height:100px;overflow-y:auto;flex:none}
+.oaa-chip{border:1.5px solid var(--green);color:var(--green-dark);background:#e9f7f0;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit}
+.oaa-chip:hover{background:var(--green);color:#fff}
+.oaa-inputbar{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);background:#fff;flex:none}
+.oaa-inputbar input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14.5px;font-family:inherit;color:var(--text)}
+.oaa-inputbar input:focus{outline:none;border-color:var(--green)}
+.oaa-inputbar .btn{flex:none}
+@media(max-width:860px){
+  #oaAssistantPanel{left:8px;right:8px;top:58px;bottom:84px;width:auto;height:auto}
+}
+@media print{
+  .bottomnav{display:none!important}
+  #oaAssistantPanel{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -1353,11 +1387,29 @@ table.ms-scale-mini-t{font-size:8.5px;width:100%}
   <a href="#/register" data-nav="register"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>নিবন্ধন</a>
   <a href="#/track" data-nav="track"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>ট্র্যাকিং</a>
   <a href="#/admission" data-nav="admission"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>ভর্তি</a>
+  <a href="#" id="bnavAssistant"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>সহকারী</a>
   <a href="#/login" data-nav="login" id="bnavLogin"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>লগইন</a>
   <a href="#/admin" data-nav="admin" id="bnavAdmin" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/></svg>Admin</a>
   <a href="#/dashboard" data-nav="dashboard" id="bnavDash" style="display:none"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>ড্যাশবোর্ড</a>
   <a href="#" id="bnavLogout" style="display:none"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>লগআউট</a>
 </nav>
+
+<div id="oaAssistantPanel" style="display:none" role="dialog" aria-label="ONLINE ADMISSION সহকারী">
+  <div class="oaa-head">
+    <img class="oaa-logo" id="oaaLogo" alt="ONLINE ADMISSION">
+    <div class="oaa-head-txt">
+      <div class="oaa-title">ONLINE ADMISSION সহকারী</div>
+      <div class="oaa-sub">স্বয়ংক্রিয় সহকারী — প্ল্যাটফর্ম সম্পর্কে সাধারণ প্রশ্নের উত্তর দেয়</div>
+    </div>
+    <button type="button" class="oaa-close" id="oaaClose" aria-label="বন্ধ করুন">✕</button>
+  </div>
+  <div class="oaa-msgs" id="oaaMsgs"></div>
+  <div class="oaa-chips" id="oaaChips"></div>
+  <form class="oaa-inputbar" id="oaaForm">
+    <input id="oaaInput" type="text" placeholder="আপনার প্রশ্ন লিখুন…" autocomplete="off">
+    <button type="submit" class="btn gold">পাঠান</button>
+  </form>
+</div>
 
 <div id="printRoot" style="display:none">
   <div class="noprint" id="printBackBar"><div id="printOrientBar" style="margin-bottom:10px"><div style="font-weight:700;margin-bottom:6px">কাগজের দিক বাছুন:</div><button type="button" class="btn small" id="poPortraitBtn">📄 সোজা (Portrait)</button> <button type="button" class="btn small" id="poLandscapeBtn">📃 ল্যান্ডস্কেপ (Landscape)</button> <button type="button" class="btn small gold" id="printDoBtn">🖨 প্রিন্ট / PDF</button></div>প্রিন্ট / ডাউনলোড শেষ হলে নিচের বোতামে চাপ দিয়ে ফিরে যান<br><button type="button" class="btn small" id="printBackBtn" style="margin-top:8px">← ফিরে যান</button></div>
@@ -5815,6 +5867,173 @@ window.addEventListener("appinstalled", function(){
     b.style.display = "none";
     try{ p.prompt(); await p.userChoice; }catch(e){}
   });
+})();
+
+/* ===== স্মার্ট হেল্প অ্যাসিস্ট্যান্ট (ONLINE ADMISSION সহকারী) — সম্পূর্ণ অফলাইন, নিয়মভিত্তিক গাইড ===== */
+const OAA_WHATSAPP = "https://wa.me/8801750429410";
+const OAA_TOPICS = [
+  { id:"apply", label:"ভর্তির আবেদন",
+    keywords:["ভর্তির আবেদন","আবেদন করব","আবেদন করতে","আবেদন কিভাবে","ভর্তি হতে","ভর্তি করব","ভর্তি কিভাবে","ভর্তির নিয়ম","নতুন ভর্তি","admission","apply","আবেদন","ভর্তি"],
+    answer:"ভর্তির আবেদন করার ধাপগুলো:\n১) প্রতিষ্ঠানের ভর্তি লিংক অথবা এই প্ল্যাটফর্মের ভর্তি পেজে যান।\n২) শিক্ষার্থীর তথ্য ঠিকমতো পূরণ করুন (নাম, জন্মতারিখ, শ্রেণি ইত্যাদি)।\n৩) ছবি আপলোড করুন।\n৪) প্রতিষ্ঠানের ভর্তি ফি থাকলে ফর্মে দেওয়া নম্বরে টাকা পাঠিয়ে TrxID ও প্রেরকের নম্বরটি লিখুন।\n৫) সাবমিট করুন — সফল হলে একটি ট্র্যাকিং আইডি পাবেন, সেটি সংরক্ষণ করুন। পরে ওই আইডি দিয়ে আবেদনের অবস্থা ও এডমিট কার্ড পাবেন।",
+    actions:[{label:"ভর্তি আবেদন পেজে যান", hash:"#/admission"}] },
+  { id:"track", label:"আবেদন ট্র্যাকিং",
+    keywords:["ট্র্যাকিং","tracking","track","আবেদনের অবস্থা","অবস্থা জানতে","স্ট্যাটাস","status"],
+    answer:"আবেদনের সময় পাওয়া **ট্র্যাকিং আইডি** দিয়ে ট্র্যাকিং পেজে গিয়ে আবেদনের বর্তমান অবস্থা দেখতে পারবেন এবং এডমিট কার্ড ডাউনলোড/প্রিন্ট করতে পারবেন। ট্র্যাকিং আইডিটি আবেদন সফল হওয়ার পর স্ক্রিনে দেখানো হয় — সেটি নোট করে রাখুন।",
+    actions:[{label:"ট্র্যাকিং পেজে যান", hash:"#/track"}] },
+  { id:"admit", label:"এডমিট কার্ড",
+    keywords:["এডমিট","admit","প্রবেশপত্র","কার্ড"],
+    answer:"এডমিট কার্ড পাওয়ার উপায়:\n• আবেদন সফল হওয়ার পরপরই স্ক্রিনে এডমিট কার্ড দেখা যায়।\n• পরে যেকোনো সময় ট্র্যাকিং পেজে ট্র্যাকিং আইডি দিয়ে এডমিট কার্ড ডাউনলোড/প্রিন্ট করা যায়।\nনির্দেশনা: এডমিট কার্ডটি প্রিন্ট করে সংরক্ষণ করুন এবং কার্ডসহ প্রতিষ্ঠানের সঙ্গে যোগাযোগ করুন।",
+    actions:[{label:"ট্র্যাকিং পেজে যান", hash:"#/track"}] },
+  { id:"result", label:"রেজাল্ট দেখা",
+    keywords:["রেজাল্ট","result","ফলাফল","মার্কশিট","marksheet","নম্বর দেখব","রেজাল্ট দেখব","ফল"],
+    answer:"রেজাল্ট দেখতে রেজাল্ট পেজে যান:\n১) আপনার প্রতিষ্ঠানটি বাছুন।\n২) প্রকাশিত পরীক্ষাটি বাছুন।\n৩) শিক্ষার্থীর কোডটি লিখুন।\nতাহলেই ফলাফল ও মার্কশিট দেখতে পারবেন। মনে রাখবেন — শুধু প্রকাশিত (Published) পরীক্ষার রেজাল্টই এখানে দেখা যায়।",
+    actions:[{label:"রেজাল্ট পেজে যান", hash:"#/result"}] },
+  { id:"guardian", label:"অভিভাবক প্যানেল",
+    keywords:["অভিভাবক","guardian","গার্ডিয়ান","প্যানেল","সন্তানের","ছেলের","হাজিরা"],
+    answer:"অভিভাবক প্যানেলে শিক্ষার্থীর কোড অথবা আবেদনের ট্র্যাকিং আইডি দিয়ে ঢুকে দেখতে পারবেন:\n• ফলাফল ও মার্কশিট\n• হাজিরা\n• ফি-এর অবস্থা\n• প্রতিষ্ঠানের নোটিশ\nএছাড়া সেখান থেকে মতামত বা অভিযোগও পাঠানো যায়।",
+    actions:[{label:"অভিভাবক প্যানেলে যান", hash:"#/guardian"}] },
+  { id:"join", label:"প্রতিষ্ঠান যোগ দেওয়া",
+    keywords:["প্রতিষ্ঠান যোগ","প্রতিষ্ঠান নিবন্ধন","প্রতিষ্ঠান রেজিস্ট্রেশন","নিবন্ধন","রেজিস্ট্রেশন","institution","প্রতিষ্ঠান খুলতে","মাদরাসা যোগ","স্কুল যোগ","প্রতিষ্ঠান"],
+    answer:"নতুন প্রতিষ্ঠান যোগ দিতে:\n১) প্রতিষ্ঠান নিবন্ধন পেজে গিয়ে প্রতিষ্ঠানের তথ্য দিয়ে ফর্মটি পূরণ করে জমা দিন।\n২) জমা দেওয়ার পর Super Admin যাচাই করে অনুমোদন দিলে প্রতিষ্ঠানটি সক্রিয় হবে — অনুমোদন ছাড়া প্রতিষ্ঠান চালু হয় না।\n৩) সাহায্য লাগলে WhatsApp-এ যোগাযোগ করুন: 01750429410।",
+    actions:[{label:"প্রতিষ্ঠান নিবন্ধন পেজে যান", hash:"#/register"}] },
+  { id:"pricing", label:"খরচ ও প্রাইস",
+    keywords:["খরচ","প্রাইস","price","দাম","প্যাকেজ","প্ল্যান","plan","সাবস্ক্রিপশন","subscription","কত টাকা লাগবে","চার্জ"],
+    answer:"ONLINE ADMISSION-এর মূল্য তালিকা (সব প্ল্যানে সব ফিচার, কোনো অ্যাক্টিভেশন ফি নেই):\n\n**বার্ষিক প্ল্যান:**\n• ছোট প্রতিষ্ঠান (১–২০০ শিক্ষার্থী): ৳১,৫০০/বছর\n• মাঝারি (২০১–৫০০ শিক্ষার্থী): ৳২,৫০০/বছর\n• বড় (৫০১–১,০০০ শিক্ষার্থী): ৳৪,০০০/বছর\n• খুব বড় (১,০০০+ শিক্ষার্থী): ৳৬,০০০/বছর\n\n**মাসিক প্ল্যান:** ৳১৫০ / ৳২৫০ / ৳৪০০\n\n**এককালীন (লাইফটাইম) প্ল্যান:** ৳৬,০০০ / ৳১০,০০০ / ৳১৫,০০০ / ৳২০,০০০\n\nবিস্তারিত জানতে WhatsApp-এ যোগাযোগ করুন: 01750429410।",
+    actions:[{label:"WhatsApp-এ যোগাযোগ করুন", url:OAA_WHATSAPP}] },
+  { id:"payment", label:"পেমেন্ট পদ্ধতি",
+    keywords:["পেমেন্ট","payment","বিকাশ","bkash","নগদ","nagad","টাকা পাঠাব","টাকা দেব","পরিশোধ","টাকা জমা"],
+    answer:"পেমেন্ট পদ্ধতি:\n• প্ল্যাটফর্মের প্যাকেজ নিতে WhatsApp 01750429410 নম্বরে যোগাযোগ করুন — সেখান থেকে বিকাশ/নগদ নম্বর দেওয়া হবে, ওই নম্বরে টাকা পাঠালেই প্যাকেজ সক্রিয় করা হবে।\n• শিক্ষার্থীর ভর্তি ফি প্রতিটি প্রতিষ্ঠান নিজে নির্ধারণ করে — ভর্তি ফর্মেই প্রতিষ্ঠানের পেমেন্ট নম্বর দেওয়া থাকে, সেখানে টাকা পাঠিয়ে TrxID জমা দিতে হয়।",
+    actions:[{label:"WhatsApp-এ যোগাযোগ করুন", url:OAA_WHATSAPP}] },
+  { id:"login", label:"লগইন / পাসওয়ার্ড",
+    keywords:["লগইন","login","পাসওয়ার্ড","password","ভুলে গেছি","forgot","সাইনআপ","signup","অ্যাকাউন্ট খুল","ঢুকতে পারছি না","অ্যাকাউন্ট"],
+    answer:"অ্যাকাউন্ট ও লগইন:\n• নতুন অ্যাকাউন্ট খুলতে লগইন পেজে গিয়ে সাইনআপ করুন (নাম, ইমেইল, পাসওয়ার্ড)।\n• এরপর একই ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।\n• পাসওয়ার্ড ভুলে গেলে লগইন পেজের “পাসওয়ার্ড ভুলে গেছেন?” লিংকে ক্লিক করুন — আপনার ইমেইলে রিসেট লিংক পাঠানো হবে, সেখান থেকে নতুন পাসওয়ার্ড সেট করুন।",
+    actions:[{label:"লগইন পেজে যান", hash:"#/login"}] },
+  { id:"teacher", label:"শিক্ষক অ্যাকাউন্ট",
+    keywords:["শিক্ষক","teacher","টিচার","আমি শিক্ষক","শিক্ষক অ্যাকাউন্ট","শিক্ষকের অ্যাকাউন্ট"],
+    answer:"শিক্ষকদের জন্য:\n১) প্রথমে এই প্ল্যাটফর্মে নিজের ইমেইল দিয়ে সাইনআপ করে অ্যাকাউন্ট খুলুন।\n২) তারপর প্রতিষ্ঠানের Owner/Admin আপনার ইমেইলটি সদস্য হিসেবে যোগ করলে আপনি প্রতিষ্ঠানের ড্যাশবোর্ডে ঢুকতে পারবেন।\nশিক্ষকরা ড্যাশবোর্ড থেকে হাজিরা নিতে, পড়া আপডেট দিতে ও নম্বর বসাতে পারেন।",
+    actions:[{label:"লগইন পেজে যান", hash:"#/login"}] },
+  { id:"features", label:"ফিচারসমূহ",
+    keywords:["ফিচার","feature","সুবিধা","কী কী আছে","কি কি আছে","সার্ভিস","services","সুযোগ-সুবিধা","আইডি কার্ড","সার্টিফিকেট"],
+    answer:"প্রতিষ্ঠানের জন্য এই প্ল্যাটফর্মে আছে:\n• অনলাইন ভর্তি আবেদন ও এডমিট কার্ড\n• হাজিরা ব্যবস্থাপনা\n• নম্বর এন্ট্রি, রেজাল্ট ও মার্কশিট\n• আইডি কার্ড ও সার্টিফিকেট\n• নোটিশ বোর্ড\n• অভিভাবক প্যানেল (ফলাফল, হাজিরা, ফি, মতামত)\n• শিক্ষক ও সদস্য ব্যবস্থাপনা\nপ্রতিটি প্রতিষ্ঠানের ডেটা আলাদা ও সুরক্ষিত থাকে।",
+    actions:[{label:"ডেমো দেখুন", url:"https://onlineadmission.pages.dev/OnlineAdmission-Demo"}] },
+  { id:"demo", label:"ডেমো দেখুন",
+    keywords:["ডেমো","demo","নমুনা","ট্রায়াল","trial"],
+    answer:"আগে দেখে নিতে চাইলে ডেমো সংস্করণটি ব্যবহার করে দেখুন — ডেমোতে সব ফিচার নমুনা ডেটা দিয়ে চেখে দেখা যায়। নিচের বোতামে ক্লিক করুন:",
+    actions:[{label:"ডেমো খুলুন", url:"https://onlineadmission.pages.dev/OnlineAdmission-Demo"}] },
+  { id:"contact", label:"যোগাযোগ",
+    keywords:["যোগাযোগ","contact","হোয়াটসঅ্যাপ","whatsapp","ফোন","phone","কল করব","নম্বর"],
+    answer:"যোগাযোগ:\nWhatsApp: **01750429410**\nনিচের বোতামে ক্লিক করলেই সরাসরি WhatsApp চ্যাট খুলবে। যেকোনো সাহায্য, প্যাকেজ অথবা প্রতিষ্ঠান যোগ দেওয়ার বিষয়ে মেসেজ করুন।",
+    actions:[{label:"WhatsApp-এ মেসেজ করুন", url:OAA_WHATSAPP}] },
+  { id:"install", label:"অ্যাপ ইনস্টল",
+    keywords:["ইনস্টল","install","ডাউনলোড","download","অ্যাপস","মোবাইল অ্যাপ","app"],
+    answer:"অ্যাপ হিসেবে ইনস্টল করতে:\n• হোম পেজে “অ্যাপ ইনস্টল করুন” বোতামটি দেখা গেলে সেটিতে ক্লিক করুন।\n• অথবা ব্রাউজারের মেনু (⋮) থেকে “Add to Home screen” / “Install app” বেছে নিন।\nইনস্টল হয়ে গেলে হোম স্ক্রিনের আইকন থেকে অ্যাপের মতো করেই ব্যবহার করা যাবে।",
+    actions:[{label:"হোম পেজে যান", hash:"#/"}] },
+  { id:"greet", label:"সালাম",
+    keywords:["আসসালামু","আসসালাম","সালাম","স্লামালিকুম","হ্যালো","hello","আদাব"],
+    answer:"ওয়ালাইকুম আসসালাম! কেমন আছেন? প্ল্যাটফর্ম সম্পর্কে যেকোনো প্রশ্ন করুন — অথবা নিচের বিষয়গুলো থেকে বেছে নিন।" },
+  { id:"thanks", label:"ধন্যবাদ",
+    keywords:["ধন্যবাদ","শুকরিয়া","thank"],
+    answer:"আপনাকেও ধন্যবাদ! আর কোনো সাহায্য লাগলে জিজ্ঞেস করুন।" },
+  { id:"bye", label:"বিদায়",
+    keywords:["বিদায়","আল্লাহ হাফেজ","খোদা হাফেজ","bye"],
+    answer:"আল্লাহ হাফেজ! আবার দরকার হলে নিচের বারের সহকারী আইকন থেকে আমাকে পাবেন।" }
+];
+const OAA_FALLBACK = "দুঃখিত, এই প্রশ্নটির উত্তর আমার কাছে নেই। আমি শুধু ONLINE ADMISSION প্ল্যাটফর্ম সম্পর্কিত প্রশ্নের উত্তর দিতে পারি — যেমন ভর্তির আবেদন, ট্র্যাকিং, এডমিট কার্ড, রেজাল্ট, অভিভাবক প্যানেল, খরচ ইত্যাদি। নিচের বিষয়গুলো থেকে বেছে নিন, অথবা সরাসরি WhatsApp-এ যোগাযোগ করুন: 01750429410।";
+const OAA_GREETING = "আসসালামু আলাইকুম! আমি ONLINE ADMISSION সহকারী। ভর্তির আবেদন, ট্র্যাকিং, রেজাল্ট, অভিভাবক প্যানেল, খরচ — প্ল্যাটফর্ম সম্পর্কে যেকোনো প্রশ্ন করুন, অথবা নিচের বিষয়গুলো থেকে বেছে নিন।";
+function oaaNormalize(s){ return String(s || "").toLowerCase().replace(/\s+/g, " ").trim(); }
+function oaaMatchTopic(text){
+  const t = oaaNormalize(text);
+  if(!t) return null;
+  let best = null, bestScore = 0;
+  OAA_TOPICS.forEach(function(topic){
+    let score = 0;
+    topic.keywords.forEach(function(kw){ if(t.indexOf(oaaNormalize(kw)) >= 0) score += kw.length; });
+    if(score > bestScore){ bestScore = score; best = topic; }
+  });
+  return bestScore > 0 ? best : null;
+}
+function oaaFormatBot(text){
+  return esc(text).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+}
+(function initOaAssistant(){
+  const panel = $("#oaAssistantPanel");
+  if(!panel) return;
+  const msgs = $("#oaaMsgs"), chipsBox = $("#oaaChips"), form = $("#oaaForm"), input = $("#oaaInput");
+  const logo = $("#oaaLogo");
+  if(logo){ if(typeof OA_LOGO_DATA !== "undefined" && OA_LOGO_DATA) logo.src = OA_LOGO_DATA; else logo.style.display = "none"; }
+  let greeted = false;
+  function scrollMsgs(){ msgs.scrollTop = msgs.scrollHeight; }
+  function addMsg(cls, html){
+    const d = document.createElement("div");
+    d.className = "oaa-msg " + cls;
+    d.innerHTML = html;
+    msgs.appendChild(d);
+    scrollMsgs();
+    return d;
+  }
+  function addUserMsg(text){ addMsg("user", esc(text)); }
+  function addBotMsg(text, actions){
+    const d = addMsg("bot", oaaFormatBot(text));
+    if(actions && actions.length){
+      const wrap = document.createElement("div");
+      wrap.className = "oaa-actions";
+      actions.forEach(function(a){
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "oaa-act";
+        b.textContent = a.label;
+        b.addEventListener("click", function(){
+          if(a.url){ window.open(a.url, "_blank"); }
+          else if(a.hash){ closePanel(); if(location.hash !== a.hash) location.hash = a.hash; else route(); }
+        });
+        wrap.appendChild(b);
+      });
+      d.appendChild(wrap);
+      scrollMsgs();
+    }
+  }
+  function renderChips(){
+    chipsBox.innerHTML = "";
+    OAA_TOPICS.filter(function(t){ return t.id !== "greet" && t.id !== "thanks" && t.id !== "bye"; }).forEach(function(topic){
+      const c = document.createElement("button");
+      c.type = "button";
+      c.className = "oaa-chip";
+      c.textContent = topic.label;
+      c.addEventListener("click", function(){
+        addUserMsg(topic.label);
+        addBotMsg(topic.answer, topic.actions);
+      });
+      chipsBox.appendChild(c);
+    });
+  }
+  function openPanel(){
+    panel.style.display = "flex";
+    const b = $("#bnavAssistant"); if(b) b.classList.add("active");
+    if(!greeted){ greeted = true; addBotMsg(OAA_GREETING); }
+    setTimeout(function(){ try{ input.focus(); }catch(e){} }, 80);
+  }
+  function closePanel(){
+    panel.style.display = "none";
+    const b = $("#bnavAssistant"); if(b) b.classList.remove("active");
+  }
+  const navBtn = $("#bnavAssistant");
+  if(navBtn) navBtn.addEventListener("click", function(e){
+    e.preventDefault();
+    if(panel.style.display === "flex") closePanel(); else openPanel();
+  });
+  const closeBtn = $("#oaaClose");
+  if(closeBtn) closeBtn.addEventListener("click", closePanel);
+  if(form) form.addEventListener("submit", function(e){
+    e.preventDefault();
+    const text = input.value.trim();
+    if(!text) return;
+    input.value = "";
+    addUserMsg(text);
+    const topic = oaaMatchTopic(text);
+    if(topic) addBotMsg(topic.answer, topic.actions);
+    else addBotMsg(OAA_FALLBACK, [{label:"WhatsApp-এ যোগাযোগ করুন", url:OAA_WHATSAPP}]);
+  });
+  renderChips();
 })();
 
 /* ===== Init ===== */
