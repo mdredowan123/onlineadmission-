@@ -1573,6 +1573,13 @@ table.tab-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13
   </div>
 </div>
 
+<div id="oaSyncPill" class="noprint" style="display:none;position:fixed;top:74px;right:10px;z-index:11000;background:#fdf6e3;border:1.5px solid #d9a514;color:#6b5200;border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.18)"></div>
+<div id="oaSyncPanel" class="noprint" style="display:none;position:fixed;top:118px;right:10px;z-index:11000;width:min(340px,calc(100vw - 20px));background:#fff;border:1.5px solid #d9a514;border-radius:12px;padding:12px 14px;font-size:13.5px;box-shadow:0 6px 24px rgba(0,0,0,.22)">
+  <div style="font-weight:800;margin-bottom:6px">সিঙ্কের অবস্থা</div>
+  <div id="oaSyncPanelBody" style="color:var(--muted)"></div>
+  <div style="margin-top:10px;text-align:right"><button type="button" class="btn small ghost" id="oaSyncPanelClose">বন্ধ করুন</button> <button type="button" class="btn small gold" id="oaSyncNowBtn">এখনই সিঙ্ক করুন</button></div>
+</div>
+
 <div id="printRoot" style="display:none">
   <div class="noprint" id="printBackBar"><div id="printOrientBar" style="margin-bottom:10px"><div style="font-weight:700;margin-bottom:6px">কাগজের দিক বাছুন:</div><button type="button" class="btn small" id="poPortraitBtn">📄 সোজা (Portrait)</button> <button type="button" class="btn small" id="poLandscapeBtn">📃 ল্যান্ডস্কেপ (Landscape)</button> <button type="button" class="btn small gold" id="printDoBtn">🖨 প্রিন্ট / PDF</button></div>প্রিন্ট / ডাউনলোড শেষ হলে নিচের বোতামে চাপ দিয়ে ফিরে যান<br><button type="button" class="btn small" id="printBackBtn" style="margin-top:8px">← ফিরে যান</button></div>
   <div id="printRootContent"></div>
@@ -2464,6 +2471,8 @@ async function refreshSession(){
      লগইনে ফিড লোড হয়, লগআউটে রিফ্রেশ ছাড়াই লুকিয়ে যায় */
   updateHomeNoticeVisibility();
   if(currentUser) loadHomeNotices();
+  if(typeof oaUpdateSyncPill === "function") oaUpdateSyncPill();
+  if(typeof processOfflineQueue === "function") processOfflineQueue();
   return currentUser;
 }
 $("#navLogout").addEventListener("click", async e => { e.preventDefault(); await sb.auth.signOut(); await refreshSession(); location.hash = "#/"; route(); });
@@ -2851,8 +2860,15 @@ async function loadDashboard(){
   const cpwEm = $("#cpwEmail"); if(cpwEm) cpwEm.textContent = currentUser.email || "";
   if(currentProfile && currentProfile.is_super_admin){ showMsg("dashMsg", "info", "আপনি Super Admin — প্রতিষ্ঠান ড্যাশবোর্ডের বদলে Super Admin প্যানেল ব্যবহার করুন।"); }
   const m = await sb.from("memberships").select("*, institution:institutions(*)").eq("user_id", currentUser.id).eq("is_active", true);
-  if(m.error){ showMsg("dashMsg", "err", friendlyError(m.error)); return; }
-  myMemberships = m.data || [];
+  let dashSnap = null;
+  if(m.error){
+    dashSnap = oaIsNetworkError(m.error) ? oaCacheGet(oaDashKey()) : null;
+    if(!dashSnap || !dashSnap.data || !dashSnap.data.memberships){ showMsg("dashMsg", "err", friendlyError(m.error)); return; }
+    myMemberships = dashSnap.data.memberships;
+  } else {
+    myMemberships = m.data || [];
+    oaDashCacheUpdate({ memberships: myMemberships });
+  }
   const sel = $("#instSelector");
   if(!myMemberships.length){ $("#dashEmpty").style.display = "block"; $("#dashBody").style.display = "none"; $("#classWorkspace").style.display = "none"; sel.innerHTML = ""; $("#myRole").textContent = ""; setupDashEmptyWa(); return; }
   $("#dashEmpty").style.display = "none"; $("#dashBody").style.display = "block";
@@ -2862,6 +2878,7 @@ async function loadDashboard(){
     sel.value = myMemberships[0].institution_id;
   } else { sel.value = activeInstitution.id; }
   renderDashboard();
+  if(dashSnap) setTimeout(() => oaCacheNote("dashMsg", dashSnap), 400);
 }
 $("#instSelector").addEventListener("change", e => {
   const mm = myMemberships.find(x => x.institution_id === e.target.value);
@@ -3460,7 +3477,16 @@ async function renderDashboard(){
 
   await loadDashYears(inst);
   const cls = await sb.from("classes").select("*").eq("institution_id", inst.id).order("sort_order");
-  const allCls = (!cls.error && cls.data) ? cls.data : [];
+  let allCls = (!cls.error && cls.data) ? cls.data : [];
+  if(cls.error && oaIsNetworkError(cls.error)){
+    const dsnap = oaCacheGet(oaDashKey());
+    if(dsnap && dsnap.data && dsnap.data.classes && dsnap.data.classes[inst.id]) allCls = dsnap.data.classes[inst.id];
+  } else if(!cls.error){
+    const dcur = oaCacheGet(oaDashKey());
+    const cmap = Object.assign({}, dcur && dcur.data && dcur.data.classes ? dcur.data.classes : {});
+    cmap[inst.id] = allCls;
+    oaDashCacheUpdate({ classes: cmap });
+  }
   dashClassesCache = allCls;
   $("#dClasses").textContent = String(allCls.filter(c => classInSelectedYear(c)).length);
   /* Part 25: শিক্ষার্থী ও ভর্তি আবেদনের প্রধান সংখ্যাও নির্বাচিত
@@ -3662,7 +3688,16 @@ function fillDashYearBar(){
 async function refreshDashClasses(){
   if(!activeInstitution) return;
   const r = await sb.from("classes").select("*").eq("institution_id", activeInstitution.id).order("sort_order");
-  if(!r.error) dashClassesCache = r.data || [];
+  if(!r.error){
+    dashClassesCache = r.data || [];
+    const dcur = oaCacheGet(oaDashKey());
+    const cmap = Object.assign({}, dcur && dcur.data && dcur.data.classes ? dcur.data.classes : {});
+    cmap[activeInstitution.id] = dashClassesCache;
+    oaDashCacheUpdate({ classes: cmap });
+  } else if(oaIsNetworkError(r.error)){
+    const dsnap = oaCacheGet(oaDashKey());
+    if(dsnap && dsnap.data && dsnap.data.classes && dsnap.data.classes[activeInstitution.id]) dashClassesCache = dsnap.data.classes[activeInstitution.id];
+  }
 }
 function bnDigitsToEn(s){ return String(s == null ? "" : s).replace(/[০-৯]/g, d => "০১২৩৪৫৬৭৮৯".indexOf(d)); }
 function nextYearLabel(){
@@ -3869,17 +3904,25 @@ async function loadAttendance(){
   const secId = $("#attSection").value;
   if(secId) q = q.eq("section_id", secId);
   const studs = await q;
-  if(studs.error) return showMsg("attMsg", "err", friendlyError(studs.error));
+  if(studs.error){
+    if(oaIsNetworkError(studs.error) && oaAttFallback("dash", activeInstitution.id, cid, date, secId, "attMsg")) return;
+    return showMsg("attMsg", "err", friendlyError(studs.error));
+  }
   const list = studs.data || [];
   const saved = {};
   if(list.length){
     const att = await sb.from("attendance").select("student_id, status")
       .eq("institution_id", activeInstitution.id).eq("attendance_date", date)
       .in("student_id", list.map(s => s.id));
-    if(att.error) return showMsg("attMsg", "err", friendlyError(att.error));
+    if(att.error){
+      if(oaIsNetworkError(att.error) && oaAttFallback("dash", activeInstitution.id, cid, date, secId, "attMsg")) return;
+      return showMsg("attMsg", "err", friendlyError(att.error));
+    }
     (att.data || []).forEach(r => { saved[r.student_id] = r.status; });
   }
   attRows = list.map(s => ({ id: s.id, code: s.student_code, name: s.name_bn, section_id: s.section_id, mobile: s.guardian_mobile || "", status: saved[s.id] || "PRESENT" }));
+  oaOverlayAttendance(attRows, activeInstitution.id, date);
+  oaCacheSet(oaAttKey("dash", activeInstitution.id, cid, date, secId), attRows.map(x => Object.assign({}, x)));
   renderAttTable();
   if(list.length) showMsg("attMsg", "info", date + " তারিখের হাজিরা লোড হয়েছে। অবস্থা বদলালে সংরক্ষণ করুন।");
 }
@@ -3895,9 +3938,11 @@ async function saveAttendance(){
     student_id: x.id, attendance_date: date, status: x.status,
     marked_by: currentUser ? currentUser.id : null
   }));
-  const r = await sb.from("attendance").upsert(rows, { onConflict: "student_id,attendance_date" });
-  if(r.error) return showMsg("attMsg", "err", friendlyError(r.error));
-  showMsg("attMsg", "ok", "হাজিরা সংরক্ষণ করা হয়েছে (" + rows.length + " জন, তারিখ: " + date + ")।");
+  const res = await oaUpsertQueued({ kind: "attendance", table: "attendance", rows: rows, onConflict: "student_id,attendance_date", meta: { institution_id: activeInstitution.id, class_id: cid, date: date, label: "হাজিরা" } });
+  if(res.status === "error") return showMsg("attMsg", "err", friendlyError(res.error));
+  oaCacheSet(oaAttKey("dash", activeInstitution.id, cid, date, secSel), attRows.map(x => Object.assign({}, x)));
+  if(res.status === "queued") showMsg("attMsg", "ok", "অফলাইনে সংরক্ষণ করা হয়েছে — ইন্টারনেট এলেই সিঙ্ক হবে। (" + rows.length + " জন, তারিখ: " + date + ")");
+  else showMsg("attMsg", "ok", "হাজিরা সংরক্ষণ করা হয়েছে (" + rows.length + " জন, তারিখ: " + date + ")।");
   renderAttSummary();
   openWaNotify("dash");
 }
@@ -4046,7 +4091,8 @@ async function loadCwSections(){
   cwSections = [];
   if(!activeInstitution || !cwClassId) return;
   const r = await sb.from("sections").select("*").eq("institution_id", activeInstitution.id).eq("class_id", cwClassId).order("created_at");
-  if(!r.error) cwSections = r.data || [];
+  if(!r.error){ cwSections = r.data || []; oaWsMerge({ sections: cwSections }); }
+  else if(oaIsNetworkError(r.error)){ const snap = oaCacheGet(oaWsKey()); if(snap && snap.data && snap.data.sections) cwSections = snap.data.sections; }
   fillCwSectionSelects();
 }
 function cwSectionOptions(sel, allLabel){
@@ -4063,8 +4109,14 @@ function cwSectionName(id){ const s = cwSections.find(x => x.id === id); return 
 async function loadCwStudents(){
   if(!activeInstitution || !cwClassId) return;
   const r = await sb.from("students").select("*").eq("institution_id", activeInstitution.id).eq("class_id", cwClassId).eq("is_active", true).order("student_code");
-  if(r.error){ showMsg("cwMsg", "err", friendlyError(r.error)); return; }
-  cwStudents = r.data || [];
+  if(r.error){
+    const snap = oaIsNetworkError(r.error) ? oaCacheGet(oaWsKey()) : null;
+    if(snap && snap.data && snap.data.students){ cwStudents = snap.data.students; oaCacheNote("cwMsg", snap); }
+    else { showMsg("cwMsg", "err", friendlyError(r.error)); return; }
+  } else {
+    cwStudents = r.data || [];
+    oaWsMerge({ students: cwStudents.map(oaSlimStudent) });
+  }
   if(cwExpandedId && !cwStudents.some(s => s.id === cwExpandedId)){ cwExpandedId = null; cwEditing = false; }
   if(cwPendingExpand){
     if(cwStudents.some(s => s.id === cwPendingExpand)){ cwExpandedId = cwPendingExpand; cwEditing = false; }
@@ -4377,17 +4429,25 @@ async function loadCwAttendance(){
   const secId = $("#cwAttSection").value;
   if(secId) q = q.eq("section_id", secId);
   const studs = await q;
-  if(studs.error) return showMsg("cwAttMsg", "err", friendlyError(studs.error));
+  if(studs.error){
+    if(oaIsNetworkError(studs.error) && oaAttFallback("cw", activeInstitution.id, cwClassId, date, secId, "cwAttMsg")) return;
+    return showMsg("cwAttMsg", "err", friendlyError(studs.error));
+  }
   const list = studs.data || [];
   const saved = {};
   if(list.length){
     const att = await sb.from("attendance").select("student_id, status")
       .eq("institution_id", activeInstitution.id).eq("attendance_date", date)
       .in("student_id", list.map(s => s.id));
-    if(att.error) return showMsg("cwAttMsg", "err", friendlyError(att.error));
+    if(att.error){
+      if(oaIsNetworkError(att.error) && oaAttFallback("cw", activeInstitution.id, cwClassId, date, secId, "cwAttMsg")) return;
+      return showMsg("cwAttMsg", "err", friendlyError(att.error));
+    }
     (att.data || []).forEach(r => { saved[r.student_id] = r.status; });
   }
   cwAttRows = list.map(s => ({ id: s.id, code: s.student_code, name: s.name_bn, section_id: s.section_id, mobile: s.guardian_mobile || "", status: saved[s.id] || "PRESENT" }));
+  oaOverlayAttendance(cwAttRows, activeInstitution.id, date);
+  oaCacheSet(oaAttKey("cw", activeInstitution.id, cwClassId, date, secId), cwAttRows.map(x => Object.assign({}, x)));
   renderCwAttTable();
   if(list.length) showMsg("cwAttMsg", "info", date + " তারিখের হাজিরা লোড হয়েছে (" + cwClassName + ")। অবস্থা বদলালে সংরক্ষণ করুন।");
 }
@@ -4403,9 +4463,11 @@ async function saveCwAttendance(){
     student_id: x.id, attendance_date: date, status: x.status,
     marked_by: currentUser ? currentUser.id : null
   }));
-  const r = await sb.from("attendance").upsert(rows, { onConflict: "student_id,attendance_date" });
-  if(r.error) return showMsg("cwAttMsg", "err", friendlyError(r.error));
-  showMsg("cwAttMsg", "ok", "হাজিরা সংরক্ষণ করা হয়েছে (" + rows.length + " জন, তারিখ: " + date + ")।");
+  const res = await oaUpsertQueued({ kind: "attendance", table: "attendance", rows: rows, onConflict: "student_id,attendance_date", meta: { institution_id: activeInstitution.id, class_id: cwClassId, date: date, label: "হাজিরা" } });
+  if(res.status === "error") return showMsg("cwAttMsg", "err", friendlyError(res.error));
+  oaCacheSet(oaAttKey("cw", activeInstitution.id, cwClassId, date, secSel), cwAttRows.map(x => Object.assign({}, x)));
+  if(res.status === "queued") showMsg("cwAttMsg", "ok", "অফলাইনে সংরক্ষণ করা হয়েছে — ইন্টারনেট এলেই সিঙ্ক হবে। (" + rows.length + " জন, তারিখ: " + date + ")");
+  else showMsg("cwAttMsg", "ok", "হাজিরা সংরক্ষণ করা হয়েছে (" + rows.length + " জন, তারিখ: " + date + ")।");
   renderCwAttSummary();
   openWaNotify("cw");
 }
@@ -4643,11 +4705,22 @@ async function loadCwProgress(){
       .eq("institution_id", activeInstitution.id).eq("progress_date", date).eq("subject", subject)
       .in("student_id", cwStudents.map(s => s.id));
     if(r.error){
+      const snap = oaIsNetworkError(r.error) ? oaCacheGet(oaLessonKey(date, subject)) : null;
+      if(snap){
+        Object.keys(snap.data || {}).forEach(k => { saved[k] = snap.data[k]; });
+        oaOverlayLesson(saved, activeInstitution.id, date, subject);
+        cwProgRows = cwStudents.map(s => ({ id: s.id, code: s.student_code, name: s.name_bn, status: saved[s.id] ? saved[s.id].status : null, percent: saved[s.id] ? saved[s.id].percent : null }));
+        renderCwProgTable();
+        oaCacheNote("cwProgMsg", snap);
+        return;
+      }
       cwProgRows = [];
       renderCwProgTable();
       return showMsg("cwProgMsg", "info", "পড়ার অগ্রগতি চালু করতে Part 9 SQL চালান (Supabase → SQL Editor) — তারপর এখানে সংরক্ষণ করা যাবে।");
     }
     (r.data || []).forEach(x => { saved[x.student_id] = x; });
+    oaOverlayLesson(saved, activeInstitution.id, date, subject);
+    oaCacheSet(oaLessonKey(date, subject), saved);
   }
   cwProgRows = cwStudents.map(s => ({
     id: s.id, code: s.student_code, name: s.name_bn,
@@ -4681,9 +4754,14 @@ async function saveCwProgress(){
     });
   }
   if(!rows.length) return showMsg("cwProgMsg", "info", "সংরক্ষণের মতো কোনো অবস্থা বেছে নেওয়া হয়নি।");
-  const r = await sb.from("lesson_progress").upsert(rows, { onConflict: "student_id,subject,progress_date" });
-  if(r.error) return showMsg("cwProgMsg", "err", friendlyError(r.error));
-  showMsg("cwProgMsg", "ok", "পড়ার অগ্রগতি সংরক্ষণ করা হয়েছে (" + rows.length + " জন, বিষয়: " + subject + ", তারিখ: " + date + ")।");
+  const res = await oaUpsertQueued({ kind: "lesson", table: "lesson_progress", rows: rows, onConflict: "student_id,subject,progress_date", meta: { institution_id: activeInstitution.id, class_id: cwClassId, date: date, subject: subject, label: "পড়া আপডেট" } });
+  if(res.status === "error") return showMsg("cwProgMsg", "err", friendlyError(res.error));
+  const prevSnap = oaCacheGet(oaLessonKey(date, subject));
+  const savedMap = Object.assign({}, prevSnap && prevSnap.data ? prevSnap.data : {});
+  rows.forEach(rw => { savedMap[rw.student_id] = { status: rw.status, percent: rw.percent }; });
+  oaCacheSet(oaLessonKey(date, subject), savedMap);
+  if(res.status === "queued") showMsg("cwProgMsg", "ok", "অফলাইনে সংরক্ষণ করা হয়েছে — ইন্টারনেট এলেই সিঙ্ক হবে। (" + rows.length + " জন, বিষয়: " + subject + ", তারিখ: " + date + ")");
+  else showMsg("cwProgMsg", "ok", "পড়ার অগ্রগতি সংরক্ষণ করা হয়েছে (" + rows.length + " জন, বিষয়: " + subject + ", তারিখ: " + date + ")।");
   renderCwProgSummary();
 }
 $("#cwProgLoadBtn").addEventListener("click", loadCwProgress);
@@ -4693,12 +4771,24 @@ $("#cwProgSaveBtn").addEventListener("click", saveCwProgress);
 async function loadCwExams(){
   if(!activeInstitution) return;
   const r = await sb.from("exams").select("*").eq("institution_id", activeInstitution.id).order("created_at", { ascending: false });
-  if(r.error){ showMsg("cwMarksMsg", "err", friendlyError(r.error)); return; }
+  if(r.error){
+    const snap = oaIsNetworkError(r.error) ? oaCacheGet(oaWsKey()) : null;
+    if(snap && snap.data && snap.data.exams){
+      cwExams = snap.data.exams.filter(e => e.class_id === cwClassId);
+      cwExamsLoaded = true;
+      fillCwExamSelects();
+      const fw = $("#cwExamFormWrap"); if(fw) fw.style.display = cwExams.length ? "none" : "block";
+      oaCacheNote("cwMarksMsg", snap);
+      return;
+    }
+    showMsg("cwMarksMsg", "err", friendlyError(r.error)); return;
+  }
   const all = r.data || [];
   /* Part 25: কঠোরভাবে শুধু এই শ্রেণির পরীক্ষা — অন্য শ্রেণি/বছরের
      পরীক্ষা এখানে আসবে না; এই শ্রেণির পরীক্ষা না থাকলে খালিই থাকবে। */
   cwExams = all.filter(e => e.class_id === cwClassId);
   cwExamsLoaded = true;
+  oaWsMerge({ exams: cwExams });
   fillCwExamSelects();
   $("#cwExamFormWrap").style.display = cwExams.length ? "none" : "block";
   if(!cwExams.length) showMsg("cwMarksMsg", "info", cap("exams") ? "এই শ্রেণির জন্য এখনো কোনো পরীক্ষা নেই — নিচে নতুন পরীক্ষা যোগ করুন।" : "এই শ্রেণির জন্য এখনো কোনো পরীক্ষা নেই — পরীক্ষা যোগ করতে Owner/Admin/পরীক্ষা নিয়ন্ত্রকের সঙ্গে যোগাযোগ করুন।");
@@ -4826,11 +4916,21 @@ async function loadCwMarksGrid(){
   const m = await sb.from("marks").select("student_id, subject, obtained")
     .eq("institution_id", activeInstitution.id).eq("exam_id", examId)
     .in("student_id", cwStudents.map(s => s.id));
-  if(m.error) return showMsg("cwMarksMsg", "err", friendlyError(m.error));
+  let gridSnap = null;
   const ex = {};
-  (m.data || []).forEach(r => { (ex[r.student_id] = ex[r.student_id] || {})[r.subject] = r.obtained; });
+  if(m.error){
+    if(!oaIsNetworkError(m.error)) return showMsg("cwMarksMsg", "err", friendlyError(m.error));
+    gridSnap = oaCacheGet(oaGridKey(examId));
+    if(!gridSnap) return showMsg("cwMarksMsg", "err", friendlyError(m.error));
+    Object.keys(gridSnap.data || {}).forEach(k => { ex[k] = Object.assign({}, gridSnap.data[k]); });
+  } else {
+    (m.data || []).forEach(r => { (ex[r.student_id] = ex[r.student_id] || {})[r.subject] = r.obtained; });
+  }
+  oaOverlayMarksGrid(ex, activeInstitution.id, examId);
+  if(!gridSnap) oaCacheSet(oaGridKey(examId), ex);
   cwGridRows = cwStudents.map(s => ({ id: s.id, code: s.student_code, name: s.name_bn, marks: ex[s.id] || {} }));
   renderCwMarksGrid(subs);
+  if(gridSnap){ oaCacheNote("cwMarksMsg", gridSnap); return; }
   showMsg("cwMarksMsg", "info", "গ্রিড লোড হয়েছে — সব বিষয়ের নম্বর একসাথে বসিয়ে “সব সংরক্ষণ করুন” চাপুন। ফাঁকা ঘর = অনুপস্থিত (রেজাল্টে ✗ দেখাবে); অংশ নিয়ে ০ পেলে 0 বসান। আগের নম্বর মুছে ফাঁকা রাখলে সংরক্ষণে তা মুছে যাবে।");
 }
 function renderCwMarksGrid(subs){
@@ -4877,21 +4977,22 @@ async function saveCwMarksGrid(){
     if(n > full) return showMsg("cwMarksMsg", "err", "“" + x.name + "” এর “" + sub + "” নম্বর পূর্ণ নম্বর (" + full + ") এর বেশি হতে পারে না।");
     rows.push({ institution_id: activeInstitution.id, exam_id: examId, student_id: x.id, subject: sub, obtained: n, full_marks: full });
   }
-  let delCount = 0;
-  for(const sub of Object.keys(delBySub)){
-    const dr = await sb.from("marks").delete().eq("institution_id", activeInstitution.id).eq("exam_id", examId).eq("subject", sub).in("student_id", delBySub[sub]);
-    if(dr.error) return showMsg("cwMarksMsg", "err", friendlyError(dr.error));
-    delCount += delBySub[sub].length;
-    delBySub[sub].forEach(id => { const x = cwGridRows.find(y => y.id === id); if(x) delete x.marks[sub]; });
-  }
-  if(!rows.length){
-    if(delCount) return showMsg("cwMarksMsg", "ok", delCount + "টি ঘরের আগের নম্বর মুছে ফেলা হয়েছে — সেগুলো অনুপস্থিত (✗) হিসেবে গণ্য হবে।");
-    return showMsg("cwMarksMsg", "info", "সংরক্ষণের মতো কোনো নম্বর দেওয়া হয়নি।");
-  }
-  const r = await sb.from("marks").upsert(rows, { onConflict: "exam_id,student_id,subject" });
-  if(r.error) return showMsg("cwMarksMsg", "err", friendlyError(r.error));
+  const gridDeletes = Object.keys(delBySub).map(sub => ({ table: "marks", eq: { institution_id: activeInstitution.id, exam_id: examId, subject: sub }, inStudentIds: delBySub[sub].slice() }));
+  const delCount = gridDeletes.reduce((a, d) => a + d.inStudentIds.length, 0);
+  if(!rows.length && !delCount) return showMsg("cwMarksMsg", "info", "সংরক্ষণের মতো কোনো নম্বর দেওয়া হয়নি।");
+  const examObjG = cwExams.find(e => e.id === examId);
+  const res = await oaUpsertQueued({ kind: "marks", table: "marks", rows: rows, onConflict: "exam_id,student_id,subject", deletes: gridDeletes, meta: { institution_id: activeInstitution.id, class_id: cwClassId, exam_id: examId, exam_name: examObjG ? examObjG.name : "", label: "নম্বর (গ্রিড)" } });
+  if(res.status === "error") return showMsg("cwMarksMsg", "err", friendlyError(res.error));
+  Object.keys(delBySub).forEach(sub => { delBySub[sub].forEach(id => { const x = cwGridRows.find(y => y.id === id); if(x) delete x.marks[sub]; }); });
   rows.forEach(row => { const x = cwGridRows.find(y => y.id === row.student_id); if(x) x.marks[row.subject] = row.obtained; });
-  showMsg("cwMarksMsg", "ok", "গ্রিডের নম্বর সংরক্ষণ করা হয়েছে (" + rows.length + "টি ঘর)" + (delCount ? " — আরও " + delCount + "টি ঘর মুছে অনুপস্থিত করা হয়েছে।" : "।"));
+  const gSnap2 = oaCacheGet(oaGridKey(examId));
+  const gmap = gSnap2 && gSnap2.data ? JSON.parse(JSON.stringify(gSnap2.data)) : {};
+  Object.keys(delBySub).forEach(sub => { delBySub[sub].forEach(id => { if(gmap[id]) delete gmap[id][sub]; }); });
+  rows.forEach(rw => { (gmap[rw.student_id] = gmap[rw.student_id] || {})[rw.subject] = rw.obtained; });
+  oaCacheSet(oaGridKey(examId), gmap);
+  if(res.status === "queued") showMsg("cwMarksMsg", "ok", "অফলাইনে সংরক্ষণ করা হয়েছে — ইন্টারনেট এলেই সিঙ্ক হবে।");
+  else if(!rows.length) showMsg("cwMarksMsg", "ok", delCount + "টি ঘরের আগের নম্বর মুছে ফেলা হয়েছে — সেগুলো অনুপস্থিত (✗) হিসেবে গণ্য হবে।");
+  else showMsg("cwMarksMsg", "ok", "গ্রিডের নম্বর সংরক্ষণ করা হয়েছে (" + rows.length + "টি ঘর)" + (delCount ? " — আরও " + delCount + "টি ঘর মুছে অনুপস্থিত করা হয়েছে।" : "।"));
 }
 $("#cwGridLoadBtn").addEventListener("click", loadCwMarksGrid);
 $("#cwGridSaveBtn").addEventListener("click", saveCwMarksGrid);
@@ -4910,16 +5011,26 @@ async function loadCwMarks(){
   }
   if(!cwStudents.length) await loadCwStudents();
   const existing = {};
+  let marksSnap = null;
   if(cwStudents.length){
     const m = await sb.from("marks").select("student_id, obtained, full_marks")
       .eq("institution_id", activeInstitution.id).eq("exam_id", examId).eq("subject", subject)
       .in("student_id", cwStudents.map(s => s.id));
-    if(m.error) return showMsg("cwMarksMsg", "err", friendlyError(m.error));
-    (m.data || []).forEach(r => { existing[r.student_id] = r; });
+    if(m.error){
+      if(!oaIsNetworkError(m.error)) return showMsg("cwMarksMsg", "err", friendlyError(m.error));
+      marksSnap = oaCacheGet(oaMarksKey(examId, subject));
+      if(!marksSnap) return showMsg("cwMarksMsg", "err", friendlyError(m.error));
+      Object.keys(marksSnap.data || {}).forEach(k => { existing[k] = marksSnap.data[k]; });
+    } else {
+      (m.data || []).forEach(r => { existing[r.student_id] = r; });
+    }
+    oaOverlayMarksMap(existing, activeInstitution.id, examId, subject);
+    if(!marksSnap) oaCacheSet(oaMarksKey(examId, subject), existing);
   }
   cwMarksRows = cwStudents.map(s => ({ id: s.id, code: s.student_code, name: s.name_bn, obtained: existing[s.id] ? existing[s.id].obtained : "", had: !!existing[s.id] }));
   renderCwMarksTable();
-  if(cwStudents.length) showMsg("cwMarksMsg", "info", "নম্বর লোড হয়েছে — বদলালে “নম্বর সংরক্ষণ করুন” চাপুন। ফাঁকা ঘর = অনুপস্থিত (রেজাল্টে ✗ দেখাবে); অংশ নিয়ে ০ পেলে 0 বসান। আগের নম্বর মুছে ফাঁকা রেখে সংরক্ষণ করলে সেই নম্বর মুছে যাবে।");
+  if(marksSnap) oaCacheNote("cwMarksMsg", marksSnap);
+  else if(cwStudents.length) showMsg("cwMarksMsg", "info", "নম্বর লোড হয়েছে — বদলালে “নম্বর সংরক্ষণ করুন” চাপুন। ফাঁকা ঘর = অনুপস্থিত (রেজাল্টে ✗ দেখাবে); অংশ নিয়ে ০ পেলে 0 বসান। আগের নম্বর মুছে ফাঁকা রেখে সংরক্ষণ করলে সেই নম্বর মুছে যাবে।");
 }
 function renderCwMarksTable(){
   const tb = $("#cwMarksTable"); if(!tb) return;
@@ -4967,19 +5078,21 @@ async function saveCwMarks(){
     rows.push({ institution_id: activeInstitution.id, exam_id: examId, student_id: x.id, subject: subject, obtained: n, full_marks: fullMarks });
   }
   renderCwMarksSummary();
-  if(delIds.length){
-    const dr = await sb.from("marks").delete().eq("institution_id", activeInstitution.id).eq("exam_id", examId).eq("subject", subject).in("student_id", delIds);
-    if(dr.error) return showMsg("cwMarksMsg", "err", friendlyError(dr.error));
-    delIds.forEach(id => { const x = cwMarksRows.find(y => y.id === id); if(x) x.had = false; });
-  }
-  if(!rows.length){
-    if(delIds.length) return showMsg("cwMarksMsg", "ok", delIds.length + " জনের আগের নম্বর মুছে ফেলা হয়েছে — তারা এই বিষয়ে অনুপস্থিত (✗) হিসেবে গণ্য হবে।");
-    return showMsg("cwMarksMsg", "info", "সংরক্ষণের মতো কোনো নম্বর দেওয়া হয়নি।");
-  }
-  const r = await sb.from("marks").upsert(rows, { onConflict: "exam_id,student_id,subject" });
-  if(r.error) return showMsg("cwMarksMsg", "err", friendlyError(r.error));
+  if(!rows.length && !delIds.length) return showMsg("cwMarksMsg", "info", "সংরক্ষণের মতো কোনো নম্বর দেওয়া হয়নি।");
+  const markDeletes = delIds.length ? [{ table: "marks", eq: { institution_id: activeInstitution.id, exam_id: examId, subject: subject }, inStudentIds: delIds.slice() }] : [];
+  const examObjM = cwExams.find(e => e.id === examId);
+  const res = await oaUpsertQueued({ kind: "marks", table: "marks", rows: rows, onConflict: "exam_id,student_id,subject", deletes: markDeletes, meta: { institution_id: activeInstitution.id, class_id: cwClassId, exam_id: examId, exam_name: examObjM ? examObjM.name : "", subject: subject, label: "নম্বর" } });
+  if(res.status === "error") return showMsg("cwMarksMsg", "err", friendlyError(res.error));
+  delIds.forEach(id => { const x = cwMarksRows.find(y => y.id === id); if(x) x.had = false; });
   rows.forEach(row => { const x = cwMarksRows.find(y => y.id === row.student_id); if(x) x.had = true; });
-  showMsg("cwMarksMsg", "ok", "নম্বর সংরক্ষণ করা হয়েছে (" + rows.length + " জন, বিষয়: " + subject + ")" + (delIds.length ? " — আরও " + delIds.length + " জনের আগের নম্বর মুছে অনুপস্থিত করা হয়েছে।" : "।"));
+  const mSnap2 = oaCacheGet(oaMarksKey(examId, subject));
+  const mmap = Object.assign({}, mSnap2 && mSnap2.data ? mSnap2.data : {});
+  delIds.forEach(id => { delete mmap[id]; });
+  rows.forEach(rw => { mmap[rw.student_id] = { obtained: rw.obtained, full_marks: rw.full_marks }; });
+  oaCacheSet(oaMarksKey(examId, subject), mmap);
+  if(res.status === "queued") showMsg("cwMarksMsg", "ok", "অফলাইনে সংরক্ষণ করা হয়েছে — ইন্টারনেট এলেই সিঙ্ক হবে।");
+  else if(!rows.length) showMsg("cwMarksMsg", "ok", delIds.length + " জনের আগের নম্বর মুছে ফেলা হয়েছে — তারা এই বিষয়ে অনুপস্থিত (✗) হিসেবে গণ্য হবে।");
+  else showMsg("cwMarksMsg", "ok", "নম্বর সংরক্ষণ করা হয়েছে (" + rows.length + " জন, বিষয়: " + subject + ")" + (delIds.length ? " — আরও " + delIds.length + " জনের আগের নম্বর মুছে অনুপস্থিত করা হয়েছে।" : "।"));
   renderCwMarksSummary();
 }
 $("#cwMarksLoadBtn").addEventListener("click", loadCwMarks);
@@ -5044,6 +5157,17 @@ async function loadCwSubjects(){
       cwSubjects.push({ id: s.id, name: s.name, full_marks: s.full_marks ? Number(s.full_marks) : 100, fromMarks: false, is_active: s.is_active !== false, assigned_user_id: s.assigned_user_id || null, assigned_name: s.assigned_name || null });
     });
   }
+  if(r.error && oaIsNetworkError(r.error)){
+    const snap = oaCacheGet(oaWsKey());
+    if(snap && snap.data && snap.data.subjects){
+      cwSubjects = snap.data.subjects.slice();
+      cwSubjectsTableOk = true; cwSubjectsLoaded = true;
+      fillCwSubjectSelect(); renderCwSubjectList();
+      const snote = $("#cwSubjectNote"); if(snote) snote.style.display = "none";
+      oaCacheNote("cwMarksMsg", snap);
+      return;
+    }
+  }
   /* আগের নম্বরে ব্যবহৃত বিষয় (subjects টেবিলে নেই) তালিকায় মিশিয়ে দেওয়া — যাতে আগের কাজ হারিয়ে না যায় */
   if(!cwStudents.length) await loadCwStudents();
   if(cwStudents.length){
@@ -5058,6 +5182,7 @@ async function loadCwSubjects(){
     }
   }
   cwSubjectsLoaded = true;
+  oaWsMerge({ subjects: cwSubjects });
   fillCwSubjectSelect();
   renderCwSubjectList();
   const note = $("#cwSubjectNote");
@@ -7990,9 +8115,325 @@ function oaaFormatBot(text){
   renderChips();
 })();
 
+
+/* ===== অফলাইন মোড — হাজিরা / পড়া আপডেট / নম্বর বসানো =====
+   লগইন করা ডিভাইসে এই তিনটি কাজ ইন্টারনেট ছাড়াই করা যায়: সেভের
+   চেষ্টা নেটওয়ার্ক কারণে ব্যর্থ হলে কাজটি ডিভাইসের কিউতে
+   (localStorage: oa_offline_queue_v1) জমা থাকে এবং ইন্টারনেট
+   ফিরলেই processOfflineQueue() নিজে নিজে সার্ভারে পাঠিয়ে দেয়।
+   সার্ভারের আসল ত্রুটি (RLS/যাচাই/Part 35 ট্রিগার) কখনো কিউতে
+   যায় না — সেটি আগের মতোই friendlyError দিয়ে দেখানো হয়।
+   পড়ার সুবিধার জন্য সফল লোডের স্ন্যাপশট oa_cache_v1-তে থাকে;
+   অফলাইনে লোড ব্যর্থ হলে সেখান থেকেই তালিকা দেখানো হয় এবং
+   কিউতে থাকা (এখনো সিঙ্ক হয়নি) এডিটগুলো ওপরে বসিয়ে দেওয়া হয়।
+   ফি, সেটিংস, সদস্য, রেজাল্ট প্রকাশ ইত্যাদি অনলাইনেই থাকে। */
+const OA_QUEUE_KEY = "oa_offline_queue_v1";
+const OA_CACHE_KEY = "oa_cache_v1";
+const OA_SYNC_ERR_KEY = "oa_sync_error_v1";
+let oaSyncing = false;
+let oaInitDone = false;
+let oaSyncFlashTimer = null;
+
+function oaIsOnline(){ return typeof navigator === "undefined" || navigator.onLine !== false; }
+function oaIsNetworkError(e){
+  if(!e) return false;
+  if(!oaIsOnline()) return true;
+  const code = String(e.code || "");
+  if(code) return false; /* কোডসহ উত্তর মানেই সার্ভার সাড়া দিয়েছে — এটি সার্ভারের ত্রুটি */
+  if(typeof TypeError !== "undefined" && e instanceof TypeError) return true;
+  const m = String(e.message || "") + " " + String(e.name || "");
+  return /failed to fetch|fetcherror|network|load failed|connection|socket|timed out|timeout|aborted/i.test(m);
+}
+function oaBnNum(n){ return String(n).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[Number(d)]); }
+
+/* ----- লেখার কিউ ----- */
+function oaQueueLoad(){
+  try { const q = JSON.parse(localStorage.getItem(OA_QUEUE_KEY) || "[]"); return Array.isArray(q) ? q : []; }
+  catch(e){ return []; }
+}
+function oaQueueSave(q){
+  try { localStorage.setItem(OA_QUEUE_KEY, JSON.stringify(q)); } catch(e){}
+  oaUpdateSyncPill();
+}
+function oaEnqueue(entry){
+  const q = oaQueueLoad();
+  entry.qid = "q" + Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+  entry.ts = Date.now();
+  q.push(entry);
+  oaQueueSave(q);
+  return entry;
+}
+async function oaExecDeleteSpec(d){
+  let q = sb.from(d.table).delete();
+  const eq = d.eq || {};
+  Object.keys(eq).forEach(k => { q = q.eq(k, eq[k]); });
+  if(d.inStudentIds && d.inStudentIds.length) q = q.in("student_id", d.inStudentIds);
+  return await q;
+}
+/* সেভের মোড়ক: অনলাইনে সরাসরি আপসার্ট; নেটওয়ার্ক ব্যর্থতায় কিউ;
+   সার্ভার ত্রুটিতে {status:"error"} — ফেরত মান: ok | queued | error */
+async function oaUpsertQueued(opts){
+  const rows = opts.rows || [];
+  const deletes = opts.deletes || [];
+  if(!rows.length && !deletes.length) return { status: "ok" };
+  if(oaIsOnline()){
+    let netFail = false;
+    for(const d of deletes){
+      const dr = await oaExecDeleteSpec(d);
+      if(dr.error){
+        if(!oaIsNetworkError(dr.error)) return { status: "error", error: dr.error };
+        netFail = true; break; /* মাঝপথে নেটওয়ার্ক গেছে — পুরো কাজটাই কিউতে যাবে (ডিলিট পুনরায় চললেও ক্ষতি নেই) */
+      }
+    }
+    if(!netFail){
+      if(!rows.length) return { status: "ok" };
+      const r = await sb.from(opts.table).upsert(rows, { onConflict: opts.onConflict });
+      if(!r.error) return { status: "ok" };
+      if(!oaIsNetworkError(r.error)) return { status: "error", error: r.error };
+      /* আপসার্টে নেটওয়ার্ক ব্যর্থতা — নিচে পুরো এন্ট্রি কিউতে যাবে */
+    }
+  }
+  oaEnqueue({ kind: opts.kind, table: opts.table, rows: rows, onConflict: opts.onConflict, deletes: deletes, meta: opts.meta || {} });
+  return { status: "queued" };
+}
+
+/* ----- পড়ার ক্যাশ ----- */
+function oaCacheAll(){
+  try { const o = JSON.parse(localStorage.getItem(OA_CACHE_KEY) || "{}"); return (o && typeof o === "object" && !Array.isArray(o)) ? o : {}; }
+  catch(e){ return {}; }
+}
+function oaCacheGet(key){
+  const e = oaCacheAll()[key];
+  return (e && e.data !== undefined) ? e : null;
+}
+function oaCacheSet(key, data){
+  try {
+    const all = oaCacheAll();
+    all[key] = { ts: Date.now(), data: data };
+    localStorage.setItem(OA_CACHE_KEY, JSON.stringify(all));
+  } catch(e){
+    /* কোটা পূর্ণ: পুরনো হাজিরা/নম্বর/পড়া ক্যাশ ফেলে আবার চেষ্টা */
+    try {
+      const all = oaCacheAll();
+      Object.keys(all).filter(k => /^(att|marks|grid|lesson)\|/.test(k)).forEach(k => { delete all[k]; });
+      all[key] = { ts: Date.now(), data: data };
+      localStorage.setItem(OA_CACHE_KEY, JSON.stringify(all));
+    } catch(e2){}
+  }
+}
+function oaCacheDateText(ts){
+  try { return new Date(ts).toLocaleString("bn-BD", { day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit" }); }
+  catch(e){ return ""; }
+}
+function oaCacheNote(msgId, entry){
+  if(msgId && entry) showMsg(msgId, "info", "অফলাইন — সংরক্ষিত ডেটা দেখানো হচ্ছে (তারিখ: " + oaCacheDateText(entry.ts) + ")");
+}
+function oaTrimPhotoUrl(u){
+  if(typeof u === "string" && u.indexOf("data:") === 0 && u.length > 60000) return null;
+  return u;
+}
+function oaSlimStudent(s){
+  const c = {};
+  Object.keys(s || {}).forEach(k => { c[k] = k === "photo_url" ? oaTrimPhotoUrl(s[k]) : s[k]; });
+  return c;
+}
+function oaWsKey(){ return "ws|" + (activeInstitution ? activeInstitution.id : "") + "|" + (cwClassId || ""); }
+function oaWsMerge(patch){
+  if(!activeInstitution || !cwClassId) return;
+  const key = oaWsKey();
+  const cur = oaCacheGet(key);
+  oaCacheSet(key, Object.assign({}, cur && cur.data ? cur.data : {}, patch));
+}
+function oaAttKey(scope, instId, classId, date, sec){ return "att|" + instId + "|" + scope + "|" + (classId || "") + "|" + date + "|" + (sec || ""); }
+function oaMarksKey(examId, subject){ return "marks|" + (activeInstitution ? activeInstitution.id : "") + "|" + examId + "|" + subject; }
+function oaGridKey(examId){ return "grid|" + (activeInstitution ? activeInstitution.id : "") + "|" + examId; }
+function oaLessonKey(date, subject){ return "lesson|" + (activeInstitution ? activeInstitution.id : "") + "|" + (cwClassId || "") + "|" + date + "|" + subject; }
+function oaDashKey(){ return "dash|" + (currentUser ? currentUser.id : "anon"); }
+function oaDashCacheUpdate(patch){
+  const key = oaDashKey();
+  const cur = oaCacheGet(key);
+  oaCacheSet(key, Object.assign({}, cur && cur.data ? cur.data : {}, patch));
+}
+function oaAttFallback(scope, instId, classId, date, sec, msgId){
+  const snap = oaCacheGet(oaAttKey(scope, instId, classId, date, sec));
+  if(!snap || !snap.data) return false;
+  const rows = snap.data.map(r => Object.assign({}, r));
+  oaOverlayAttendance(rows, instId, date);
+  if(scope === "cw"){ cwAttRows = rows; renderCwAttTable(); }
+  else { attRows = rows; renderAttTable(); }
+  oaCacheNote(msgId, snap);
+  return true;
+}
+
+/* ----- কিউতে থাকা এডিট লোড করা ডেটার ওপরে বসানো ----- */
+function oaOverlayAttendance(rows, instId, date){
+  if(!rows || !rows.length) return;
+  const byId = {};
+  rows.forEach(r => { byId[r.id] = r; });
+  oaQueueLoad().forEach(e => {
+    if(e.kind !== "attendance" || !e.meta || e.meta.institution_id !== instId || e.meta.date !== date) return;
+    (e.rows || []).forEach(qr => { const t = byId[qr.student_id]; if(t) t.status = qr.status; });
+  });
+}
+function oaOverlayMarksMap(map, instId, examId, subject){
+  oaQueueLoad().forEach(e => {
+    if(e.kind !== "marks" || !e.meta || e.meta.institution_id !== instId || e.meta.exam_id !== examId) return;
+    (e.deletes || []).forEach(d => { if(d.eq && d.eq.subject === subject) (d.inStudentIds || []).forEach(id => { delete map[id]; }); });
+    (e.rows || []).forEach(qr => { if(qr.subject === subject) map[qr.student_id] = { obtained: qr.obtained, full_marks: qr.full_marks }; });
+  });
+}
+function oaOverlayMarksGrid(ex, instId, examId){
+  oaQueueLoad().forEach(e => {
+    if(e.kind !== "marks" || !e.meta || e.meta.institution_id !== instId || e.meta.exam_id !== examId) return;
+    (e.deletes || []).forEach(d => { const sub = d.eq && d.eq.subject; if(sub) (d.inStudentIds || []).forEach(id => { if(ex[id]) delete ex[id][sub]; }); });
+    (e.rows || []).forEach(qr => { (ex[qr.student_id] = ex[qr.student_id] || {})[qr.subject] = qr.obtained; });
+  });
+}
+function oaOverlayLesson(saved, instId, date, subject){
+  oaQueueLoad().forEach(e => {
+    if(e.kind !== "lesson" || !e.meta || e.meta.institution_id !== instId || e.meta.date !== date || e.meta.subject !== subject) return;
+    (e.rows || []).forEach(qr => { saved[qr.student_id] = { status: qr.status, percent: qr.percent }; });
+  });
+}
+
+/* ----- সিঙ্ক ইঞ্জিন ----- */
+function oaSyncErrorGet(){
+  try { return JSON.parse(localStorage.getItem(OA_SYNC_ERR_KEY) || "null"); } catch(e){ return null; }
+}
+function oaSyncErrorSet(v){
+  try { if(v) localStorage.setItem(OA_SYNC_ERR_KEY, JSON.stringify(v)); else localStorage.removeItem(OA_SYNC_ERR_KEY); } catch(e){}
+}
+function oaKindLabel(kind){ return kind === "attendance" ? "হাজিরা" : kind === "lesson" ? "পড়া আপডেট" : kind === "marks" ? "নম্বর" : "কাজ"; }
+function oaEntryLabel(e){
+  const m = e.meta || {};
+  let s = m.label || oaKindLabel(e.kind);
+  if(m.date) s += " (" + m.date + ")";
+  if(m.subject) s += " — বিষয়: " + m.subject;
+  if(m.exam_name) s += " — পরীক্ষা: " + m.exam_name;
+  return s;
+}
+async function processOfflineQueue(){
+  if(oaSyncing) return;
+  if(!currentUser){ oaUpdateSyncPill(); return; }
+  if(!oaIsOnline()){ oaUpdateSyncPill(); return; }
+  if(!oaQueueLoad().length){ oaUpdateSyncPill(); return; }
+  oaSyncing = true;
+  oaUpdateSyncPill();
+  let flushedAny = false, droppedNote = null;
+  try {
+    while(true){
+      const q = oaQueueLoad();
+      if(!q.length) break;
+      const entry = q[0];
+      let err = null;
+      const dels = entry.deletes || [];
+      for(const d of dels){
+        const dr = await oaExecDeleteSpec(d);
+        if(dr.error){ err = dr.error; break; }
+      }
+      if(!err && entry.rows && entry.rows.length){
+        const r = await sb.from(entry.table).upsert(entry.rows, { onConflict: entry.onConflict });
+        if(r.error) err = r.error;
+      }
+      if(!err){
+        q.shift(); oaQueueSave(q); flushedAny = true; continue;
+      }
+      if(oaIsNetworkError(err)) break; /* নেটওয়ার্ক আবার গেছে — এই এন্ট্রিসহ বাকিগুলো কিউতেই থাকল */
+      /* সার্ভার ত্রুটি: এই এন্ট্রি বাদ দিয়ে নোট রাখা হলো, বাকিগুলো চলবে */
+      q.shift(); oaQueueSave(q);
+      droppedNote = { text: oaEntryLabel(entry) + " সিঙ্ক হয়নি: " + friendlyError(err), ts: Date.now() };
+      oaSyncErrorSet(droppedNote);
+    }
+  } catch(e){ /* অপ্রত্যাশিত ত্রুটি — পরের রাউন্ডে আবার চেষ্টা হবে */ }
+  oaSyncing = false;
+  if(droppedNote){
+    const ws = document.getElementById("classWorkspace");
+    if(ws && ws.style.display !== "none") showMsg("cwMsg", "err", droppedNote.text);
+    else if((location.hash || "").indexOf("dashboard") >= 0) showMsg("dashMsg", "err", droppedNote.text);
+  }
+  if(flushedAny && !oaQueueLoad().length){
+    oaFlashSynced();
+    oaQuietReloadCw();
+  }
+  oaUpdateSyncPill();
+}
+function oaQuietReloadCw(){
+  try {
+    const ws = document.getElementById("classWorkspace");
+    if(!ws || ws.style.display === "none" || !cwClassId) return;
+    const ae = document.activeElement;
+    if(ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.tagName === "SELECT")) return;
+    if(cwTab === "att") loadCwAttendance();
+    else if(cwTab === "progress") loadCwProgress();
+    else if(cwTab === "students") loadCwStudents();
+    else if(cwTab === "marks"){ if(cwMarksMode === "grid") loadCwMarksGrid(); else loadCwMarks(); }
+  } catch(e){}
+}
+
+/* ----- অবস্থা-সূচক (পিল) ----- */
+function oaUpdateSyncPill(){
+  const pill = document.getElementById("oaSyncPill");
+  if(!pill) return;
+  const n = oaQueueLoad().length;
+  const online = oaIsOnline();
+  let show = false, text = "", bg = "#fdf6e3", bd = "#d9a514", col = "#6b5200";
+  if(oaSyncing){ show = true; text = "⏳ সিঙ্ক হচ্ছে…"; }
+  else if(!online){ show = true; text = "🔴 অফলাইন" + (n ? " — সিঙ্ক বাকি: " + oaBnNum(n) + "টি কাজ" : ""); bg = "#fdecec"; bd = "#d9534f"; col = "#7a1d1a"; }
+  else if(n){ show = true; text = "⏳ সিঙ্ক বাকি: " + oaBnNum(n) + "টি কাজ"; }
+  else if(oaSyncErrorGet()){ show = true; text = "⚠️ একটি কাজ সিঙ্ক হয়নি — দেখতে চাপুন"; bg = "#fdecec"; bd = "#d9534f"; col = "#7a1d1a"; }
+  pill.style.display = show ? "" : "none";
+  if(show){ pill.textContent = text; pill.style.background = bg; pill.style.borderColor = bd; pill.style.color = col; }
+  oaRenderSyncPanel();
+}
+function oaFlashSynced(){
+  const pill = document.getElementById("oaSyncPill");
+  if(!pill) return;
+  pill.style.display = "";
+  pill.textContent = "✅ সিঙ্ক সম্পূর্ণ";
+  pill.style.background = "#e7f7ec"; pill.style.borderColor = "#2e9e5b"; pill.style.color = "#14532d";
+  if(oaSyncFlashTimer) clearTimeout(oaSyncFlashTimer);
+  oaSyncFlashTimer = setTimeout(oaUpdateSyncPill, 3500);
+}
+function oaRenderSyncPanel(){
+  const body = document.getElementById("oaSyncPanelBody");
+  if(!body) return;
+  const q = oaQueueLoad();
+  const err = oaSyncErrorGet();
+  let h = "";
+  if(q.length){
+    h += "<div style='margin-bottom:6px'>অপেক্ষমাণ কাজ: <b>" + oaBnNum(q.length) + "টি</b></div>" +
+      q.slice(0, 8).map(e => "<div>• " + esc(oaEntryLabel(e)) + "</div>").join("") +
+      (q.length > 8 ? "<div>… আরও " + oaBnNum(q.length - 8) + "টি</div>" : "");
+  } else {
+    h += "<div>অপেক্ষমাণ কোনো কাজ নেই।</div>";
+  }
+  if(err) h += "<div style='margin-top:8px;color:#b02a24'><b>শেষ সিঙ্ক ত্রুটি:</b> " + esc(err.text) + "</div>";
+  if(!oaIsOnline()) h += "<div style='margin-top:8px'>এখন অফলাইন আছেন — ইন্টারনেট এলেই কাজগুলো নিজে নিজে সিঙ্ক হবে।</div>";
+  body.innerHTML = h;
+}
+function oaInitOffline(){
+  if(oaInitDone) return;
+  oaInitDone = true;
+  const pill = document.getElementById("oaSyncPill");
+  if(pill) pill.addEventListener("click", () => {
+    const p = document.getElementById("oaSyncPanel");
+    if(p){ const open = p.style.display !== "none"; p.style.display = open ? "none" : ""; if(!open) oaRenderSyncPanel(); }
+  });
+  const pc = document.getElementById("oaSyncPanelClose");
+  if(pc) pc.addEventListener("click", () => { const p = document.getElementById("oaSyncPanel"); if(p) p.style.display = "none"; });
+  const sn = document.getElementById("oaSyncNowBtn");
+  if(sn) sn.addEventListener("click", () => { processOfflineQueue(); });
+  window.addEventListener("online", () => { oaUpdateSyncPill(); processOfflineQueue(); });
+  window.addEventListener("offline", () => { oaUpdateSyncPill(); });
+  setInterval(() => { oaUpdateSyncPill(); processOfflineQueue(); }, 60000);
+  oaUpdateSyncPill();
+  processOfflineQueue();
+}
+
 /* ===== Init ===== */
 (async function init(){
   await refreshSession();
+  oaInitOffline();
   if(OA_RECOVERY_START && currentUser){ showRecoveryForm(); return; }
   if(OA_RECOVERY_ERROR && !currentUser){ location.hash = "#/login"; route(); showMsg("authMsg", "err", "রিসেট লিংকটির মেয়াদ শেষ হয়ে গেছে — “পাসওয়ার্ড ভুলে গেছেন?” থেকে আবার রিসেট লিংক নিন।"); return; }
   await initAdmitLock();
