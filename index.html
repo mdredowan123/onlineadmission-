@@ -513,6 +513,7 @@ table.tab-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13
 #classWorkspace.capx-subjects #cwSubjAddBar{display:none!important}
 #classWorkspace.capx-results #cwTabResultBtn,#classWorkspace.capx-results #cwTabResult{display:none!important}
 #classWorkspace.capx-fees #cwTabFeesBtn,#classWorkspace.capx-fees #cwTabFees{display:none!important}
+#classWorkspace.capx-idcard #cwBulkIdBtn,#classWorkspace.capx-idcard #cwStuIdBtn{display:none!important}
 /* মাসিক বেতনের রশিদ (Part 33) */
 .rcp-sheet{background:#fff;border:2px solid var(--green-dark);border-radius:10px;padding:22px 26px;max-width:640px;margin:0 auto;color:#1c2b26}
 .rcp-head{text-align:center}
@@ -1404,6 +1405,7 @@ table.tab-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13
           <button class="btn small" type="button" id="cwMarksLoadBtn">নম্বর লোড করুন</button>
         </div>
         <div id="cwSubjectNote" style="display:none;color:var(--muted);font-size:13px;margin:2px 0"></div>
+        <div id="cwMarksGateNote" style="display:none;color:#8a6100;background:#fff6da;border:1px solid #e8cf7a;border-radius:8px;padding:7px 10px;font-size:13.5px;margin:4px 0"></div>
         <div class="msg" id="cwMarksMsg"></div>
         <div id="cwMarksSummary" style="font-weight:600;margin:6px 0"></div>
         <div class="twrap" id="cwSingleTableWrap"><table>
@@ -1603,6 +1605,16 @@ function showMsg(id, type, text){ const el = $("#"+id); if(!el) return; el.class
 function hideMsg(id){ const el = $("#"+id); if(el) el.className = "msg"; }
 function friendlyError(err){
   const m = (err && (err.message || "")) + " " + (err && err.code ? err.code : "");
+  if(m.indexOf("SUBJECT_TEACHER_ONLY") >= 0){
+    /* Part 35: বিষয়ের দায়িত্বপ্রাপ্ত শিক্ষক ছাড়া অন্য শিক্ষক নম্বর লিখতে গেলে সার্ভারের ট্রিগার এই চিহ্ন পাঠায় */
+    let nm = "";
+    try{
+      const sel = document.getElementById("cwSubjectSel");
+      const s = sel && typeof cwSubjects !== "undefined" ? cwSubjects.find(x => x.name === sel.value) : null;
+      if(s && s.assigned_name) nm = s.assigned_name;
+    }catch(e){}
+    return "এই বিষয়ের দায়িত্বপ্রাপ্ত শিক্ষক" + (nm ? ": " + nm : "") + " — শুধু তিনিই নম্বর বসাতে পারবেন।";
+  }
   if(m.indexOf("row-level security") >= 0 || m.indexOf("42501") >= 0 || m.indexOf("permission denied") >= 0){
     return "দুঃখিত — এই কাজটি করার অনুমতি আপনার ভূমিকায় নেই, অথবা সার্ভারের অনুমতি সেটআপ এখনো সম্পূর্ণ হয়নি। প্রতিষ্ঠানের Owner/Admin-এর সঙ্গে যোগাযোগ করুন।";
   }
@@ -3598,7 +3610,11 @@ const CAP_ROLES = {
   /* results: রেজাল্ট ট্যাব ও মার্কশিট দেখা/প্রিন্ট — শুধু ইন্টারফেসের
      দেখা-সীমাবদ্ধতা (মালিকের নিয়ম: শিক্ষক শুধু হাজিরা/পড়া/নম্বর বসাবেন)।
      ডাটাবেজে আলাদা রেজাল্ট টেবিল নেই — রেজাল্ট ব্রাউজারেই নম্বর থেকে হিসাব হয়। */
-  results: ["OWNER", "ADMIN", "PRINCIPAL", "EXAM_CONTROLLER"]
+  results: ["OWNER", "ADMIN", "PRINCIPAL", "EXAM_CONTROLLER"],
+  /* idcard: আইডি কার্ড প্রিন্ট (একক শিক্ষার্থী + সবার একসাথে) — শিক্ষকের
+     এই অনুমতি বাতিল (মালিকের সিদ্ধান্ত); শুধু ইন্টারফেসের সীমাবদ্ধতা,
+     ছাত্রের ডেটা পড়া সব সদস্যেরই আছে। */
+  idcard: ["OWNER", "ADMIN", "PRINCIPAL", "ADMISSION_OFFICER", "DATA_OPERATOR"]
 };
 function myRole(){
   if(!activeInstitution) return null;
@@ -3949,6 +3965,7 @@ function applyCwCaps(){
   ws.classList.toggle("capx-subjects", !cap("subjects"));
   ws.classList.toggle("capx-results", !cap("results"));
   ws.classList.toggle("capx-fees", !cap("fees"));
+  ws.classList.toggle("capx-idcard", !cap("idcard"));
   if(!cap("results") && cwTab === "result") switchCwTab("students");
   if(!cap("fees") && cwTab === "fees") switchCwTab("students");
 }
@@ -3992,7 +4009,7 @@ function closeClassWorkspace(silent){
   cwClassYearId = null; cwReadOnly = false;
   cwExpandedId = null; cwEditing = false; cwAttRows = []; cwMarksRows = []; cwResult = null;
   cwSubjects = []; cwSubjectsLoaded = false;
-  const ws = $("#classWorkspace"); if(ws){ ws.style.display = "none"; ws.classList.remove("cw-ro"); ws.classList.remove("capx-students", "capx-exams", "capx-subjects", "capx-results", "capx-fees"); }
+  const ws = $("#classWorkspace"); if(ws){ ws.style.display = "none"; ws.classList.remove("cw-ro"); ws.classList.remove("capx-students", "capx-exams", "capx-subjects", "capx-results", "capx-fees", "capx-idcard"); }
   const roNote = $("#cwReadOnlyNote"); if(roNote) roNote.style.display = "none";
   const db = $("#dashBody"); if(db && myMemberships.length) db.style.display = "block";
   if(!silent) renderDashboard();
@@ -4205,13 +4222,14 @@ function idCardHtml(s){
     "</div></div>";
 }
 function showCwIdCards(list){
+  if(!cap("idcard")){ showMsg("cwMsg", "err", "আপনার ভূমিকায় ID কার্ড প্রিন্ট করার অনুমতি নেই।"); return; }
   const box = $("#cwIdCards"); if(!box) return;
   if(!list || !list.length){ showMsg("cwMsg", "info", "এই শ্রেণিতে কোনো সক্রিয় শিক্ষার্থী নেই।"); return; }
   box.innerHTML = '<div class="toolbar noprint"><button type="button" class="btn small" id="cwIdPrintBtn">আইডি কার্ড প্রিন্ট / PDF</button>' +
     '<button type="button" class="btn small ghost" id="cwIdCloseBtn">বন্ধ করুন</button></div>' +
     '<div class="idc-grid">' + list.map(idCardHtml).join("") + "</div>";
   box.style.display = "block";
-  $("#cwIdPrintBtn").addEventListener("click", () => printOnly(box.querySelector(".idc-grid") || box, "idcard"));
+  $("#cwIdPrintBtn").addEventListener("click", () => { if(!cap("idcard")){ showMsg("cwMsg", "err", "আপনার ভূমিকায় ID কার্ড প্রিন্ট করার অনুমতি নেই।"); return; } printOnly(box.querySelector(".idc-grid") || box, "idcard"); });
   $("#cwIdCloseBtn").addEventListener("click", () => { box.style.display = "none"; box.innerHTML = ""; });
   box.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -4791,6 +4809,7 @@ function setCwMarksMode(mode){
   $("#cwSingleSaveWrap").style.display = grid ? "none" : "";
   $("#cwMarksSummary").style.display = grid ? "none" : "";
   $("#cwMarksGridWrap").style.display = grid ? "block" : "none";
+  applyCwMarksGate();
 }
 $("#cwMarksModeSingleBtn").addEventListener("click", () => setCwMarksMode("single"));
 $("#cwMarksModeGridBtn").addEventListener("click", () => setCwMarksMode("grid"));
@@ -4827,6 +4846,7 @@ function renderCwMarksGrid(subs){
     "</tbody></table></div>";
   $("#cwGridSaveBtn").style.display = "";
   applyCwReadOnly();
+  applyCwMarksGate();
 }
 async function saveCwMarksGrid(){
   if(cwReadOnly) return showMsg("cwMarksMsg", "err", "পুরনো শিক্ষাবর্ষে নম্বর বদলানো যাবে না।");
@@ -4842,6 +4862,9 @@ async function saveCwMarksGrid(){
   for(const inp of inputs){
     const x = cwGridRows[Number(inp.getAttribute("data-gi"))];
     const sub = inp.getAttribute("data-gs");
+    /* Part 35: দায়িত্বপ্রাপ্ত ছাড়া অন্য শিক্ষকের বিষয়ের ঘর সংরক্ষণে যাবে না (ঘর বন্ধ থাকার পরও জোর করে বদলালে এখানে আটকাবে) */
+    const gSubj = cwSubjects.find(s2 => s2.name === sub);
+    if(!canEnterMarksFor(gSubj)) continue;
     const v = inp.value.trim();
     if(v === ""){
       /* ফাঁকা ঘর = অনুপস্থিত: ওই ঘরের আগের নম্বর-সারি থাকলে মুছতে হবে */
@@ -4909,6 +4932,7 @@ function renderCwMarksTable(){
   $("#cwMarksSaveBtn").style.display = "";
   renderCwMarksSummary();
   applyCwReadOnly();
+  applyCwMarksGate();
 }
 function renderCwMarksSummary(){
   const el = $("#cwMarksSummary"); if(!el) return;
@@ -4920,6 +4944,8 @@ async function saveCwMarks(){
   if(!activeInstitution || !cwMarksRows.length) return;
   const examId = $("#cwExamSel").value, subject = $("#cwSubjectSel").value;
   if(!examId || !subject) return showMsg("cwMarksMsg", "err", "পরীক্ষা ও বিষয় ঠিক করুন।");
+  const gateSubj = cwSubjects.find(x => x.name === subject);
+  if(!canEnterMarksFor(gateSubj)) return showMsg("cwMarksMsg", "err", subjectGateNoteText(gateSubj));
   const fullVal = Number($("#cwFullMarks").value);
   const fullMarks = isNaN(fullVal) || fullVal <= 0 ? 100 : fullVal;
   const rows = [];
@@ -4959,6 +4985,48 @@ async function saveCwMarks(){
 $("#cwMarksLoadBtn").addEventListener("click", loadCwMarks);
 $("#cwMarksSaveBtn").addEventListener("click", saveCwMarks);
 
+/* ----- বিষয়ভিত্তিক দায়িত্ব (Part 35) -----
+   বিষয়ের দায়িত্বপ্রাপ্ত শিক্ষক থাকলে ওই বিষয়ের নম্বর শুধু তিনিই
+   বসাতে/বদলাতে পারবেন। OWNER/ADMIN/EXAM_CONTROLLER (এবং TEACHER নন
+   এমন বাকি ভূমিকা) সবসময়ই পারবেন; দায়িত্ব ফাঁকা থাকলে আগের মতোই
+   সবাই পারবেন। এটি শুধু ইন্টারফেসের সাজ — আসল বাধা সার্ভারের
+   ট্রিগারে (Part 35 SQL)। নম্বর দেখা সবার জন্যই আগের মতো। */
+function canEnterMarksFor(subject){
+  if(!subject) return true;
+  if(!subject.assigned_user_id) return true;
+  if(myRole() !== "TEACHER") return true;
+  return !!(currentUser && subject.assigned_user_id === currentUser.id);
+}
+function subjectGateNoteText(s){
+  return "এই বিষয়ের দায়িত্বপ্রাপ্ত শিক্ষক: " + (s && s.assigned_name ? s.assigned_name : "—") + " — শুধু তিনিই নম্বর বসাতে পারবেন।";
+}
+function applyCwMarksGate(){
+  const note = $("#cwMarksGateNote");
+  const blocked = [];
+  if(cwMarksMode === "grid"){
+    cwActiveSubjects().forEach(s => { if(!canEnterMarksFor(s)) blocked.push(s); });
+    $$("#cwGridBox input[data-gi]").forEach(inp => {
+      const s = cwSubjects.find(x => x.name === inp.getAttribute("data-gs"));
+      if(s && !canEnterMarksFor(s)) inp.disabled = true;
+    });
+  } else {
+    const sel = $("#cwSubjectSel");
+    const s = sel ? cwSubjects.find(x => x.name === sel.value) : null;
+    const sv = $("#cwMarksSaveBtn");
+    if(s && !canEnterMarksFor(s)){
+      blocked.push(s);
+      $$("#cwMarksTable input[data-mi]").forEach(inp => { inp.disabled = true; });
+      if(sv) sv.disabled = true;
+    } else if(sv) sv.disabled = false;
+  }
+  if(note){
+    if(blocked.length){
+      note.style.display = "block";
+      note.innerHTML = blocked.map(s => (cwMarksMode === "grid" ? "<b>" + esc(s.name) + "</b> — " : "") + esc(subjectGateNoteText(s))).join("<br>");
+    } else note.style.display = "none";
+  }
+}
+
 /* ----- বিষয়সমূহ (একবার সেট করলেই সংরক্ষিত থাকে — Part 6 subjects টেবিল) ----- */
 async function loadCwSubjects(){
   if(!activeInstitution || !cwClassId) return;
@@ -4973,7 +5041,7 @@ async function loadCwSubjects(){
     (r.data || []).forEach(s => {
       if(s.class_id && s.class_id !== cwClassId) return;
       if(cwSubjects.some(x => x.name === s.name)) return;
-      cwSubjects.push({ id: s.id, name: s.name, full_marks: s.full_marks ? Number(s.full_marks) : 100, fromMarks: false, is_active: s.is_active !== false });
+      cwSubjects.push({ id: s.id, name: s.name, full_marks: s.full_marks ? Number(s.full_marks) : 100, fromMarks: false, is_active: s.is_active !== false, assigned_user_id: s.assigned_user_id || null, assigned_name: s.assigned_name || null });
     });
   }
   /* আগের নম্বরে ব্যবহৃত বিষয় (subjects টেবিলে নেই) তালিকায় মিশিয়ে দেওয়া — যাতে আগের কাজ হারিয়ে না যায় */
@@ -4985,7 +5053,7 @@ async function loadCwSubjects(){
     if(!m.error){
       (m.data || []).forEach(row => {
         if(!row.subject || cwSubjects.some(x => x.name === row.subject)) return;
-        cwSubjects.push({ id: null, name: row.subject, full_marks: row.full_marks ? Number(row.full_marks) : 100, fromMarks: true, is_active: true });
+        cwSubjects.push({ id: null, name: row.subject, full_marks: row.full_marks ? Number(row.full_marks) : 100, fromMarks: true, is_active: true, assigned_user_id: null, assigned_name: null });
       });
     }
   }
@@ -5029,11 +5097,63 @@ function renderCwSubjectList(){
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px dashed #ccc;padding:5px 0">' +
     "<span><b>" + esc(s.name) + '</b> <span style="color:var(--muted);font-size:13px">পূর্ণ নম্বর: ' + fmtNum(s.full_marks) + (s.fromMarks ? " • আগের নম্বর থেকে পাওয়া" : "") + "</span> " +
     (s.is_active === false ? '<span class="pill grey">বন্ধ আছে</span>' : '<span class="pill">চালু</span>') + "</span>" +
-    (s.id && cap("subjects") ? '<span style="white-space:nowrap"><button type="button" class="btn small ghost" data-cwsubedit="' + s.id + '">সম্পাদনা</button> <button type="button" class="btn small ' + (s.is_active === false ? "" : "gold") + '" data-cwsubtoggle="' + s.id + '">' + (s.is_active === false ? "চালু করুন" : "বন্ধ করুন") + '</button> <button type="button" class="btn small ghost" data-cwsubdel="' + s.id + '">মুছুন</button></span>' : "") +
+    (s.id && cap("subjects") ? '<span style="white-space:nowrap">' + cwAssignControlHtml(s) + '<button type="button" class="btn small ghost" data-cwsubedit="' + s.id + '">সম্পাদনা</button> <button type="button" class="btn small ' + (s.is_active === false ? "" : "gold") + '" data-cwsubtoggle="' + s.id + '">' + (s.is_active === false ? "চালু করুন" : "বন্ধ করুন") + '</button> <button type="button" class="btn small ghost" data-cwsubdel="' + s.id + '">মুছুন</button></span>' : "") +
     "</div>").join("");
   $$("#cwSubjectList [data-cwsubdel]").forEach(b => b.addEventListener("click", () => removeCwSubject(b.getAttribute("data-cwsubdel"))));
   $$("#cwSubjectList [data-cwsubtoggle]").forEach(b => b.addEventListener("click", () => toggleCwSubject(b.getAttribute("data-cwsubtoggle"))));
   $$("#cwSubjectList [data-cwsubedit]").forEach(b => b.addEventListener("click", () => editCwSubject(b.getAttribute("data-cwsubedit"))));
+  $$("#cwSubjectList [data-cwsubassign]").forEach(sel => sel.addEventListener("change", () => saveCwSubjectAssign(sel.getAttribute("data-cwsubassign"), sel)));
+  if(cap("subjects") && activeInstitution && cwTeacherMembersInst !== activeInstitution.id) loadCwTeacherMembers();
+}
+/* ----- বিষয়ের দায়িত্বপ্রাপ্ত শিক্ষক (Part 35) -----
+   শিক্ষক-সদস্যদের তালিকা Part 31-এর list_institution_members RPC
+   থেকে আসে; RPC না চললে ঘরগুলোর বদলে নোট দেখায়, কিছুই ভাঙে না। */
+let cwTeacherMembers = null, cwTeacherMembersErr = false, cwTeacherMembersInst = null, cwTeacherMembersLoading = false;
+async function loadCwTeacherMembers(){
+  if(!activeInstitution || cwTeacherMembersLoading) return;
+  if(cwTeacherMembersInst === activeInstitution.id && (cwTeacherMembers || cwTeacherMembersErr)) return;
+  cwTeacherMembersLoading = true;
+  const instId = activeInstitution.id;
+  const r = await sb.rpc("list_institution_members", { p_institution_id: instId });
+  cwTeacherMembersLoading = false;
+  if(!activeInstitution || activeInstitution.id !== instId) return;
+  cwTeacherMembersInst = instId;
+  if(r.error){ cwTeacherMembers = null; cwTeacherMembersErr = true; }
+  else {
+    cwTeacherMembersErr = false;
+    cwTeacherMembers = (r.data || []).filter(m => m.role === "TEACHER" && m.is_active !== false);
+  }
+  renderCwSubjectList();
+}
+function cwAssignControlHtml(s){
+  const lbl = '<label style="font-size:12.5px;color:var(--muted)">দায়িত্বপ্রাপ্ত শিক্ষক: ';
+  if(cwTeacherMembersErr) return lbl + "<span>শিক্ষক তালিকা লোড হয়নি (Part 31)</span></label> ";
+  if(!cwTeacherMembers) return lbl + "<span>লোড হচ্ছে…</span></label> ";
+  let opts = '<option value="">সবাই — যেকোনো শিক্ষক</option>';
+  let found = !s.assigned_user_id;
+  cwTeacherMembers.forEach(m => {
+    if(s.assigned_user_id && m.user_id === s.assigned_user_id) found = true;
+    opts += '<option value="' + m.user_id + '"' + (s.assigned_user_id === m.user_id ? " selected" : "") + ">" + esc(m.full_name || m.email || "শিক্ষক") + "</option>";
+  });
+  if(!found) opts += '<option value="' + s.assigned_user_id + '" selected>' + esc(s.assigned_name || "বর্তমান শিক্ষক") + "</option>";
+  return lbl + '<select data-cwsubassign="' + s.id + '" style="width:auto;max-width:200px">' + opts + "</select></label> ";
+}
+async function saveCwSubjectAssign(id, selEl){
+  const s = cwSubjects.find(x => x.id === id); if(!s || !activeInstitution) return;
+  if(cwReadOnly){ renderCwSubjectList(); return showMsg("cwSubjMsg", "err", "পুরনো শিক্ষাবর্ষে বিষয়ের দায়িত্ব বদলানো যাবে না।"); }
+  if(!cap("subjects")) return showMsg("cwSubjMsg", "err", "আপনার ভূমিকায় বিষয়ের দায়িত্ব দেওয়ার অনুমতি নেই।");
+  const uid = selEl.value || null;
+  const nm = uid ? (selEl.options[selEl.selectedIndex] ? selEl.options[selEl.selectedIndex].textContent : null) : null;
+  const r = await sb.from("subjects").update({ assigned_user_id: uid, assigned_name: nm }).eq("id", id).eq("institution_id", activeInstitution.id);
+  if(r.error){
+    renderCwSubjectList();
+    if(r.error.code === "PGRST204" || String(r.error.message || "").indexOf("assigned_user_id") >= 0)
+      return showMsg("cwSubjMsg", "err", "দায়িত্ব সংরক্ষণের জন্য আগে Part 35 SQL চালাতে হবে (Supabase → SQL Editor) — SQL ফাইলটি দেওয়া হয়েছে।");
+    return showMsg("cwSubjMsg", "err", friendlyError(r.error));
+  }
+  s.assigned_user_id = uid; s.assigned_name = nm;
+  applyCwMarksGate();
+  showMsg("cwSubjMsg", "ok", "“" + s.name + "” বিষয়ের দায়িত্ব হালনাগাদ হয়েছে" + (nm ? ": " + nm + " — এখন শুধু তিনিই এই বিষয়ের নম্বর বসাতে পারবেন।" : " — এখন যেকোনো শিক্ষক নম্বর বসাতে পারবেন।"));
 }
 async function toggleCwSubject(id){
   if(cwReadOnly) return showMsg("cwSubjMsg", "err", "পুরনো শিক্ষাবর্ষে বিষয় বদলানো যাবে না।");
